@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaussian과 Q 함수 · HyperLinks</title>
+<meta name="description" content="왜 noise는 종 모양 분포를 따르는지, 그리고 그 꼬리 넓이인 Q 함수가 왜 오류 확률이 되는지 설명합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../../style.css?v=5">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="bar">
+  <nav class="wrap" aria-label="Main">
+    <a class="home" href="../../">Lee Gun-Goo</a>
+    <a href="../../#education">Education</a>
+    <a href="../../#papers">Papers</a>
+    <a href="../../#skills">Skills</a>
+    <a href="../../#experience">Experience</a>
+    <a href="../../hyperlinks/" aria-current="page">HyperLinks</a>
+  </nav>
+</div>
+
+<header class="small wrap">
+  <p><a href="../">HyperLinks</a> <span>›</span> <a href="../#1">수학 기초</a></p>
+  <h1>Gaussian과 Q 함수</h1>
+</header>
+<p class="trail wrap" hidden></p>
+
+<main class="wrap note">
+  <aside>
+    <h2>Contents</h2>
+    <ul><li><a href="#s1">왜 Gaussian이 자주 나오나</a></li><li><a href="#s2">Gaussian 적분</a></li><li><a href="#s3">Q 함수: 오른쪽 꼬리의 넓이</a></li></ul>
+    <h2>수학 기초</h2>
+    <ul><li><a href="../calculus/">미분과 적분, Taylor series</a></li><li><a href="../random-variable/">Random variable과 expectation</a></li><li><a href="../gaussian/" aria-current=page>Gaussian과 Q 함수</a></li><li><a href="../ergodicity/">Ergodicity</a></li></ul>
+    <h2>Author</h2>
+    <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
+  </aside>
+  <article data-note="gaussian">
+<p class="lead">왜 noise는 종 모양 분포를 따르는지, 그리고 그 꼬리 넓이인 Q 함수가 왜 오류 확률이 되는지 설명합니다.</p>
+<h2 id="s1">왜 Gaussian이 자주 나오나</h2>
+<p>작고 무작위인 것을 <strong>많이 더하면</strong> 원래 분포가 무엇이든 종 모양에 가까워집니다. 이것이 central limit theorem(CLT)입니다. <a class="w" href="../noise/" data-n="noise">열noise</a>는 수많은 전자의 움직임이 더해진 것이고, <a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh 채널</a>은 수많은 반사파가 더해진 것이라 둘 다 Gaussian에서 출발합니다.</p>
+<figure class="demo"><div data-demo="clt"></div><figcaption>그림 1. 네모난 균일분포를 여러 개 더한 결과. 2~3개만 더해도 종 모양이 됩니다.</figcaption></figure>
+$$f(x)=\frac{1}{\sqrt{2\pi\sigma^2}}\exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)$$
+<p>\(\mu\)는 가운데 위치, \(\sigma\)는 퍼진 정도입니다.</p>
+<h2 id="s2">Gaussian 적분</h2>
+<p>앞의 계수 \(1/\sqrt{2\pi\sigma^2}\)은 전체 넓이를 1로 만들기 위한 것입니다. \(\int e^{-x^2}dx\)는 바로 풀 수 없지만, 제곱해서 두 변수로 만든 뒤 극좌표로 바꾸면 풀립니다. 극좌표의 작은 넓이가 \(r\,dr\,d\theta\)라서 \(r\)이 하나 생기기 때문입니다.</p>
+$$\left(\int_{-\infty}^{\infty}e^{-x^2}dx\right)^2=\int_0^{2\pi}\!\!\int_0^\infty e^{-r^2}r\,dr\,d\theta=\pi$$
+<p>같은 방법이 <a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh 분포의 유도</a>에도 쓰입니다.</p>
+<h2 id="s3">Q 함수: 오른쪽 꼬리의 넓이</h2>
+<p>표준정규분포가 \(x\)보다 클 확률을 \(Q(x)\)라고 씁니다.</p>
+$$Q(x)=\int_x^\infty\frac{1}{\sqrt{2\pi}}e^{-t^2/2}\,dt$$
+<figure class="demo"><div data-demo="qfunc"></div><figcaption>그림 2. Q 함수는 빨간 부분의 넓이</figcaption></figure>
+<p>통신에서는 "noise가 판정 경계까지의 거리를 넘을 확률"이 됩니다. 그래서 거의 모든 오류 확률이 다음 모양입니다.</p>
+<p class="key">오류 확률 = Q( 경계까지의 거리 ÷ noise의 표준편차 )</p>
+<p>실제 계산은 <a class="w" href="../ber/" data-n="ber">bit error rate</a>에서 이어집니다.</p>
+<!-- related -->
+<section class="related">
+<h2>이어서 읽기</h2>
+<h3>이 글에서 나온 주제</h3>
+<p class="chips"><a class="w" href="../noise/" data-n="noise">Noise와 SNR</a><a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh, Rician, Shadowed-Rician</a><a class="w" href="../ber/" data-n="ber">Bit error rate (BER)</a></p>
+<h3>이 글을 언급한 글</h3>
+<p class="chips"><a class="w" href="../noise/" data-n="noise">Noise와 SNR</a><a class="w" href="../ber/" data-n="ber">Bit error rate (BER)</a><a class="w" href="../detection/" data-n="detection">Detection: ML, MAP, ZF, LMMSE</a><a class="w" href="../fading/" data-n="fading">Fading: 채널이 변하는 이유</a><a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh, Rician, Shadowed-Rician</a><a class="w" href="../mrc-mrt-alamouti/" data-n="mrc-mrt-alamouti">MRC, MRT, Alamouti 한눈에 비교</a><a class="w" href="../afdm/" data-n="afdm">AFDM: 고속 이동을 위한 chirp modulation</a></p>
+<p class="pn"><a href="../random-variable/"><small>이전 글</small>Random variable과 expectation</a><a class="next" href="../ergodicity/"><small>다음 글</small>Ergodicity</a></p>
+<p class="back"><a href="../">← All HyperLinks</a></p>
+</section>
+<!-- /related -->
+  </article>
+</main>
+<script src="../../stars.js?v=2"></script>
+<script src="../notes.js?v=1"></script>
+<script src="../wiki.js?v=1"></script>
+<script src="../demos.js?v=1"></script>
+</body>
+</html>

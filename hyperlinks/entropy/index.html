@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entropy · HyperLinks</title>
+<meta name="description" content="결과를 얼마나 예측하기 어려운지를 bit로 잰 값. 정보를 얼마나 줄일 수 있는지의 한계이기도 합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../../style.css?v=5">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="bar">
+  <nav class="wrap" aria-label="Main">
+    <a class="home" href="../../">Lee Gun-Goo</a>
+    <a href="../../#education">Education</a>
+    <a href="../../#papers">Papers</a>
+    <a href="../../#skills">Skills</a>
+    <a href="../../#experience">Experience</a>
+    <a href="../../hyperlinks/" aria-current="page">HyperLinks</a>
+  </nav>
+</div>
+
+<header class="small wrap">
+  <p><a href="../">HyperLinks</a> <span>›</span> <a href="../#7">Capacity와 보안</a></p>
+  <h1>Entropy</h1>
+</header>
+<p class="trail wrap" hidden></p>
+
+<main class="wrap note">
+  <aside>
+    <h2>Contents</h2>
+    <ul><li><a href="#s1">놀라움의 평균</a></li><li><a href="#s2">같은 8개라도</a></li></ul>
+    <h2>Capacity와 보안</h2>
+    <ul><li><a href="../relay/">Relay: AF와 DF</a></li><li><a href="../entropy/" aria-current=page>Entropy</a></li><li><a href="../capacity/">Mutual information과 channel capacity</a></li><li><a href="../secrecy/">Physical layer security와 secrecy capacity</a></li></ul>
+    <h2>Author</h2>
+    <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
+  </aside>
+  <article data-note="entropy">
+<p class="lead">결과를 얼마나 예측하기 어려운지를 bit로 잰 값. 정보를 얼마나 줄일 수 있는지의 한계이기도 합니다.</p>
+<h2 id="s1">놀라움의 평균</h2>
+<p>"내일 해가 뜬다"는 새로울 것이 없지만 "내일 눈이 온다"는 정보가 됩니다. 드문 일일수록 정보가 많다고 보고 \(\log_2(1/p)\)로 잽니다. 이것의 <a class="w" href="../random-variable/" data-n="random-variable">평균</a>이 entropy입니다.</p>
+$$H(X)=\sum_x p(x)\log_2\frac{1}{p(x)}\ \text{[bit]}$$
+<figure class="demo"><div data-demo="entropy"></div><figcaption>그림 1. 동전 던지기의 entropy</figcaption></figure>
+<h2 id="s2">같은 8개라도</h2>
+<p>말 8마리의 경주 결과를 알린다고 해 보겠습니다. 모두 똑같이 이길 수 있으면 \(\log_2 8=3\) bit가 필요합니다. 우승 확률이 \(\frac12,\frac14,\frac18,\frac1{16}\), 나머지 넷은 \(\frac1{64}\)씩이라면</p>
+$$H=0.5+0.5+0.375+0.25+4\times0.09375=2\ \text{bit}$$
+<p>자주 이기는 말에 짧은 이름을 붙이면 평균 2 bit로 충분합니다. Entropy는 <strong>더 줄일 수 없는 평균 길이</strong>입니다.</p>
+<p>두 값 사이의 관계로 넓히면 <a class="w" href="../capacity/" data-n="capacity">mutual information</a>이 되고, eavesdropper가 모르는 정도를 재면 <a class="w" href="../secrecy/" data-n="secrecy">physical layer security</a>가 됩니다.</p>
+<!-- related -->
+<section class="related">
+<h2>이어서 읽기</h2>
+<h3>이 글에서 나온 주제</h3>
+<p class="chips"><a class="w" href="../random-variable/" data-n="random-variable">Random variable과 expectation</a><a class="w" href="../capacity/" data-n="capacity">Mutual information과 channel capacity</a><a class="w" href="../secrecy/" data-n="secrecy">Physical layer security와 secrecy capacity</a></p>
+<h3>이 글을 언급한 글</h3>
+<p class="chips"><a class="w" href="../capacity/" data-n="capacity">Mutual information과 channel capacity</a><a class="w" href="../secrecy/" data-n="secrecy">Physical layer security와 secrecy capacity</a></p>
+<p class="pn"><a href="../relay/"><small>이전 글</small>Relay: AF와 DF</a><a class="next" href="../capacity/"><small>다음 글</small>Mutual information과 channel capacity</a></p>
+<p class="back"><a href="../">← All HyperLinks</a></p>
+</section>
+<!-- /related -->
+  </article>
+</main>
+<script src="../../stars.js?v=2"></script>
+<script src="../notes.js?v=1"></script>
+<script src="../wiki.js?v=1"></script>
+<script src="../demos.js?v=1"></script>
+</body>
+</html>

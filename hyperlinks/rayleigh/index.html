@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rayleigh, Rician, Shadowed-Rician · HyperLinks</title>
+<meta name="description" content="채널 세기의 분포. 수많은 반사파를 더하면 왜 Rayleigh가 되고, 직접파가 있으면 무엇이 달라지는지 봅니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../../style.css?v=5">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="bar">
+  <nav class="wrap" aria-label="Main">
+    <a class="home" href="../../">Lee Gun-Goo</a>
+    <a href="../../#education">Education</a>
+    <a href="../../#papers">Papers</a>
+    <a href="../../#skills">Skills</a>
+    <a href="../../#experience">Experience</a>
+    <a href="../../hyperlinks/" aria-current="page">HyperLinks</a>
+  </nav>
+</div>
+
+<header class="small wrap">
+  <p><a href="../">HyperLinks</a> <span>›</span> <a href="../#4">무선 채널</a></p>
+  <h1>Rayleigh, Rician, Shadowed-Rician</h1>
+</header>
+<p class="trail wrap" hidden></p>
+
+<main class="wrap note">
+  <aside>
+    <h2>Contents</h2>
+    <ul><li><a href="#s1">반사파를 모두 더하면</a></li><li><a href="#s2">크기의 분포 구하기</a></li><li><a href="#s3">전력은 지수분포</a></li><li><a href="#s4">직접파가 있으면: Rician</a></li><li><a href="#s5">직접파까지 가려지면: Shadowed-Rician</a></li><li><a href="#s6">Nakagami</a></li></ul>
+    <h2>무선 채널</h2>
+    <ul><li><a href="../fading/">Fading: 채널이 변하는 이유</a></li><li><a href="../delay-spread/">Delay spread와 frequency selectivity</a></li><li><a href="../doppler/">Doppler와 Coherence time</a></li><li><a href="../rayleigh/" aria-current=page>Rayleigh, Rician, Shadowed-Rician</a></li></ul>
+    <h2>Author</h2>
+    <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
+  </aside>
+  <article data-note="rayleigh">
+<p class="lead">채널 세기의 분포. 수많은 반사파를 더하면 왜 Rayleigh가 되고, 직접파가 있으면 무엇이 달라지는지 봅니다.</p>
+<h2 id="s1">반사파를 모두 더하면</h2>
+<p>직접 보이는 길이 없고 반사파만 있다고 해 보겠습니다. 경로마다 phase가 제멋대로인 작은 화살표가 되고, 채널은 이 화살표를 모두 이은 결과입니다.</p>
+<figure class="demo"><div data-demo="phasor"></div><figcaption>그림 1. 왼쪽은 이번에 나온 채널, 오른쪽은 여러 번 뽑은 크기의 분포</figcaption></figure>
+<p>많이 더하므로 <a class="w" href="../gaussian/" data-n="gaussian">central limit theorem</a>에 따라 실수부와 허수부가 Gaussian이 됩니다. \(h\sim\mathcal{CN}(0,\sigma^2)\)이라고 씁니다. 이때 크기 \(|h|\)의 분포가 <strong>Rayleigh</strong>입니다.</p>
+<h2 id="s2">크기의 분포 구하기</h2>
+<p>원점에서 거리가 \(r\)과 \(r+dr\) 사이인 곳은 둘레가 \(2\pi r\)인 얇은 고리입니다. 그 넓이에 밀도를 곱하면 됩니다.</p>
+$$f_{|h|}(r)=\underbrace{2\pi r}_{\text{고리 둘레}}\cdot\frac{1}{\pi\sigma^2}e^{-r^2/\sigma^2}=\frac{2r}{\sigma^2}e^{-r^2/\sigma^2}$$
+<p>변수를 바꿀 때 넓이가 늘어난 비율을 곱하는 값이 Jacobian이고, 극좌표에서는 그것이 \(r\)입니다.</p>
+<h2 id="s3">전력은 지수분포</h2>
+<p>\(|h|^2\)은 지수분포를 따릅니다. 그래서 신호가 기준보다 약해져 끊길 확률(outage)을 바로 구할 수 있습니다.</p>
+$$P_{out}=\Pr\!\left[|h|^2&lt;\frac{\gamma_{th}}{\mathrm{SNR}}\right]=1-e^{-\gamma_{th}/\mathrm{SNR}}\approx\frac{\gamma_{th}}{\mathrm{SNR}}$$
+<p>SNR을 10배 올려야 끊길 확률이 10분의 1이 됩니다. <a class="w" href="../ber/" data-n="ber">오류율</a>이 천천히 줄어드는 이유입니다.</p>
+<h2 id="s4">직접파가 있으면: Rician</h2>
+<p>위성이나 탁 트인 곳처럼 직접 보이는 길(LOS)이 있으면, 움직이지 않는 큰 화살표가 하나 더해집니다. 직접파와 산란파의 전력 비율이 <strong>K-factor</strong>입니다.</p>
+<figure class="demo"><div data-demo="rician"></div><figcaption>그림 2. 직접파가 강할수록 채널이 안정됩니다.</figcaption></figure>
+<p>\(K=0\)이면 Rayleigh와 같고, \(K\)가 아주 크면 <a class="w" href="../noise/" data-n="noise">noise</a>만 있는 채널에 가까워집니다.</p>
+<h2 id="s5">직접파까지 가려지면: Shadowed-Rician</h2>
+<p>위성에서 오는 직접파는 나무나 건물에 가려 흔들리기도 합니다. 직접파의 세기까지 변하게 한 것이 shadowed-Rician이고, 위성 통신에서 널리 씁니다 [2].</p>
+<div class="scroll"><table><thead><tr><th>기호</th><th>뜻</th></tr></thead><tbody><tr><td>\(\Omega\) (또는 \(L\))</td><td>직접파의 평균 전력</td></tr><tr><td>\(2b\)</td><td>산란파의 평균 전력</td></tr><tr><td>\(m\)</td><td>직접파가 안정된 정도. 클수록 덜 흔들린다</td></tr></tbody></table></div>
+<p>\(m\to\infty\)면 Rician이 되고, \(m=1\)이면 직접파까지 Rayleigh처럼 흔들려 전력이 지수분포가 됩니다. <a class="w" href="../wolfpack/" data-n="wolfpack">Wolfpack 논문</a>의 채널 모델입니다.</p>
+<h2 id="s6">Nakagami</h2>
+<p>\(m\) 하나로 흔들림의 정도를 바꾸는 유연한 분포입니다. \(m=1\)이면 Rayleigh이고, 제곱하면 Gamma 분포가 됩니다. 이 성질이 계산을 쉽게 만듭니다.</p>
+<h2 id="refs">References</h2>
+<ol class="refs"><li>D. Tse and P. Viswanath, <em>Fundamentals of Wireless Communication</em>. Cambridge Univ. Press, 2005, ch. 2.</li><li>A. Abdi et al., “A new simple model for land mobile satellite channels: First- and second-order statistics,” <em>IEEE Trans. Wireless Commun.</em>, vol. 2, no. 3, pp. 519–528, 2003.</li></ol>
+<!-- related -->
+<section class="related">
+<h2>이어서 읽기</h2>
+<h3>이 글에서 나온 주제</h3>
+<p class="chips"><a class="w" href="../gaussian/" data-n="gaussian">Gaussian과 Q 함수</a><a class="w" href="../ber/" data-n="ber">Bit error rate (BER)</a><a class="w" href="../noise/" data-n="noise">Noise와 SNR</a><a class="w" href="../wolfpack/" data-n="wolfpack">Wolfpack in Orbit: 무리 지은 도청 위성</a></p>
+<h3>이 글을 언급한 글</h3>
+<p class="chips"><a class="w" href="../calculus/" data-n="calculus">미분과 적분, Taylor series</a><a class="w" href="../gaussian/" data-n="gaussian">Gaussian과 Q 함수</a><a class="w" href="../ber/" data-n="ber">Bit error rate (BER)</a><a class="w" href="../fading/" data-n="fading">Fading: 채널이 변하는 이유</a><a class="w" href="../mrc-mrt-alamouti/" data-n="mrc-mrt-alamouti">MRC, MRT, Alamouti 한눈에 비교</a><a class="w" href="../secrecy/" data-n="secrecy">Physical layer security와 secrecy capacity</a><a class="w" href="../wolfpack/" data-n="wolfpack">Wolfpack in Orbit: 무리 지은 도청 위성</a></p>
+<p class="pn"><a href="../doppler/"><small>이전 글</small>Doppler와 Coherence time</a><a class="next" href="../diversity/"><small>다음 글</small>Diversity</a></p>
+<p class="back"><a href="../">← All HyperLinks</a></p>
+</section>
+<!-- /related -->
+  </article>
+</main>
+<script src="../../stars.js?v=2"></script>
+<script src="../notes.js?v=1"></script>
+<script src="../wiki.js?v=1"></script>
+<script src="../demos.js?v=1"></script>
+</body>
+</html>

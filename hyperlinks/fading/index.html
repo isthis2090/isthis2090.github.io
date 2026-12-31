@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fading: 채널이 변하는 이유 · HyperLinks</title>
+<meta name="description" content="무선 채널이 왜 출렁이는지, 거리와 건물과 multipath로 나눠 봅니다. 속도와 bandwidth를 바꿔 네 가지 fading 중 무엇인지 확인합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../../style.css?v=5">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="bar">
+  <nav class="wrap" aria-label="Main">
+    <a class="home" href="../../">Lee Gun-Goo</a>
+    <a href="../../#education">Education</a>
+    <a href="../../#papers">Papers</a>
+    <a href="../../#skills">Skills</a>
+    <a href="../../#experience">Experience</a>
+    <a href="../../hyperlinks/" aria-current="page">HyperLinks</a>
+  </nav>
+</div>
+
+<header class="small wrap">
+  <p><a href="../">HyperLinks</a> <span>›</span> <a href="../#4">무선 채널</a></p>
+  <h1>Fading: 채널이 변하는 이유</h1>
+</header>
+<p class="trail wrap" hidden></p>
+
+<main class="wrap note">
+  <aside>
+    <h2>Contents</h2>
+    <ul><li><a href="#s1">유선과 무엇이 다른가</a></li><li><a href="#s2">멀리서 볼 때와 가까이서 볼 때</a></li><li><a href="#s3">small-scale fading 네 가지</a></li><li><a href="#s4">종류마다 다른 대책</a></li></ul>
+    <h2>무선 채널</h2>
+    <ul><li><a href="../fading/" aria-current=page>Fading: 채널이 변하는 이유</a></li><li><a href="../delay-spread/">Delay spread와 frequency selectivity</a></li><li><a href="../doppler/">Doppler와 Coherence time</a></li><li><a href="../rayleigh/">Rayleigh, Rician, Shadowed-Rician</a></li></ul>
+    <h2>Author</h2>
+    <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
+  </aside>
+  <article data-note="fading">
+<p class="lead">무선 채널이 왜 출렁이는지, 거리와 건물과 multipath로 나눠 봅니다. 속도와 bandwidth를 바꿔 네 가지 fading 중 무엇인지 확인합니다.</p>
+<h2 id="s1">유선과 무엇이 다른가</h2>
+<p>전파는 건물에 막히고, 땅에 튕기고, 여러 길로 나뉘어 옵니다. 나뉜 파동이 겹치면 커지기도 하고 서로 지우기도 합니다. 그래서 받는 세기가 계속 출렁이는데, 이것이 fading입니다.</p>
+<h2 id="s2">멀리서 볼 때와 가까이서 볼 때</h2>
+<div class="scroll"><table><thead><tr><th>종류</th><th>원인</th><th>변하는 거리</th></tr></thead><tbody><tr><td>Path loss</td><td>거리가 멀어짐</td><td>수백 m ~ km</td></tr><tr><td>Shadowing</td><td>산이나 건물에 가림</td><td>수십 m</td></tr><tr><td>Small-scale fading</td><td>Multipath가 겹침</td><td>반 파장 정도</td></tr></tbody></table></div>
+<figure class="demo"><div data-demo="pathloss"></div><figcaption>그림 1. 세 가지가 겹쳐서 만드는 수신 전력</figcaption></figure>
+<p>Path loss는 \(d^{-n}\)으로 줄어듭니다. 자유공간은 \(n=2\), 건물이 많은 곳은 4 정도입니다. Shadowing은 dB로 보면 <a class="w" href="../gaussian/" data-n="gaussian">Gaussian</a>(log-normal)으로 다룹니다.</p>
+<p>3 GHz에서 파장은 10 cm이므로, <strong>5 cm만 움직여도</strong> 채널이 완전히 달라질 수 있습니다.</p>
+<h2 id="s3">small-scale fading 네 가지</h2>
+<p>두 가지 질문으로 나눕니다. 서로 독립이라 조합이 네 가지입니다.</p>
+<ul><li>신호 대역 안에서 채널이 고른가? → <a class="w" href="../delay-spread/" data-n="delay-spread">delay spread</a>가 정합니다. flat 또는 frequency selective.</li><li>Symbol 하나를 보내는 동안 채널이 그대로인가? → <a class="w" href="../doppler/" data-n="doppler">Doppler</a>가 정합니다. slow 또는 fast.</li></ul>
+<figure class="demo"><div data-demo="classify"></div><figcaption>그림 2. 조건을 바꿔 채널이 네 칸 중 어디에 있는지 보세요.</figcaption></figure>
+<h2 id="s4">종류마다 다른 대책</h2>
+<div class="scroll"><table><thead><tr><th>문제</th><th>대책</th></tr></thead><tbody><tr><td>세기가 갑자기 꺼짐</td><td><a class="w" href="../diversity/" data-n="diversity">Diversity</a></td></tr><tr><td>앞 symbol과 겹침 (selective)</td><td><a class="w" href="../isi/" data-n="isi">Equalizer</a>, <a class="w" href="../ofdm/" data-n="ofdm">OFDM</a></td></tr><tr><td>빠르게 변함 (fast)</td><td>채널을 자주 추정, <a class="w" href="../afdm/" data-n="afdm">AFDM</a></td></tr></tbody></table></div>
+<p>세기가 어떤 분포로 흔들리는지는 <a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh와 Rician</a>에서 다룹니다.</p>
+<!-- related -->
+<section class="related">
+<h2>이어서 읽기</h2>
+<h3>이 글에서 나온 주제</h3>
+<p class="chips"><a class="w" href="../gaussian/" data-n="gaussian">Gaussian과 Q 함수</a><a class="w" href="../delay-spread/" data-n="delay-spread">Delay spread와 frequency selectivity</a><a class="w" href="../doppler/" data-n="doppler">Doppler와 Coherence time</a><a class="w" href="../diversity/" data-n="diversity">Diversity</a><a class="w" href="../isi/" data-n="isi">ISI와 Viterbi 알고리즘</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a><a class="w" href="../afdm/" data-n="afdm">AFDM: 고속 이동을 위한 chirp modulation</a><a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh, Rician, Shadowed-Rician</a></p>
+<h3>이 글을 언급한 글</h3>
+<p class="chips"><a class="w" href="../random-variable/" data-n="random-variable">Random variable과 expectation</a><a class="w" href="../ergodicity/" data-n="ergodicity">Ergodicity</a><a class="w" href="../digital-link/" data-n="digital-link">디지털 통신의 흐름</a><a class="w" href="../crc/" data-n="crc">CRC: 틀렸는지 확인하는 꼬리표</a><a class="w" href="../channel-coding/" data-n="channel-coding">Channel coding과 반복</a><a class="w" href="../doppler/" data-n="doppler">Doppler와 Coherence time</a><a class="w" href="../mrc-mrt-alamouti/" data-n="mrc-mrt-alamouti">MRC, MRT, Alamouti 한눈에 비교</a><a class="w" href="../spread-spectrum/" data-n="spread-spectrum">Spread spectrum과 CDMA</a><a class="w" href="../relay/" data-n="relay">Relay: AF와 DF</a><a class="w" href="../tmtc/" data-n="tmtc">TM/TC: 위성과 주고받는 말</a><a class="w" href="../wolfpack/" data-n="wolfpack">Wolfpack in Orbit: 무리 지은 도청 위성</a></p>
+<p class="pn"><a href="../throughput/"><small>이전 글</small>Data rate와 Throughput</a><a class="next" href="../delay-spread/"><small>다음 글</small>Delay spread와 frequency selectivity</a></p>
+<p class="back"><a href="../">← All HyperLinks</a></p>
+</section>
+<!-- /related -->
+  </article>
+</main>
+<script src="../../stars.js?v=2"></script>
+<script src="../notes.js?v=1"></script>
+<script src="../wiki.js?v=1"></script>
+<script src="../demos.js?v=1"></script>
+</body>
+</html>

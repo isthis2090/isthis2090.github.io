@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spread spectrum과 CDMA · HyperLinks</title>
+<meta name="description" content="신호를 일부러 넓게 퍼뜨려 interference에 강하게 만드는 방법. Despreading하면 왜 신호만 모이고 interference는 퍼지는지 봅니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../../style.css?v=5">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="bar">
+  <nav class="wrap" aria-label="Main">
+    <a class="home" href="../../">Lee Gun-Goo</a>
+    <a href="../../#education">Education</a>
+    <a href="../../#papers">Papers</a>
+    <a href="../../#skills">Skills</a>
+    <a href="../../#experience">Experience</a>
+    <a href="../../hyperlinks/" aria-current="page">HyperLinks</a>
+  </nav>
+</div>
+
+<header class="small wrap">
+  <p><a href="../">HyperLinks</a> <span>›</span> <a href="../#6">광대역과 OFDM</a></p>
+  <h1>Spread spectrum과 CDMA</h1>
+</header>
+<p class="trail wrap" hidden></p>
+
+<main class="wrap note">
+  <aside>
+    <h2>Contents</h2>
+    <ul><li><a href="#s1">일부러 넓게 퍼뜨리기</a></li><li><a href="#s2">CDMA와 rake receiver</a></li></ul>
+    <h2>광대역과 OFDM</h2>
+    <ul><li><a href="../isi/">ISI와 Viterbi 알고리즘</a></li><li><a href="../spread-spectrum/" aria-current=page>Spread spectrum과 CDMA</a></li><li><a href="../ofdm/">OFDM (CP, PAPR, DFT-s-OFDM)</a></li><li><a href="../afdm/">AFDM: 고속 이동을 위한 chirp modulation</a></li></ul>
+    <h2>Author</h2>
+    <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
+  </aside>
+  <article data-note="spread-spectrum">
+<p class="lead">신호를 일부러 넓게 퍼뜨려 interference에 강하게 만드는 방법. Despreading하면 왜 신호만 모이고 interference는 퍼지는지 봅니다.</p>
+<h2 id="s1">일부러 넓게 퍼뜨리기</h2>
+<p><a class="w" href="../fourier/" data-n="fourier">짧은 펄스일수록 넓은 대역</a>을 씁니다. Symbol 하나에 빠르게 바뀌는 무작위 코드(PN code)를 곱하면 신호가 낮고 넓게 퍼집니다.</p>
+<p>받는 쪽에서 <strong>같은 코드를 다시 곱하면</strong> 내 신호는 원래대로 모입니다(\(\pm1\)을 두 번 곱하면 1). 코드와 상관없는 interference는 이때 처음으로 코드가 곱해져 반대로 퍼집니다.</p>
+<figure class="demo"><div data-demo="spread"></div><figcaption>그림 1. Spreading과 despreading에서 신호와 interference의 모습</figcaption></figure>
+<figure><ol class="flow"><li>symbol</li><li>× PN code (spreading)</li><li><a class="w" href="../fading/" data-n="fading">채널</a> + interference</li><li class=on>× 같은 PN code (despreading)</li><li>좁은 필터</li><li>Symbol</li></ol><figcaption>그림 2. 같은 코드를 두 번 곱하면 원래대로 돌아옵니다.</figcaption></figure>
+<h2 id="s2">CDMA와 rake receiver</h2>
+<p>사용자마다 다른 코드를 주면 같은 시간과 주파수를 함께 쓸 수 있습니다. 이것이 CDMA입니다. 코드들이 거의 <a class="w" href="../orthogonality/" data-n="orthogonality">직교</a>하기 때문에 나눌 수 있습니다.</p>
+<p>코드는 조금만 늦어도 서로 다르게 보이므로, 메아리도 따로 골라낼 수 있습니다. <strong>rake receiver</strong>는 경로마다 따로 모은 뒤 <a class="w" href="../mrc-mrt-alamouti/" data-n="mrc-mrt-alamouti">MRC</a>로 합칩니다.</p>
+<p>데이터가 아주 빨라지면 퍼뜨릴 여유가 없어집니다. 그래서 4G부터는 <a class="w" href="../ofdm/" data-n="ofdm">OFDM</a>을 씁니다.</p>
+<!-- related -->
+<section class="related">
+<h2>이어서 읽기</h2>
+<h3>이 글에서 나온 주제</h3>
+<p class="chips"><a class="w" href="../fourier/" data-n="fourier">Fourier transform</a><a class="w" href="../fading/" data-n="fading">Fading: 채널이 변하는 이유</a><a class="w" href="../orthogonality/" data-n="orthogonality">Orthogonality</a><a class="w" href="../mrc-mrt-alamouti/" data-n="mrc-mrt-alamouti">MRC, MRT, Alamouti 한눈에 비교</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a></p>
+<h3>이 글을 언급한 글</h3>
+<p class="chips"><a class="w" href="../fourier/" data-n="fourier">Fourier transform</a><a class="w" href="../isi/" data-n="isi">ISI와 Viterbi 알고리즘</a></p>
+<p class="pn"><a href="../isi/"><small>이전 글</small>ISI와 Viterbi 알고리즘</a><a class="next" href="../ofdm/"><small>다음 글</small>OFDM (CP, PAPR, DFT-s-OFDM)</a></p>
+<p class="back"><a href="../">← All HyperLinks</a></p>
+</section>
+<!-- /related -->
+  </article>
+</main>
+<script src="../../stars.js?v=2"></script>
+<script src="../notes.js?v=1"></script>
+<script src="../wiki.js?v=1"></script>
+<script src="../demos.js?v=1"></script>
+</body>
+</html>

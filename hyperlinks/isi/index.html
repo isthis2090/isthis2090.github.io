@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISI와 Viterbi 알고리즘 · HyperLinks</title>
+<meta name="description" content="앞 symbol의 메아리가 지금 symbol에 섞이는 문제와, 가능한 모든 경우를 똑똑하게 비교해 푸는 Viterbi 알고리즘입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../../style.css?v=5">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="bar">
+  <nav class="wrap" aria-label="Main">
+    <a class="home" href="../../">Lee Gun-Goo</a>
+    <a href="../../#education">Education</a>
+    <a href="../../#papers">Papers</a>
+    <a href="../../#skills">Skills</a>
+    <a href="../../#experience">Experience</a>
+    <a href="../../hyperlinks/" aria-current="page">HyperLinks</a>
+  </nav>
+</div>
+
+<header class="small wrap">
+  <p><a href="../">HyperLinks</a> <span>›</span> <a href="../#6">광대역과 OFDM</a></p>
+  <h1>ISI와 Viterbi 알고리즘</h1>
+</header>
+<p class="trail wrap" hidden></p>
+
+<main class="wrap note">
+  <aside>
+    <h2>Contents</h2>
+    <ul><li><a href="#s1">말이 겹쳐 들리는 방</a></li><li><a href="#s2">Viterbi: 버릴 것은 일찍 버린다</a></li><li><a href="#s3">ISI를 다루는 세 가지 길</a></li></ul>
+    <h2>광대역과 OFDM</h2>
+    <ul><li><a href="../isi/" aria-current=page>ISI와 Viterbi 알고리즘</a></li><li><a href="../spread-spectrum/">Spread spectrum과 CDMA</a></li><li><a href="../ofdm/">OFDM (CP, PAPR, DFT-s-OFDM)</a></li><li><a href="../afdm/">AFDM: 고속 이동을 위한 chirp modulation</a></li></ul>
+    <h2>Author</h2>
+    <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
+  </aside>
+  <article data-note="isi">
+<p class="lead">앞 symbol의 메아리가 지금 symbol에 섞이는 문제와, 가능한 모든 경우를 똑똑하게 비교해 푸는 Viterbi 알고리즘입니다.</p>
+<h2 id="s1">말이 겹쳐 들리는 방</h2>
+<p>울리는 방에서 빨리 말하면 앞말의 메아리와 지금 말이 겹칩니다. <a class="w" href="../delay-spread/" data-n="delay-spread">Delay spread</a>가 symbol 길이에 비해 길면 똑같은 일이 생기고, 이것이 <strong>ISI(inter-symbol interference)</strong>입니다.</p>
+$$y[m]=\sum_l h_l\,x[m-l]+w[m]$$
+<p>이렇게 밀면서 곱해 더하는 계산을 <strong>convolution</strong>이라고 합니다. 탭 3개인 채널에 샘플 5개를 보내면 7개가 나옵니다. 메아리만큼 길어집니다.</p>
+<figure class="demo"><div data-demo="isi"></div><figcaption>그림 1. 앞 symbol의 메아리가 섞인 수신값</figcaption></figure>
+<h2 id="s2">Viterbi: 버릴 것은 일찍 버린다</h2>
+<p>BPSK symbol 100개면 조합이 \(2^{100}\)가지라 모두 비교할 수 없습니다. 그런데 앞 symbol 하나만 섞인다면 <strong>지금 상태에 이르는 가장 좋은 길 하나만 남겨도</strong> 됩니다. 나중에 무엇이 오든 진 길이 역전할 수 없기 때문입니다.</p>
+<ul><li>각 단계에서 받은 값과 예상 값의 거리를 더해 갑니다.</li><li>같은 상태로 모인 길 중 거리가 가장 작은 것만 남깁니다.</li><li>끝에서 가장 작은 길을 거꾸로 따라가면 답입니다.</li></ul>
+<figure class="demo"><div data-demo="viterbi"></div><figcaption>그림 2. 채널이 [1, 0.5]일 때의 예. 숫자는 그때까지 쌓인 거리입니다.</figcaption></figure>
+<p>Symbol 수에는 비례해서만 늘지만, 메아리가 길면 상태 수가 폭발합니다. 그래서 넓은 대역에서는 다른 길을 택합니다.</p>
+<h2 id="s3">ISI를 다루는 세 가지 길</h2>
+<div class="scroll"><table><thead><tr><th>방법</th><th>생각</th></tr></thead><tbody><tr><td>Equalization과 Viterbi</td><td>섞인 것을 계산으로 푼다</td></tr><tr><td><a class="w" href="../spread-spectrum/" data-n="spread-spectrum">Spread spectrum</a></td><td>메아리를 구분해 오히려 모아 쓴다</td></tr><tr><td><a class="w" href="../ofdm/" data-n="ofdm">OFDM</a></td><td>Symbol을 길게 만들어 메아리를 하찮게 만든다</td></tr></tbody></table></div>
+<!-- related -->
+<section class="related">
+<h2>이어서 읽기</h2>
+<h3>이 글에서 나온 주제</h3>
+<p class="chips"><a class="w" href="../delay-spread/" data-n="delay-spread">Delay spread와 frequency selectivity</a><a class="w" href="../spread-spectrum/" data-n="spread-spectrum">Spread spectrum과 CDMA</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a></p>
+<h3>이 글을 언급한 글</h3>
+<p class="chips"><a class="w" href="../random-variable/" data-n="random-variable">Random variable과 expectation</a><a class="w" href="../fading/" data-n="fading">Fading: 채널이 변하는 이유</a><a class="w" href="../delay-spread/" data-n="delay-spread">Delay spread와 frequency selectivity</a><a class="w" href="../doppler/" data-n="doppler">Doppler와 Coherence time</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a></p>
+<p class="pn"><a href="../mimo/"><small>이전 글</small>MIMO와 SVD</a><a class="next" href="../spread-spectrum/"><small>다음 글</small>Spread spectrum과 CDMA</a></p>
+<p class="back"><a href="../">← All HyperLinks</a></p>
+</section>
+<!-- /related -->
+  </article>
+</main>
+<script src="../../stars.js?v=2"></script>
+<script src="../notes.js?v=1"></script>
+<script src="../wiki.js?v=1"></script>
+<script src="../demos.js?v=1"></script>
+</body>
+</html>

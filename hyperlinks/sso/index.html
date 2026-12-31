@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSO: 태양을 따라 도는 궤도 · HyperLinks</title>
+<meta name="description" content="Sun-synchronous orbit(태양동기궤도). 지구가 납작해서 생기는 힘을 이용해 궤도면을 1년에 한 바퀴 돌려, 언제나 같은 시각의 햇빛 아래를 지나는 궤도입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../../style.css?v=5">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="bar">
+  <nav class="wrap" aria-label="Main">
+    <a class="home" href="../../">Lee Gun-Goo</a>
+    <a href="../../#education">Education</a>
+    <a href="../../#papers">Papers</a>
+    <a href="../../#skills">Skills</a>
+    <a href="../../#experience">Experience</a>
+    <a href="../../hyperlinks/" aria-current="page">HyperLinks</a>
+  </nav>
+</div>
+
+<header class="small wrap">
+  <p><a href="../">HyperLinks</a> <span>›</span> <a href="../#8">위성</a></p>
+  <h1>SSO: 태양을 따라 도는 궤도</h1>
+</header>
+<p class="trail wrap" hidden></p>
+
+<main class="wrap note">
+  <aside>
+    <h2>Contents</h2>
+    <ul><li><a href="#s1">왜 필요한가</a></li><li><a href="#s2">그냥 두면 어긋난다</a></li><li><a href="#s3">연료 없이 돌리는 힘: J2 perturbation</a></li><li><a href="#s4">설계: altitude를 고르면 inclination이 정해진다</a></li><li><a href="#s5">LTAN: 몇 시에 지나갈까</a></li><li><a href="#s6">그림자에 들어가는 시간</a></li><li><a href="#s7">궤도면의 속도 차이를 이용하기</a></li><li><a href="#s8">통신에서 보면</a></li></ul>
+    <h2>위성</h2>
+    <ul><li><a href="../tmtc/">TM/TC: 위성과 주고받는 말</a></li><li><a href="../sso/" aria-current=page>SSO: 태양을 따라 도는 궤도</a></li><li><a href="../wolfpack/">Wolfpack in Orbit: 무리 지은 도청 위성</a></li></ul>
+    <h2>Author</h2>
+    <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
+  </aside>
+  <article data-note="sso">
+<p class="lead">Sun-synchronous orbit(태양동기궤도). 지구가 납작해서 생기는 힘을 이용해 궤도면을 1년에 한 바퀴 돌려, 언제나 같은 시각의 햇빛 아래를 지나는 궤도입니다.</p>
+<h2 id="s1">왜 필요한가</h2>
+<p>같은 장소를 어제는 아침에, 오늘은 저녁에 찍으면 그림자가 달라 무엇이 변했는지 비교하기 어렵습니다. SSO 위성은 어떤 곳을 지날 때마다 <strong>그곳의 태양 시각이 거의 같습니다.</strong></p>
+<ul><li>지구 관측: 햇빛의 각도가 비슷해 사진을 비교하기 쉽습니다.</li><li>전력: 햇빛이 드는 시간이 일정해 배터리 계획을 세우기 쉽습니다.</li><li>운용: 지상국 위를 지나는 시각이 규칙적이라 <a class="w" href="../tmtc/" data-n="tmtc">TM/TC</a> 일정을 짜기 좋습니다.</li></ul>
+<h2 id="s2">그냥 두면 어긋난다</h2>
+<p>지구는 하루에 약 1°씩 태양 둘레를 돕니다. 궤도면이 별을 기준으로 가만히 있으면, 태양에서 본 궤도면의 방향은 매일 1°씩 틀어집니다. 그래서 궤도면도 <strong>하루에 약 1°씩 같이 돌아야</strong> 합니다.</p>
+$$\frac{360^\circ}{365.24\ \text{일}}\approx0.986^\circ/\text{일}$$
+<figure class="demo"><div data-demo="ssotop"></div><figcaption>그림 1. 북쪽에서 내려다본 1년. J2 precession을 끄면 궤도면과 태양의 각도가 계속 변합니다. 크기는 실제 비율이 아닙니다.</figcaption></figure>
+<h2 id="s3">연료 없이 돌리는 힘: J2 perturbation</h2>
+<p>지구는 자전 때문에 적도 쪽이 볼록합니다. 볼록한 부분이 기울어진 궤도를 살짝 비틀어 당기는데, 이 힘을 <strong>J2 perturbation</strong>이라고 합니다. 넘어지려는 팽이가 쓰러지지 않고 축이 빙 도는 것처럼, 궤도면도 천천히 돕니다. 이 회전이 <strong>precession</strong>이고, 바뀌는 값은 ascending node의 방향인 <strong>RAAN</strong> \(\Omega\)입니다. \(\Omega\)가 무엇인지는 <a class="w" href="../wolfpack/" data-n="wolfpack">Wolfpack 논문의 3D 그림</a>에서 돌려 볼 수 있습니다.</p>
+$$\dot\Omega=-\frac32\,J_2\left(\frac{R_E}{a(1-e^2)}\right)^2\sqrt{\frac{\mu_E}{a^3}}\;\cos i$$
+<div class="scroll"><table><thead><tr><th>기호</th><th>뜻</th></tr></thead><tbody><tr><td>\(J_2\approx1.0826\times10^{-3}\)</td><td>지구가 납작한 정도</td></tr><tr><td>\(a=R_E+h\)</td><td>지구 중심에서 위성까지의 거리 (원궤도)</td></tr><tr><td>\(e\)</td><td>Eccentricity. 원궤도면 0</td></tr><tr><td>\(i\)</td><td>Inclination. 적도면과 궤도면이 벌어진 각도</td></tr></tbody></table></div>
+<p>이 힘은 어느 한 지점에서만 생기는 것이 아니라, 한 바퀴를 돌며 받은 힘을 <strong>평균 낸 결과</strong>입니다.</p>
+<h2 id="s4">설계: altitude를 고르면 inclination이 정해진다</h2>
+<p>\(\dot\Omega\)가 양수(동쪽)여야 하므로 \(\cos i\)는 음수여야 합니다. 그래서 \(i\)는 <strong>90°보다 큽니다.</strong> 지구 자전과 살짝 반대로 도는 retrograde orbit입니다.</p>
+<p class="key">하루 0.986° = J2가 돌려 주는 속도가 되도록 (h, i)를 고른다</p>
+<figure class="demo"><div data-demo="ssoincl"></div><figcaption>그림 2. SSO가 되는 altitude와 inclination의 짝. 원궤도로 계산했습니다.</figcaption></figure>
+<ul><li>높이 올라갈수록 지구의 볼록한 부분이 덜 느껴져서, \(i\)를 더 크게 해야 합니다.</li><li>약 5,970 km에서 \(\cos i=-1\)이 됩니다. 원궤도라면 이보다 높은 곳에서는 J2만으로 SSO를 만들 수 없습니다.</li><li>매일 같은 곳을 같은 시각에 지나려면 하루 공전 횟수가 정수여야 하고, 가능한 값은 7번에서 16번입니다.</li></ul>
+<p>흔히 쓰는 SSO는 600~800 km, 98° 안팎입니다.</p>
+<h2 id="s5">LTAN: 몇 시에 지나갈까</h2>
+<p>Ascending node를 지날 때의 그곳 태양 시각을 <strong>LTAN</strong>(local time of ascending node)이라고 합니다. SSO에서는 이 값이 1년 내내 거의 일정합니다.</p>
+<div class="scroll"><table><thead><tr><th>LTAN</th><th>이름</th><th>특징</th></tr></thead><tbody><tr><td>6시 또는 18시</td><td>Dawn-dusk SSO</td><td>낮과 밤의 경계를 따라 돈다. 햇빛을 거의 계속 받는다</td></tr><tr><td>10시 30분, 13시 30분</td><td>관측용</td><td>해가 적당히 높아 사진 찍기 좋다</td></tr><tr><td>12시 또는 0시</td><td>Noon-midnight SSO</td><td>궤도의 3분의 1쯤이 그림자 속이다</td></tr></tbody></table></div>
+<p>여기서 시각은 평균 태양시라, 실제 태양의 위치와는 계절에 따라 조금 차이가 납니다.</p>
+<h2 id="s6">그림자에 들어가는 시간</h2>
+<p>Dawn-dusk SSO라도 늘 햇빛을 받는 것은 아닙니다. <strong>지구의 자전축은 23.4° 기울어진 채 우주에서 고정</strong>되어 있어서, 하지나 동지 무렵에는 궤도의 끝이 그림자에 걸릴 수 있습니다.</p>
+<figure class="demo"><div data-demo="ssolight"></div><figcaption>그림 3. 왼쪽은 우주에서 본 궤도(끌면 돌아갑니다), 오른쪽은 1년 동안의 eclipse. 그림자를 원통으로 단순화했습니다.</figcaption></figure>
+<p>태양과 궤도면이 이루는 각도가 <strong>beta angle</strong> \(\beta\)입니다. 이것이 충분히 크면 그림자를 비켜 갑니다.</p>
+$$|\beta|&gt;\arcsin\frac{R_E}{R_E+h}\quad\Rightarrow\quad\text{eclipse 없음}$$
+<p>LTAN을 6시로 두고 altitude를 올려 보세요. 약 1,390 km를 넘으면 1년 내내 그림자에 들어가지 않습니다. 전력을 쉬지 않고 써야 하는 우주 데이터센터에 dawn-dusk SSO가 거론되는 이유입니다. 대신 높이 올라갈수록 방사선이 강해져 반도체에 해롭습니다.</p>
+<h2 id="s7">궤도면의 속도 차이를 이용하기</h2>
+<p>Altitude와 inclination이 다르면 precession 속도도 다릅니다. SSO 위성들에 연료를 채워 주는 위성을 <strong>일부러 조금 다른 속도로</strong> 돌게 하면, 시간이 지나면서 궤도면이 하나씩 겹칩니다. 궤도면을 바꾸는 데는 연료가 많이 들기 때문에, 겹칠 때를 기다렸다가 다가가면 연료를 아낄 수 있습니다 [2].</p>
+<figure class="demo"><div data-demo="raandrift"></div><figcaption>그림 4. 기다리면 궤도면이 겹치는 때가 옵니다.</figcaption></figure>
+<h2 id="s8">통신에서 보면</h2>
+<p>SSO도 LEO라서 위성이 빨리 지나가고 <a class="w" href="../doppler/" data-n="doppler">Doppler</a>가 큽니다. 거의 극지방을 지나므로 극지방의 지상국은 하루에 여러 번 만날 수 있습니다. 궤도가 규칙적이라는 것은 엿듣는 쪽도 언제 지나갈지 안다는 뜻입니다. 위성을 노리는 <a class="w" href="../secrecy/" data-n="secrecy">eavesdropper</a> 문제는 <a class="w" href="../wolfpack/" data-n="wolfpack">Wolfpack in Orbit</a>에서 이어집니다.</p>
+<h2 id="refs">References</h2>
+<ol class="refs"><li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Sun-synchronous_orbit">“Sun-synchronous orbit.”</a></li><li>P. Han, Y. Guo, P. Wang, C. Li, and W. Pedrycz, “Optimal orbit design and mission scheduling for sun-synchronous orbit on-orbit refueling system,” <em>IEEE Trans. Aerosp. Electron. Syst.</em>, vol. 59, no. 5, pp. 4968–4983, Oct. 2023.</li></ol>
+<!-- related -->
+<section class="related">
+<h2>이어서 읽기</h2>
+<h3>이 글에서 나온 주제</h3>
+<p class="chips"><a class="w" href="../tmtc/" data-n="tmtc">TM/TC: 위성과 주고받는 말</a><a class="w" href="../wolfpack/" data-n="wolfpack">Wolfpack in Orbit: 무리 지은 도청 위성</a><a class="w" href="../doppler/" data-n="doppler">Doppler와 Coherence time</a><a class="w" href="../secrecy/" data-n="secrecy">Physical layer security와 secrecy capacity</a></p>
+<h3>이 글을 언급한 글</h3>
+<p class="chips"><a class="w" href="../tmtc/" data-n="tmtc">TM/TC: 위성과 주고받는 말</a><a class="w" href="../wolfpack/" data-n="wolfpack">Wolfpack in Orbit: 무리 지은 도청 위성</a></p>
+<p class="pn"><a href="../tmtc/"><small>이전 글</small>TM/TC: 위성과 주고받는 말</a><a class="next" href="../wolfpack/"><small>다음 글</small>Wolfpack in Orbit: 무리 지은 도청 위성</a></p>
+<p class="back"><a href="../">← All HyperLinks</a></p>
+</section>
+<!-- /related -->
+  </article>
+</main>
+<script src="../../stars.js?v=2"></script>
+<script src="../notes.js?v=1"></script>
+<script src="../wiki.js?v=1"></script>
+<script src="../demos.js?v=1"></script>
+</body>
+</html>

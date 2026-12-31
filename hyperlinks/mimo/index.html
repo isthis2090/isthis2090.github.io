@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIMO와 SVD · HyperLinks</title>
+<meta name="description" content="송수신 안테나가 모두 여러 개일 때 채널을 독립된 통로 여러 개로 쪼개는 방법과, 신뢰도와 속도 중 무엇을 고를지 정리합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../../style.css?v=5">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="bar">
+  <nav class="wrap" aria-label="Main">
+    <a class="home" href="../../">Lee Gun-Goo</a>
+    <a href="../../#education">Education</a>
+    <a href="../../#papers">Papers</a>
+    <a href="../../#skills">Skills</a>
+    <a href="../../#experience">Experience</a>
+    <a href="../../hyperlinks/" aria-current="page">HyperLinks</a>
+  </nav>
+</div>
+
+<header class="small wrap">
+  <p><a href="../">HyperLinks</a> <span>›</span> <a href="../#5">다중 안테나</a></p>
+  <h1>MIMO와 SVD</h1>
+</header>
+<p class="trail wrap" hidden></p>
+
+<main class="wrap note">
+  <aside>
+    <h2>Contents</h2>
+    <ul><li><a href="#s1">섞여 들어오는 채널</a></li><li><a href="#s2">SVD: 섞이지 않는 통로 찾기</a></li><li><a href="#s3">빠르게, 아니면 튼튼하게</a></li><li><a href="#s4">안테나를 어디에 둘까</a></li></ul>
+    <h2>다중 안테나</h2>
+    <ul><li><a href="../diversity/">Diversity</a></li><li><a href="../mrc-mrt-alamouti/">MRC, MRT, Alamouti 한눈에 비교</a></li><li><a href="../beamforming/">Beamforming</a></li><li><a href="../mimo/" aria-current=page>MIMO와 SVD</a></li></ul>
+    <h2>Author</h2>
+    <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
+  </aside>
+  <article data-note="mimo">
+<p class="lead">송수신 안테나가 모두 여러 개일 때 채널을 독립된 통로 여러 개로 쪼개는 방법과, 신뢰도와 속도 중 무엇을 고를지 정리합니다.</p>
+<h2 id="s1">섞여 들어오는 채널</h2>
+<p>송신 안테나 2개, 수신 안테나 2개면 길이 4개 생깁니다. 수신 안테나마다 두 신호가 섞여 들어오고, 이것을 행렬로 적습니다.</p>
+$$\mathbf y=\mathbf H\mathbf x+\mathbf n$$
+<h2 id="s2">SVD: 섞이지 않는 통로 찾기</h2>
+<p>어떤 행렬이든 세 단계로 나눌 수 있습니다. <strong>돌리고, 늘리고, 다시 돌리기</strong>입니다.</p>
+$$\mathbf H=\mathbf U\boldsymbol\Sigma\mathbf V^H$$
+<p>송신기에서 미리 \(\mathbf V\)를, 수신기에서 \(\mathbf U^H\)를 곱하면 도는 부분이 없어지고 늘리는 부분만 남습니다. 서로 섞이지 않는 통로 여러 개가 생깁니다.</p>
+<figure><ol class="flow"><li>데이터 여러 줄</li><li>× V (송신 <a class="w" href="../beamforming/" data-n="beamforming">beamforming</a>)</li><li class=on>채널 H</li><li>× Uᴴ (수신 beamforming)</li><li>독립된 통로 여러 개</li></ol><figcaption>그림 1. 통로 i의 이득은 singular value σᵢ입니다.</figcaption></figure>
+<figure class="demo"><div data-demo="svd"></div><figcaption>그림 2. 안테나끼리 채널이 비슷할수록 둘째 통로가 좁아집니다.</figcaption></figure>
+<h2 id="s3">빠르게, 아니면 튼튼하게</h2>
+<ul><li><strong>Multiplexing(multiplexing)</strong>: 통로마다 다른 데이터를 보내 속도를 높입니다. SNR이 높고 통로들이 고를 때 좋습니다.</li><li><strong>Beamforming</strong>: 가장 좋은 통로에 몰아 신뢰도를 높입니다. SNR이 낮을 때 좋습니다.</li></ul>
+<p>전력을 좋은 통로에 더 많이 나눠 주는 최적의 방법을 water-filling이라고 하고, 이때 <a class="w" href="../capacity/" data-n="capacity">capacity</a>가 가장 큽니다. 송신기가 채널을 알아야 합니다.</p>
+<h2 id="s4">안테나를 어디에 둘까</h2>
+<figure class="demo"><div data-demo="outage"></div><figcaption>그림 3. 길이 4개인 2×2와 SIMO의 비교</figcaption></figure>
+<p>길의 수가 <a class="w" href="../diversity/" data-n="diversity">기울기</a>를 정하고, 송신 전력을 나누는지가 좌우 위치를 정합니다.</p>
+<!-- related -->
+<section class="related">
+<h2>이어서 읽기</h2>
+<h3>이 글에서 나온 주제</h3>
+<p class="chips"><a class="w" href="../beamforming/" data-n="beamforming">Beamforming</a><a class="w" href="../capacity/" data-n="capacity">Mutual information과 channel capacity</a><a class="w" href="../diversity/" data-n="diversity">Diversity</a></p>
+<h3>이 글을 언급한 글</h3>
+<p class="chips"><a class="w" href="../random-variable/" data-n="random-variable">Random variable과 expectation</a><a class="w" href="../orthogonality/" data-n="orthogonality">Orthogonality</a><a class="w" href="../detection/" data-n="detection">Detection: ML, MAP, ZF, LMMSE</a><a class="w" href="../mrc-mrt-alamouti/" data-n="mrc-mrt-alamouti">MRC, MRT, Alamouti 한눈에 비교</a><a class="w" href="../beamforming/" data-n="beamforming">Beamforming</a><a class="w" href="../capacity/" data-n="capacity">Mutual information과 channel capacity</a></p>
+<p class="pn"><a href="../beamforming/"><small>이전 글</small>Beamforming</a><a class="next" href="../isi/"><small>다음 글</small>ISI와 Viterbi 알고리즘</a></p>
+<p class="back"><a href="../">← All HyperLinks</a></p>
+</section>
+<!-- /related -->
+  </article>
+</main>
+<script src="../../stars.js?v=2"></script>
+<script src="../notes.js?v=1"></script>
+<script src="../wiki.js?v=1"></script>
+<script src="../demos.js?v=1"></script>
+</body>
+</html>

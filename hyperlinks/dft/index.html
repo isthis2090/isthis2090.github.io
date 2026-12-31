@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DFT와 FFT · HyperLinks</title>
+<meta name="description" content="샘플 N개를 주파수 N개로 바꾸는 DFT와, 같은 계산을 훨씬 빨리 끝내는 FFT. OFDM 송수신기의 핵심 부품입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../../style.css?v=5">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="bar">
+  <nav class="wrap" aria-label="Main">
+    <a class="home" href="../../">Lee Gun-Goo</a>
+    <a href="../../#education">Education</a>
+    <a href="../../#papers">Papers</a>
+    <a href="../../#skills">Skills</a>
+    <a href="../../#experience">Experience</a>
+    <a href="../../hyperlinks/" aria-current="page">HyperLinks</a>
+  </nav>
+</div>
+
+<header class="small wrap">
+  <p><a href="../">HyperLinks</a> <span>›</span> <a href="../#2">신호와 Fourier</a></p>
+  <h1>DFT와 FFT</h1>
+</header>
+<p class="trail wrap" hidden></p>
+
+<main class="wrap note">
+  <aside>
+    <h2>Contents</h2>
+    <ul><li><a href="#s1">DFT: 샘플로 하는 Fourier transform</a></li><li><a href="#s2">FFT: 겹치는 계산을 한 번만</a></li><li><a href="#s3">예: 839개를 2048개로</a></li></ul>
+    <h2>신호와 Fourier</h2>
+    <ul><li><a href="../orthogonality/">Orthogonality</a></li><li><a href="../fourier/">Fourier transform</a></li><li><a href="../dft/" aria-current=page>DFT와 FFT</a></li></ul>
+    <h2>Author</h2>
+    <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
+  </aside>
+  <article data-note="dft">
+<p class="lead">샘플 N개를 주파수 N개로 바꾸는 DFT와, 같은 계산을 훨씬 빨리 끝내는 FFT. OFDM 송수신기의 핵심 부품입니다.</p>
+<h2 id="s1">DFT: 샘플로 하는 Fourier transform</h2>
+<p><a class="w" href="../fourier/" data-n="fourier">Fourier transform</a>의 적분을 샘플의 합으로 바꾼 것이 DFT입니다. 샘플 \(N\)개를 넣으면 주파수 값 \(N\)개가 나옵니다.</p>
+$$X[k]=\sum_{n=0}^{N-1}x[n]\,W_N^{kn},\qquad W_N=e^{-j2\pi/N}$$
+<figure class="demo"><div data-demo="dft"></div><figcaption>그림 1. 왼쪽은 샘플, 오른쪽은 주파수마다의 크기</figcaption></figure>
+<p>\(k\)번 값은 "\(N\)개 샘플 동안 \(k\)바퀴 도는 사인파가 얼마나 들어 있나"입니다. 거꾸로 돌리는 것이 IDFT이고, <a class="w" href="../ofdm/" data-n="ofdm">OFDM 송신기</a>가 바로 이것입니다.</p>
+<h2 id="s2">FFT: 겹치는 계산을 한 번만</h2>
+<p>DFT를 식 그대로 하면 곱셈이 \(N^2\)번 필요합니다. 그런데 \(W_N\)에는 규칙이 있어 같은 계산이 여러 번 나옵니다.</p>
+<ul><li>한 바퀴 돌면 제자리: \(W_N^{k+N}=W_N^k\)</li><li>반 바퀴 돌면 부호만 바뀜: \(W_N^{k+N/2}=-W_N^k\)</li><li>두 칸씩 가면 절반 크기와 같음: \(W_N^2=W_{N/2}\)</li></ul>
+<p>그래서 짝수 번째와 홀수 번째로 나누면 크기가 절반인 DFT 두 개 \(E_k,O_k\)로 쪼개집니다. 한 번 계산한 두 값으로 출력 두 개를 얻습니다. 모양이 나비 같아 <strong>버터플라이</strong>라고 부릅니다.</p>
+$$X[k]=E_k+W_N^kO_k,\qquad X[k+\tfrac N2]=E_k-W_N^kO_k$$
+<figure><ol class="flow"><li>샘플 N개</li><li>짝수와 홀수로 나누기</li><li class=on>N/2 크기 DFT 두 번</li><li>버터플라이로 합치기</li><li>주파수 N개</li></ol><figcaption>그림 2. 나눈 것을 다시 나누기를 반복하면 FFT가 됩니다.</figcaption></figure>
+<figure class="demo"><div data-demo="fftcount"></div><figcaption>그림 3. 곱셈 횟수 비교. 두 축 모두 로그 눈금입니다.</figcaption></figure>
+<h2 id="s3">예: 839개를 2048개로</h2>
+<p>Symbol 839개를 <a class="w" href="../ofdm/" data-n="ofdm">subcarrier</a>에 싣고 나머지를 0으로 채워 2048개로 맞춘 뒤 IFFT를 합니다. FFT가 2의 거듭제곱에서 가장 간단하기 때문입니다. 나온 시간 샘플 하나하나는 <strong>839개 symbol이 모두 섞인 값</strong>입니다. 이 사실이 <a class="w" href="../ofdm/#papr" data-n="ofdm">PAPR 문제</a>의 원인입니다.</p>
+<!-- related -->
+<section class="related">
+<h2>이어서 읽기</h2>
+<h3>이 글에서 나온 주제</h3>
+<p class="chips"><a class="w" href="../fourier/" data-n="fourier">Fourier transform</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a></p>
+<h3>이 글을 언급한 글</h3>
+<p class="chips"><a class="w" href="../fourier/" data-n="fourier">Fourier transform</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a><a class="w" href="../afdm/" data-n="afdm">AFDM: 고속 이동을 위한 chirp modulation</a></p>
+<p class="pn"><a href="../fourier/"><small>이전 글</small>Fourier transform</a><a class="next" href="../digital-link/"><small>다음 글</small>디지털 통신의 흐름</a></p>
+<p class="back"><a href="../">← All HyperLinks</a></p>
+</section>
+<!-- /related -->
+  </article>
+</main>
+<script src="../../stars.js?v=2"></script>
+<script src="../notes.js?v=1"></script>
+<script src="../wiki.js?v=1"></script>
+<script src="../demos.js?v=1"></script>
+</body>
+</html>

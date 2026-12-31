@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physical layer security와 secrecy capacity · HyperLinks</title>
+<meta name="description" content="암호 없이 채널의 차이만으로 도청을 막는 방법. Eavesdropper의 채널이 더 나쁘면 안전하게 보낼 수 있는 속도가 생깁니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../../style.css?v=5">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="bar">
+  <nav class="wrap" aria-label="Main">
+    <a class="home" href="../../">Lee Gun-Goo</a>
+    <a href="../../#education">Education</a>
+    <a href="../../#papers">Papers</a>
+    <a href="../../#skills">Skills</a>
+    <a href="../../#experience">Experience</a>
+    <a href="../../hyperlinks/" aria-current="page">HyperLinks</a>
+  </nav>
+</div>
+
+<header class="small wrap">
+  <p><a href="../">HyperLinks</a> <span>›</span> <a href="../#7">Capacity와 보안</a></p>
+  <h1>Physical layer security와 secrecy capacity</h1>
+</header>
+<p class="trail wrap" hidden></p>
+
+<main class="wrap note">
+  <aside>
+    <h2>Contents</h2>
+    <ul><li><a href="#s1">Eavesdropper가 더 못 듣는다면</a></li><li><a href="#s2">Secrecy capacity</a></li><li><a href="#s3">어떻게 숨기나</a></li><li><a href="#s4">채널이 변하면</a></li></ul>
+    <h2>Capacity와 보안</h2>
+    <ul><li><a href="../relay/">Relay: AF와 DF</a></li><li><a href="../entropy/">Entropy</a></li><li><a href="../capacity/">Mutual information과 channel capacity</a></li><li><a href="../secrecy/" aria-current=page>Physical layer security와 secrecy capacity</a></li></ul>
+    <h2>Author</h2>
+    <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
+  </aside>
+  <article data-note="secrecy">
+<p class="lead">암호 없이 채널의 차이만으로 도청을 막는 방법. Eavesdropper의 채널이 더 나쁘면 안전하게 보낼 수 있는 속도가 생깁니다.</p>
+<h2 id="s1">Eavesdropper가 더 못 듣는다면</h2>
+<p>암호는 풀기 어렵게 만들고, physical layer security는 <strong>아예 들리지 않게</strong> 만듭니다. 시끄러운 카페에서 옆 사람에게만 들릴 만큼 작게 말하는 것과 같습니다.</p>
+<figure><ol class="flow"><li>송신자</li><li>정상 채널 (capacity C_M)</li><li class=on>정상 수신자</li></ol><figcaption>그림 1. 같은 신호를 eavesdropper도 듣습니다.</figcaption></figure>
+<figure><ol class="flow"><li>송신자</li><li>도청 채널 (capacity C_E)</li><li>Eavesdropper</li></ol><figcaption>그림 2. Eavesdropper의 채널이 더 나빠야 안전합니다.</figcaption></figure>
+<h2 id="s2">Secrecy capacity</h2>
+<p>정상 링크의 <a class="w" href="../capacity/" data-n="capacity">capacity</a>에서 도청 링크의 capacity를 뺀 만큼은 eavesdropper가 알 수 없게 보낼 수 있습니다.</p>
+$$C_S=\big[\log_2(1+\gamma_M)-\log_2(1+\gamma_E)\big]^+$$
+<p>\([\cdot]^+\)는 음수면 0으로 둔다는 뜻입니다. Eavesdropper가 더 잘 듣는다면 안전하게 보낼 방법이 없습니다.</p>
+<figure class="demo"><div data-demo="secrecy"></div><figcaption>그림 3. 두 링크의 차이가 secrecy capacity</figcaption></figure>
+<h2 id="s3">어떻게 숨기나</h2>
+<p>보내는 부호에 <strong>쓸모없는 무작위 정보</strong>를 섞습니다. Eavesdropper의 capacity를 이 쓰레기 정보로 다 채우면 진짜 메시지에 쓸 여유가 남지 않습니다. 정상 수신자는 capacity가 더 커서 둘 다 풀고 진짜만 골라냅니다.</p>
+<figure><ol class="flow"><li>비밀 메시지</li><li class=on>+ 무작위 정보 (C_E만큼)</li><li><a class="w" href="../channel-coding/" data-n="channel-coding">부호화</a></li><li>전송</li></ol><figcaption>그림 4. Eavesdropper는 무작위 정보까지만 받아들일 수 있습니다.</figcaption></figure>
+<p>도청 후에도 남는 불확실함 \(\Delta=\frac1K H(S^K\mid Z^N)\)이 메시지의 <a class="w" href="../entropy/" data-n="entropy">entropy</a>와 같으면 eavesdropper는 아무것도 얻지 못한 것입니다. Wyner는 secrecy capacity까지는 속도를 유지하면서 이렇게 할 수 있음을 보였습니다 [1].</p>
+<h2 id="s4">채널이 변하면</h2>
+<p><a class="w" href="../rayleigh/" data-n="rayleigh">Fading</a> 때문에 두 링크의 SNR이 계속 바뀌므로 secrecy capacity도 출렁입니다. 이를 <a class="w" href="../ergodicity/" data-n="ergodicity">평균</a> 낸 것이 ergodic secrecy capacity입니다. Eavesdropper가 여럿이고 서로 협력하면 훨씬 위험해집니다. Eavesdropper가 <strong>무리 지어 나는 위성</strong>일 때를 다룬 것이 <a class="w" href="../wolfpack/" data-n="wolfpack">Wolfpack in Orbit</a>입니다.</p>
+<h2 id="refs">References</h2>
+<ol class="refs"><li>A. D. Wyner, “The wire-tap channel,” <em>Bell Syst. Tech. J.</em>, vol. 54, no. 8, pp. 1355–1387, Oct. 1975.</li></ol>
+<!-- related -->
+<section class="related">
+<h2>이어서 읽기</h2>
+<h3>이 글에서 나온 주제</h3>
+<p class="chips"><a class="w" href="../capacity/" data-n="capacity">Mutual information과 channel capacity</a><a class="w" href="../channel-coding/" data-n="channel-coding">Channel coding과 반복</a><a class="w" href="../entropy/" data-n="entropy">Entropy</a><a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh, Rician, Shadowed-Rician</a><a class="w" href="../ergodicity/" data-n="ergodicity">Ergodicity</a><a class="w" href="../wolfpack/" data-n="wolfpack">Wolfpack in Orbit: 무리 지은 도청 위성</a></p>
+<h3>이 글을 언급한 글</h3>
+<p class="chips"><a class="w" href="../entropy/" data-n="entropy">Entropy</a><a class="w" href="../capacity/" data-n="capacity">Mutual information과 channel capacity</a><a class="w" href="../sso/" data-n="sso">SSO: 태양을 따라 도는 궤도</a><a class="w" href="../wolfpack/" data-n="wolfpack">Wolfpack in Orbit: 무리 지은 도청 위성</a></p>
+<p class="pn"><a href="../capacity/"><small>이전 글</small>Mutual information과 channel capacity</a><a class="next" href="../tmtc/"><small>다음 글</small>TM/TC: 위성과 주고받는 말</a></p>
+<p class="back"><a href="../">← All HyperLinks</a></p>
+</section>
+<!-- /related -->
+  </article>
+</main>
+<script src="../../stars.js?v=2"></script>
+<script src="../notes.js?v=1"></script>
+<script src="../wiki.js?v=1"></script>
+<script src="../demos.js?v=1"></script>
+</body>
+</html>

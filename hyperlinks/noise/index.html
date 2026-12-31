@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noise와 SNR · HyperLinks</title>
+<meta name="description" content="수신기에 늘 섞이는 무작위 신호. 왜 variance가 전력이고 왜 N₀/2인지, 시뮬레이션에서 σ를 어떻게 정하는지 정리합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../../style.css?v=5">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="bar">
+  <nav class="wrap" aria-label="Main">
+    <a class="home" href="../../">Lee Gun-Goo</a>
+    <a href="../../#education">Education</a>
+    <a href="../../#papers">Papers</a>
+    <a href="../../#skills">Skills</a>
+    <a href="../../#experience">Experience</a>
+    <a href="../../hyperlinks/" aria-current="page">HyperLinks</a>
+  </nav>
+</div>
+
+<header class="small wrap">
+  <p><a href="../">HyperLinks</a> <span>›</span> <a href="../#3">디지털 통신</a></p>
+  <h1>Noise와 SNR</h1>
+</header>
+<p class="trail wrap" hidden></p>
+
+<main class="wrap note">
+  <aside>
+    <h2>Contents</h2>
+    <ul><li><a href="#s1">어디에나 있는 noise</a></li><li><a href="#s2">Variance가 왜 전력인가</a></li><li><a href="#s3">왜 N₀/2인가</a></li><li><a href="#s4">시뮬레이션에서 σ 정하기</a></li></ul>
+    <h2>디지털 통신</h2>
+    <ul><li><a href="../digital-link/">디지털 통신의 흐름</a></li><li><a href="../modulation/">Modulation: BPSK, QPSK, QAM</a></li><li><a href="../noise/" aria-current=page>Noise와 SNR</a></li><li><a href="../ber/">Bit error rate (BER)</a></li><li><a href="../detection/">Detection: ML, MAP, ZF, LMMSE</a></li><li><a href="../crc/">CRC: 틀렸는지 확인하는 꼬리표</a></li><li><a href="../channel-coding/">Channel coding과 반복</a></li><li><a href="../throughput/">Data rate와 Throughput</a></li></ul>
+    <h2>Author</h2>
+    <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
+  </aside>
+  <article data-note="noise">
+<p class="lead">수신기에 늘 섞이는 무작위 신호. 왜 variance가 전력이고 왜 N₀/2인지, 시뮬레이션에서 σ를 어떻게 정하는지 정리합니다.</p>
+<h2 id="s1">어디에나 있는 noise</h2>
+<p>수신기 안의 전자는 열 때문에 끊임없이 움직이고, 이것이 noise가 됩니다. 신호에 더해지고(Additive), 모든 주파수에 고르게 있고(White), <a class="w" href="../gaussian/" data-n="gaussian">Gaussian</a> 분포를 따른다고 해서 <strong>AWGN</strong>이라고 부릅니다.</p>
+<figure class="demo"><div data-demo="noisewave"></div><figcaption>그림 1. SNR에 따라 신호가 noise에 묻히는 정도</figcaption></figure>
+<p>SNR은 신호 전력을 noise 전력으로 나눈 값입니다. 10 dB는 10배, 3 dB는 약 2배입니다.</p>
+<h2 id="s2">Variance가 왜 전력인가</h2>
+<p>전력은 제곱의 평균입니다. Noise는 평균이 0이므로 <a class="w" href="../random-variable/" data-n="random-variable">variance</a> \(\mathbb E[n^2]-0^2\)이 곧 전력입니다.</p>
+<h2 id="s3">왜 N₀/2인가</h2>
+<p>PSD는 1 Hz마다 전력이 얼마나 있는지를 나타냅니다. 백색 noise의 PSD는 모든 주파수에서 \(N_0/2\)로 평평합니다. 양의 주파수와 음의 주파수에 반씩 나눠 적기 때문에 2로 나눕니다.</p>
+<p>Bandwidth \(W\)만 통과시키면 \(-W\)부터 \(W\)까지 폭이 \(2W\)이므로 noise 전력은 다음과 같습니다.</p>
+$$\sigma^2=\frac{N_0}{2}\cdot2W=N_0W$$
+<p><strong>Bandwidth를 넓히면 noise도 같이 늘어납니다.</strong> symbol 하나를 실수 축 하나로 볼 때(\(W=1/2\)로 정규화) noise variance는 \(N_0/2\)가 됩니다.</p>
+<h2 id="s4">시뮬레이션에서 σ 정하기</h2>
+<p>bit 에너지를 1로 두면 \(E_b/N_0\)에서 \(\sigma\)가 바로 나옵니다.</p>
+$$\sigma=\sqrt{\frac{1}{2\,E_b/N_0}}$$
+<div class="scroll"><table><thead><tr><th>Eb/N0</th><th>배수</th><th>σ</th></tr></thead><tbody><tr><td>0 dB</td><td>1</td><td>0.707</td></tr><tr><td>5 dB</td><td>3.16</td><td>0.398</td></tr><tr><td>10 dB</td><td>10</td><td>0.224</td></tr></tbody></table></div>
+<p>MATLAB에서는 <code>noise = randn(n,1) * sqrt(1/(2*EbN0))</code> 한 줄입니다. 여기서 EbN0는 dB가 아니라 배수여야 합니다.</p>
+<p>이 noise가 bit를 얼마나 틀리게 하는지는 <a class="w" href="../ber/" data-n="ber">bit error rate</a>에서 봅니다.</p>
+<!-- related -->
+<section class="related">
+<h2>이어서 읽기</h2>
+<h3>이 글에서 나온 주제</h3>
+<p class="chips"><a class="w" href="../gaussian/" data-n="gaussian">Gaussian과 Q 함수</a><a class="w" href="../random-variable/" data-n="random-variable">Random variable과 expectation</a><a class="w" href="../ber/" data-n="ber">Bit error rate (BER)</a></p>
+<h3>이 글을 언급한 글</h3>
+<p class="chips"><a class="w" href="../random-variable/" data-n="random-variable">Random variable과 expectation</a><a class="w" href="../gaussian/" data-n="gaussian">Gaussian과 Q 함수</a><a class="w" href="../digital-link/" data-n="digital-link">디지털 통신의 흐름</a><a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh, Rician, Shadowed-Rician</a><a class="w" href="../afdm/" data-n="afdm">AFDM: 고속 이동을 위한 chirp modulation</a><a class="w" href="../relay/" data-n="relay">Relay: AF와 DF</a><a class="w" href="../capacity/" data-n="capacity">Mutual information과 channel capacity</a><a class="w" href="../wolfpack/" data-n="wolfpack">Wolfpack in Orbit: 무리 지은 도청 위성</a></p>
+<p class="pn"><a href="../modulation/"><small>이전 글</small>Modulation: BPSK, QPSK, QAM</a><a class="next" href="../ber/"><small>다음 글</small>Bit error rate (BER)</a></p>
+<p class="back"><a href="../">← All HyperLinks</a></p>
+</section>
+<!-- /related -->
+  </article>
+</main>
+<script src="../../stars.js?v=2"></script>
+<script src="../notes.js?v=1"></script>
+<script src="../wiki.js?v=1"></script>
+<script src="../demos.js?v=1"></script>
+</body>
+</html>

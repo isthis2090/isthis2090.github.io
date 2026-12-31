@@ -1,0 +1,194 @@
+@page diversity | Diversity | 다중 안테나
+@sum 서로 독립인 길을 여러 개 만들어 동시에 나빠질 확률을 낮추는 방법. 합치는 방식, 반복 부호와 회전 부호까지 비교합니다.
+## 달걀을 한 바구니에 담지 않기
+경로 하나가 끊길 확률이 $p$라면, 독립인 경로 $L$개가 **동시에** 끊길 확률은 $p^L$입니다. 10%짜리 셋이면 0.1%입니다.
+{{demo divtime | 여러 가지를 합친 채널의 세기}}
+| 종류 | 독립인 길을 만드는 법 |
+| 시간 | [[doppler|coherence time]]보다 띄워 다시 보낸다 |
+| 주파수 | [[delay-spread|coherence bandwidth]]보다 떨어진 주파수에 보낸다 |
+| 공간 | 안테나를 여러 개 쓴다 |
+## 받은 뒤 합치는 법
+| 방식 | 쓰는 가지 | 필요한 정보 | 성능 |
+| SSC | 지금 쓰는 하나. 나빠지면 바꾼다 | 지금 가지의 세기 | 낮음 |
+| SC | 가장 좋은 하나 | 모든 가지의 세기 | 중간 |
+| MRC | 전부 | 모든 가지의 세기와 phase | 가장 좋음 |
+SC가 끊길 확률은 [[random-variable|최댓값의 확률]]이므로 $(1-e^{-x})^L$입니다.
+MRC는 가지별 SNR을 모두 더한 만큼 좋아집니다. 식과 그림은 [[mrc-mrt-alamouti|MRC, MRT, Alamouti 비교]]에 있습니다.
+## 기울기와 이동
+{{demo ber | 가지 수 L을 늘려 기울기의 변화를 보세요.}}
+- **Diversity order**: 로그 그래프의 기울기. 독립인 경로의 수가 정합니다.
+- **Coding gain**: 기울기는 같고 왼쪽으로 옮겨진 정도. 전력이나 부호의 거리가 정합니다.
+## 안테나가 하나여도: 반복과 회전
+같은 symbol을 시간을 띄워 $L$번 보내면 diversity $L$을 얻지만 속도가 $1/L$이 됩니다.
+**회전 부호**는 symbol 두 개를 묶어 살짝 돌린 뒤 두 번에 나눠 보냅니다. 돌리면 네 점의 가로 좌표가 모두 다르고 세로 좌표도 모두 다릅니다. 한쪽이 사라져도 다른 쪽만으로 구분할 수 있어서, **속도를 잃지 않고** diversity 2를 얻습니다. 여러 symbol을 넓게 퍼뜨린다는 생각은 [[afdm|AFDM]]과 통합니다.
+송신 안테나로 diversity를 얻는 법은 [[mrc-mrt-alamouti|MRT와 Alamouti]]에서 봅니다.
+
+@page mrc-mrt-alamouti | MRC, MRT, Alamouti 한눈에 비교 | 다중 안테나
+@sum 안테나 두 개로 diversity를 얻는 세 가지 방법. 받는 쪽에서 합치면 MRC, 보내는 쪽에서 맞추면 MRT, 보내는 쪽이 채널을 모르면 Alamouti입니다.
+## 먼저 한눈에
+셋 다 목표가 같습니다. 두 길의 신호를 **서로 지우지 않게 더해서** $|h_1|^2+|h_2|^2$의 이득을 얻는 것입니다. Phase를 누가, 언제 맞추느냐가 다릅니다.
+|  | MRC | MRT | Alamouti |
+| 안테나가 여러 개인 쪽 | 수신 | 송신 | 송신 |
+| Phase를 맞추는 곳 | 받은 뒤 | 보내기 전 | 두 시간에 나눠 보내고 받은 뒤 |
+| 채널을 알아야 하는 쪽 | 수신기 | 송신기와 수신기 | 수신기만 |
+| [[diversity|Diversity]] (안테나 2개) | 2 | 2 | 2 |
+| 속도 | 그대로 | 그대로 | 그대로 |
+| 합친 뒤 SNR | $\|\mathbf h\|^2\,\mathrm{SNR}$ | $\|\mathbf h\|^2\,\mathrm{SNR}$ | $\|\mathbf h\|^2\,\mathrm{SNR}/2$ |
+{{demo stbc | 전체 송신 전력을 똑같이 맞춘 비교. 셋은 기울기가 같고, Alamouti만 3 dB 오른쪽에 있습니다.}}
+## 그냥 더하면 안 되는 이유
+안테나 두 개로 같은 신호를 그대로 보내면 받은 값은 $(h_1+h_2)x$입니다. 두 채널이 반대 방향이면 서로 지웁니다. Gaussian 둘의 합은 여전히 Gaussian이라 [[rayleigh|Rayleigh]] 그대로이고, **diversity가 없습니다.** 그래서 phase를 맞추는 일이 필요합니다.
+## MRC: 받은 뒤 맞춘다
+수신 안테나마다 phase를 돌려 맞추고, 잘 들리는 쪽에 더 큰 가중치를 준 뒤 더합니다.
+{{flow 송신 안테나 1개 | [[fading|채널]] h₁, h₂ | 수신 안테나 2개 | *× h*로 phase와 가중치 맞추기 | 더하기 || MRC. 켤레 h*를 곱하면 phase가 0이 되고 크기만큼 가중치가 붙습니다.}}
+$$\hat x=\sum_{l}h_l^*y_l=\|\mathbf h\|^2x+\text{noise}\quad\Rightarrow\quad\mathrm{SNR}_{MRC}=\sum_l\mathrm{SNR}_l$$
+가지별 SNR이 그대로 더해집니다. Noise가 [[gaussian|Gaussian]]이면 [[detection|ML detection]]을 풀어도 같은 식이 나옵니다. 휴대폰이 기지국으로 보낼 때처럼 **받는 쪽에 안테나가 많을 때** 씁니다.
+## MRT: 보내기 전에 맞춘다
+송신기가 채널을 알면(CSIT) 미리 phase를 돌려서 보냅니다. 그러면 공중에서 저절로 phase가 맞아 더해집니다. MRC를 송신 쪽으로 옮긴 것이고 성능도 같습니다. [[beamforming|Beamforming]]의 한 종류입니다.
+{{flow symbol x | *× h* / ‖h‖ 로 미리 맞추기 | 송신 안테나 2개 | [[fading|채널]] h₁, h₂ | 공중에서 더해짐 || MRT}}
+$$\mathbf w=\frac{\mathbf h^*}{\|\mathbf h\|}\quad\Rightarrow\quad y=\|\mathbf h\|\,x+n$$
+약점은 송신기가 채널을 알아내야 한다는 것입니다. 수신기가 알려 주는 사이에 [[doppler|채널이 바뀌면]] phase가 어긋납니다.
+## Alamouti: 채널을 몰라도 된다
+Symbol 두 개를 두 시간에 걸쳐 엇갈려 보냅니다.
+|  | 안테나 1 | 안테나 2 |
+| 시간 1 | $s_1$ | $s_2$ |
+| 시간 2 | $-s_2^*$ | $s_1^*$ |
+둘째 수신값에 켤레를 취해 정리하면
+$$\begin{bmatrix}y_1\\y_2^*\end{bmatrix}=\begin{bmatrix}h_1&h_2\\h_2^*&-h_1^*\end{bmatrix}\begin{bmatrix}s_1\\s_2\end{bmatrix}+\mathbf n$$
+이 행렬의 두 열은 [[orthogonality|직교]]합니다. 그래서 켤레 전치를 곱하면 $s_1$과 $s_2$가 깨끗이 나뉘고, 각각 $|h_1|^2+|h_2|^2$의 이득을 얻습니다. 두 시간에 symbol 두 개를 보냈으니 속도도 잃지 않습니다. 두 시간 동안 채널이 그대로여야 합니다.
+## Alamouti가 3 dB 손해인 이유
+MRT는 채널을 알기 때문에 좋은 안테나에 전력을 더 실을 수 있습니다. Alamouti는 모르므로 두 안테나에 전력을 절반씩 나눕니다. 그래서 기울기(diversity)는 같고 SNR만 절반, 즉 3 dB 낮습니다.
+## 무엇을 쓸까
+| 상황 | 고를 것 |
+| 받는 쪽에 안테나가 여러 개 | MRC |
+| 보내는 쪽에 여러 개, 채널을 안다 | MRT |
+| 보내는 쪽에 여러 개, 채널을 모르거나 빨리 바뀐다 | Alamouti |
+| 양쪽 모두 여러 개 | [[mimo|MIMO와 SVD]] |
+# refs
+S. M. Alamouti, “A simple transmit diversity technique for wireless communications,” <em>IEEE J. Sel. Areas Commun.</em>, vol. 16, no. 8, pp. 1451–1458, Oct. 1998.
+
+@page beamforming | Beamforming | 다중 안테나
+@sum 안테나마다 신호를 조금씩 늦춰 원하는 방향으로만 전파를 모으는 방법. 안테나 수와 간격을 바꿔 빔을 만들어 봅니다.
+## 박자를 맞춰 밀기
+그네를 여럿이 밀 때 박자가 맞으면 크게 올라가고, 엇갈리면 서로 방해합니다. 안테나도 마찬가지입니다. **어떤 방향에서 박자가 맞도록** 안테나마다 신호를 조금씩 늦추면 그 방향으로만 강해집니다.
+{{demo beam | 안테나 배열의 빔 패턴. 0°와 180°가 안테나가 늘어선 방향입니다.}}
+## 방향과 phase 차이
+간격이 $d$인 두 안테나에 각도 $\theta$로 전파가 오면 한쪽이 $d\cos\theta$만큼 더 먼 길을 갑니다. 그만큼 phase가 다릅니다.
+$$\Delta\phi=\frac{2\pi d\cos\theta}{\lambda}$$
+거꾸로 phase 차이를 재면 전파가 온 방향(AoA)을 알 수 있습니다.
+## 그림에서 볼 것
+- **안테나를 늘리면** 빔이 좁아지고 강해집니다. Interference도 줄어듭니다.
+- 옆의 작은 잎은 **sidelobe**입니다. 안테나마다 크기도 조절하면 줄일 수 있습니다.
+- 간격을 반 파장보다 많이 넓히면 원하지 않는 방향에도 똑같이 큰 빔(**grating lobe**)이 생깁니다. 그래서 보통 반 파장으로 둡니다.
+받을 때와 보낼 때 모두 같은 원리입니다. 채널에 맞춘 빔이 [[mrc-mrt-alamouti|MRT]]이고, 여러 빔에 서로 다른 데이터를 실으면 [[mimo|MIMO multiplexing]]입니다.
+빔이 아무리 좁아도 그 안에 있는 eavesdropper는 막지 못합니다. [[wolfpack|위성 도청]]이 무서운 이유입니다.
+
+@page mimo | MIMO와 SVD | 다중 안테나
+@sum 송수신 안테나가 모두 여러 개일 때 채널을 독립된 통로 여러 개로 쪼개는 방법과, 신뢰도와 속도 중 무엇을 고를지 정리합니다.
+## 섞여 들어오는 채널
+송신 안테나 2개, 수신 안테나 2개면 길이 4개 생깁니다. 수신 안테나마다 두 신호가 섞여 들어오고, 이것을 행렬로 적습니다.
+$$\mathbf y=\mathbf H\mathbf x+\mathbf n$$
+## SVD: 섞이지 않는 통로 찾기
+어떤 행렬이든 세 단계로 나눌 수 있습니다. **돌리고, 늘리고, 다시 돌리기**입니다.
+$$\mathbf H=\mathbf U\boldsymbol\Sigma\mathbf V^H$$
+송신기에서 미리 $\mathbf V$를, 수신기에서 $\mathbf U^H$를 곱하면 도는 부분이 없어지고 늘리는 부분만 남습니다. 서로 섞이지 않는 통로 여러 개가 생깁니다.
+{{flow 데이터 여러 줄 | × V (송신 [[beamforming|beamforming]]) | *채널 H | × Uᴴ (수신 beamforming) | 독립된 통로 여러 개 || 통로 i의 이득은 singular value σᵢ입니다.}}
+{{demo svd | 안테나끼리 채널이 비슷할수록 둘째 통로가 좁아집니다.}}
+## 빠르게, 아니면 튼튼하게
+- **Multiplexing(multiplexing)**: 통로마다 다른 데이터를 보내 속도를 높입니다. SNR이 높고 통로들이 고를 때 좋습니다.
+- **Beamforming**: 가장 좋은 통로에 몰아 신뢰도를 높입니다. SNR이 낮을 때 좋습니다.
+전력을 좋은 통로에 더 많이 나눠 주는 최적의 방법을 water-filling이라고 하고, 이때 [[capacity|capacity]]가 가장 큽니다. 송신기가 채널을 알아야 합니다.
+## 안테나를 어디에 둘까
+{{demo outage | 길이 4개인 2×2와 SIMO의 비교}}
+길의 수가 [[diversity|기울기]]를 정하고, 송신 전력을 나누는지가 좌우 위치를 정합니다.
+
+@page isi | ISI와 Viterbi 알고리즘 | 광대역과 OFDM
+@sum 앞 symbol의 메아리가 지금 symbol에 섞이는 문제와, 가능한 모든 경우를 똑똑하게 비교해 푸는 Viterbi 알고리즘입니다.
+## 말이 겹쳐 들리는 방
+울리는 방에서 빨리 말하면 앞말의 메아리와 지금 말이 겹칩니다. [[delay-spread|Delay spread]]가 symbol 길이에 비해 길면 똑같은 일이 생기고, 이것이 **ISI(inter-symbol interference)**입니다.
+$$y[m]=\sum_l h_l\,x[m-l]+w[m]$$
+이렇게 밀면서 곱해 더하는 계산을 **convolution**이라고 합니다. 탭 3개인 채널에 샘플 5개를 보내면 7개가 나옵니다. 메아리만큼 길어집니다.
+{{demo isi | 앞 symbol의 메아리가 섞인 수신값}}
+## Viterbi: 버릴 것은 일찍 버린다
+BPSK symbol 100개면 조합이 $2^{100}$가지라 모두 비교할 수 없습니다. 그런데 앞 symbol 하나만 섞인다면 **지금 상태에 이르는 가장 좋은 길 하나만 남겨도** 됩니다. 나중에 무엇이 오든 진 길이 역전할 수 없기 때문입니다.
+- 각 단계에서 받은 값과 예상 값의 거리를 더해 갑니다.
+- 같은 상태로 모인 길 중 거리가 가장 작은 것만 남깁니다.
+- 끝에서 가장 작은 길을 거꾸로 따라가면 답입니다.
+{{demo viterbi | 채널이 [1, 0.5]일 때의 예. 숫자는 그때까지 쌓인 거리입니다.}}
+Symbol 수에는 비례해서만 늘지만, 메아리가 길면 상태 수가 폭발합니다. 그래서 넓은 대역에서는 다른 길을 택합니다.
+## ISI를 다루는 세 가지 길
+| 방법 | 생각 |
+| Equalization과 Viterbi | 섞인 것을 계산으로 푼다 |
+| [[spread-spectrum|Spread spectrum]] | 메아리를 구분해 오히려 모아 쓴다 |
+| [[ofdm|OFDM]] | Symbol을 길게 만들어 메아리를 하찮게 만든다 |
+
+@page spread-spectrum | Spread spectrum과 CDMA | 광대역과 OFDM
+@sum 신호를 일부러 넓게 퍼뜨려 interference에 강하게 만드는 방법. Despreading하면 왜 신호만 모이고 interference는 퍼지는지 봅니다.
+## 일부러 넓게 퍼뜨리기
+[[fourier|짧은 펄스일수록 넓은 대역]]을 씁니다. Symbol 하나에 빠르게 바뀌는 무작위 코드(PN code)를 곱하면 신호가 낮고 넓게 퍼집니다.
+받는 쪽에서 **같은 코드를 다시 곱하면** 내 신호는 원래대로 모입니다($\pm1$을 두 번 곱하면 1). 코드와 상관없는 interference는 이때 처음으로 코드가 곱해져 반대로 퍼집니다.
+{{demo spread | Spreading과 despreading에서 신호와 interference의 모습}}
+{{flow symbol | × PN code (spreading) | [[fading|채널]] + interference | *× 같은 PN code (despreading) | 좁은 필터 | Symbol || 같은 코드를 두 번 곱하면 원래대로 돌아옵니다.}}
+## CDMA와 rake receiver
+사용자마다 다른 코드를 주면 같은 시간과 주파수를 함께 쓸 수 있습니다. 이것이 CDMA입니다. 코드들이 거의 [[orthogonality|직교]]하기 때문에 나눌 수 있습니다.
+코드는 조금만 늦어도 서로 다르게 보이므로, 메아리도 따로 골라낼 수 있습니다. **rake receiver**는 경로마다 따로 모은 뒤 [[mrc-mrt-alamouti|MRC]]로 합칩니다.
+데이터가 아주 빨라지면 퍼뜨릴 여유가 없어집니다. 그래서 4G부터는 [[ofdm|OFDM]]을 씁니다.
+
+@page ofdm | OFDM (CP, PAPR, DFT-s-OFDM) | 광대역과 OFDM
+@sum 빠른 데이터를 느린 여러 줄로 나눠, 겹쳐도 섞이지 않는 subcarrier에 나란히 싣는 방식. 왜 섞이지 않는지부터 CP, PAPR, DFT-s-OFDM까지 한 글에 모았습니다.
+## 한 줄로 빨리, 아니면 여러 줄로 천천히
+[[digital-link|디지털 통신의 흐름]]에서 modulation 다음에 오는 단계입니다. 빠르게 한 줄로 보내면 symbol이 짧아 [[isi|메아리가 다음 symbol을 덮칩니다]]. 트럭 한 대가 과속하는 대신 **여러 대가 천천히 나란히** 가면 됩니다. Symbol이 길어져 메아리가 앞부분만 스칩니다.
+주파수로 보면 넓은 대역을 좁은 조각으로 나누는 것입니다. 조각 하나 안에서는 [[delay-spread|채널이 고르기]] 때문에(flat) 숫자 하나로 채널을 보상할 수 있습니다.
+## 겹쳐도 섞이지 않는 까닭
+예전의 FDM은 조각 사이를 띄웠습니다. OFDM은 겹쳐 놓습니다. 길이 $T$인 symbol의 스펙트럼은 $1/T$마다 0이 되므로, **subcarrier 간격을 정확히 $1/T$로** 두면 한 subcarrier의 꼭대기에서 나머지는 모두 0입니다. [[orthogonality|Orthogonality]]를 주파수에서 본 모습입니다.
+> Δf = 1 / T
+{{demo ofdmspec | 겹쳐 놓은 subcarrier. 어긋나게 하면 interference가 생깁니다.}}
+막대를 움직이면 옆 신호가 섞입니다. 이것이 ICI이고, [[doppler|Doppler]]가 크면 일어나는 일입니다.
+## 송신기는 IFFT 한 번
+Symbol마다 다른 주파수의 사인파를 곱해 더하는 일이 곧 [[dft|IDFT]]입니다. Subcarrier마다 발진기를 두지 않아도 IFFT 한 번이면 끝납니다.
+{{demo subsum | Subcarrier에 실은 symbol과 그 합}}
+{{flow bit | [[modulation|QAM]] | 나란히 펴기 (S/P) | *IFFT | CP 붙이기 | 전송 || 송신기}}
+{{flow 수신 | CP 떼기 | *FFT | Subcarrier마다 ÷ H[k] | [[detection|판정]] | bit || 수신기}}
+## CP: 메아리를 받아 내는 완충 구간 {#cp}
+OFDM symbol의 **뒷부분을 복사해 앞에** 붙인 것이 CP(cyclic prefix)입니다. 앞 symbol의 메아리는 CP에서 끝나고, 수신기는 CP를 버린 뒤 나머지만 읽습니다.
+{{demo cp | Delay가 CP보다 길어지면 앞 symbol(빨간색)이 읽는 구간에 들어옵니다.}}
+CP는 [[delay-spread|delay spread]]보다 길어야 합니다. 대신 그만큼 시간과 전력을 씁니다.
+### 그냥 비워 두면 안 되나
+0으로 비워도 ISI는 막습니다. 하지만 늦은 경로는 읽는 구간의 앞이 비어 파형이 중간에 끊깁니다. 그러면 정수 바퀴를 돌지 못해 [[orthogonality|orthogonality]]가 깨지고 subcarrier끼리 섞입니다(ICI). 꼬리를 복사하면 늦은 경로도 끊기지 않고 이어집니다.
+|  | 빈 구간 | CP |
+| ISI | 막는다 | 막는다 |
+| ICI | 생긴다 | 막는다 |
+| Equalization | 복잡하다 (더하는 처리가 필요) | 나눗셈 한 번 |
+## CP 덕분에 equalization이 나눗셈 한 번 {#onetap}
+CP 덕분에 읽는 구간 안에서는 채널이 **원 위를 도는 것처럼** 작용합니다. [[isi|Convolution]]이 circular convolution으로 바뀝니다. 예를 들어 symbol 5개로 된 블록 끝의 값이 처음으로 되돌아와 섞입니다.
+행렬로 보면 채널이 circulant 행렬이 됩니다. **circulant 행렬은 언제나 [[dft|DFT]]로 대각화됩니다.** 그냥 줄무늬 모양인 Toeplitz 행렬은 그렇지 않습니다.
+$$\mathbf C=\mathbf F^H\,\mathrm{diag}\big(H[0],\dots,H[N-1]\big)\,\mathbf F$$
+대각 행렬이라는 것은 subcarrier끼리 섞이지 않는다는 뜻입니다.
+$$Y[k]=H[k]X[k]+W[k]\quad\Rightarrow\quad \hat X[k]=\frac{Y[k]}{H[k]}$$
+{{flow circular convolution (시간) | *DFT | Subcarrier마다 곱셈 하나 | ÷ H[k] | Symbol 복원 || 복잡한 equalizer가 나눗셈 한 번으로 바뀝니다.}}
+[[afdm|AFDM]]의 subcarrier는 주기가 달라 꼬리를 그대로 복사할 수 없습니다. Phase를 고쳐 붙이는 CPP를 씁니다.
+## PAPR: 파도가 겹치는 순간 {#papr}
+OFDM 신호는 subcarrier 수십, 수백 개의 합입니다. 대부분은 서로 엇갈려 고만고만하지만, 우연히 꼭대기가 겹치면 순간적으로 크게 솟습니다.
+$$\mathrm{PAPR}=\frac{\max|x(t)|^2}{\mathbb E\big[|x(t)|^2\big]}$$
+{{demo papr | 한 symbol 동안의 순간 전력. 빨간 점선이 최댓값입니다.}}
+### 왜 문제인가
+전력 증폭기는 어느 크기까지만 똑바로 키웁니다. 넘으면 파형이 찌그러집니다. 봉우리에 맞춰 여유를 두면 평소에는 효율이 떨어져 배터리를 낭비합니다. 그래서 기지국보다 **단말**에서 더 중요합니다.
+## DFT-s-OFDM: DFT를 한 번 더 {#dfts}
+봉우리를 낮추려고 IFFT 앞에 DFT를 하나 더 둔 방식입니다.
+{{flow [[modulation|symbol]] M개 | *M점 DFT | Subcarrier에 배치 | N점 IFFT | CP || DFT로 퍼뜨린 뒤 IFFT를 하면 두 변환이 거의 상쇄됩니다.}}
+Symbol 하나가 모든 subcarrier에 나뉘어 실리고, 시간에서는 symbol이 차례로 나가는 단일 carrier에 가까워집니다. 5G 상향링크에서 [[modulation|π/2-BPSK]]와 함께 쓰면 봉우리가 더 낮아집니다.
+|  | CP-OFDM | DFT-s-OFDM |
+| PAPR | 높음 | 낮음 |
+| 주로 쓰는 곳 | 하향링크, 빠른 상향링크 | 멀리 있는 단말의 상향링크 |
+## 설계의 줄다리기
+| Subcarrier 간격 | 좋은 점 | 나쁜 점 |
+| 좁게 (symbol이 길게) | Delay에 강하고 CP 낭비가 적다 | Doppler에 약하다 |
+| 넓게 (symbol이 짧게) | Doppler에 강하다 | CP 비율이 커진다 |
+5G가 간격을 15, 30, 60, 120 kHz로 바꿀 수 있게 한 이유입니다.
+예를 들어 200 bit를 64-QAM으로 보내려면 symbol이 $200/6$이라 34개가 필요합니다. FFT 크기는 2의 거듭제곱인 64로 잡고 나머지는 0으로 채웁니다.
+OFDM은 한 사용자가 subcarrier를 모두 쓰는 것이고, 여러 사용자가 나눠 쓰면 **OFDMA**입니다.
+## 약점과 그다음
+- PAPR이 커서 증폭기에 부담이 됩니다. DFT-s-OFDM이 한 가지 해결책입니다.
+- 일부 subcarrier가 골에 빠지면 [[channel-coding|channel coding과 섞기]]로 살려야 합니다.
+- 빠르게 움직이면 orthogonality가 깨집니다. 이를 풀려는 시도가 [[afdm|AFDM]]과 [OTFS](https://hyperx.ssu.ac.kr/hyperlinks/otfs/)입니다.
+# refs
+D. Tse and P. Viswanath, <em>Fundamentals of Wireless Communication</em>. Cambridge Univ. Press, 2005, ch. 3.4.

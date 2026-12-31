@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Random variable과 expectation · HyperLinks</title>
+<meta name="description" content="무작위로 정해지는 값을 다루는 법. 평균, variance, covariance와 배율, 합, 최댓값과 최솟값의 분포까지 정리합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../../style.css?v=5">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="bar">
+  <nav class="wrap" aria-label="Main">
+    <a class="home" href="../../">Lee Gun-Goo</a>
+    <a href="../../#education">Education</a>
+    <a href="../../#papers">Papers</a>
+    <a href="../../#skills">Skills</a>
+    <a href="../../#experience">Experience</a>
+    <a href="../../hyperlinks/" aria-current="page">HyperLinks</a>
+  </nav>
+</div>
+
+<header class="small wrap">
+  <p><a href="../">HyperLinks</a> <span>›</span> <a href="../#1">수학 기초</a></p>
+  <h1>Random variable과 expectation</h1>
+</header>
+<p class="trail wrap" hidden></p>
+
+<main class="wrap note">
+  <aside>
+    <h2>Contents</h2>
+    <ul><li><a href="#s1">Random variable이란</a></li><li><a href="#s2">Expectation과 variance</a></li><li><a href="#s3">값을 a배 하면</a></li><li><a href="#s4">두 값의 관계: covariance</a></li><li><a href="#s5">합의 분포</a></li><li><a href="#s6">최댓값과 최솟값</a></li></ul>
+    <h2>수학 기초</h2>
+    <ul><li><a href="../calculus/">미분과 적분, Taylor series</a></li><li><a href="../random-variable/" aria-current=page>Random variable과 expectation</a></li><li><a href="../gaussian/">Gaussian과 Q 함수</a></li><li><a href="../ergodicity/">Ergodicity</a></li></ul>
+    <h2>Author</h2>
+    <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
+  </aside>
+  <article data-note="random-variable">
+<p class="lead">무작위로 정해지는 값을 다루는 법. 평균, variance, covariance와 배율, 합, 최댓값과 최솟값의 분포까지 정리합니다.</p>
+<h2 id="s1">Random variable이란</h2>
+<p>Random variable은 <strong>뽑을 때마다 달라지는 값</strong>입니다. 주사위 눈, 수신기의 <a class="w" href="../noise/" data-n="noise">noise</a>, 매 순간 달라지는 <a class="w" href="../fading/" data-n="fading">채널</a>이 모두 random variable입니다. 어떤 값이 얼마나 자주 나오는지를 나타낸 것이 분포입니다.</p>
+<ul><li><strong>Probability density(pdf)</strong> \(f_X(x)\): 값 근처가 나올 빈도. 전체 넓이는 1입니다.</li><li><strong>CDF(CDF)</strong> \(F_X(x)\): \(x\) 이하가 나올 확률. pdf를 왼쪽 끝부터 적분한 값입니다.</li></ul>
+<h2 id="s2">Expectation과 variance</h2>
+<p>Expectation은 확률로 가중한 평균이고, variance는 평균에서 떨어진 정도를 제곱해 평균 낸 것입니다.</p>
+$$\mathbb E[X]=\int x\,f_X(x)\,dx,\qquad \mathrm{Var}(X)=\mathbb E[X^2]-\mathbb E[X]^2$$
+<p>평균이 0인 신호에서는 variance가 곧 평균 전력입니다. 그래서 <a class="w" href="../noise/" data-n="noise">noise 전력</a>을 \(\sigma^2\)으로 씁니다.</p>
+<h2 id="s3">값을 a배 하면</h2>
+$$\mathbb E[aX+b]=a\,\mathbb E[X]+b,\qquad \mathrm{Var}(aX+b)=a^2\,\mathrm{Var}(X)$$
+<p>분포는 가로로 \(a\)배 늘어나고 세로로 \(1/a\)배 낮아집니다(\(a&gt;0\)).</p>
+<figure class="demo"><div data-demo="scale"></div><figcaption>그림 1. X의 분포가 3x²(0부터 1까지)일 때 aX의 분포</figcaption></figure>
+<h2 id="s4">두 값의 관계: covariance</h2>
+<p>Covariance는 두 값이 함께 커지고 작아지는 정도입니다. 여러 안테나의 채널을 한 줄로 세우면 covariance는 행렬이 됩니다. 대각선은 각자의 전력, 나머지는 서로의 상관입니다.</p>
+<p>서로 무관한 채널 \(\mathbf h_w\)로 상관이 \(\mathbf R\)인 채널을 만들려면 \(\mathbf R\)의 제곱근을 곱하면 됩니다. <a class="w" href="../mimo/" data-n="mimo">MIMO</a> 모의실험에서 자주 씁니다.</p>
+$$\mathbf h=\mathbf R^{1/2}\mathbf h_w,\qquad \mathbb E[\mathbf h\mathbf h^H]=\mathbf R$$
+<h2 id="s5">합의 분포</h2>
+<p>서로 독립인 두 값을 더하면 분포는 <a class="w" href="../isi/" data-n="isi">convolution</a>이 됩니다. 계산이 번거로우면 분포를 변환 영역으로 옮긴 <strong>characteristic function</strong>을 씁니다. 그러면 convolution이 곱셈으로 바뀝니다. <a class="w" href="../fourier/" data-n="fourier">Fourier transform</a>과 같은 원리입니다.</p>
+<h2 id="s6">최댓값과 최솟값</h2>
+<p>독립인 \(N\)개 가운데 <strong>가장 큰 값이 k보다 작으려면 모두 k보다 작아야</strong> 합니다. <strong>가장 작은 값이 k보다 작으려면 하나라도 k보다 작으면</strong> 됩니다.</p>
+$$\Pr[\max\le k]=F(k)^N,\qquad \Pr[\min\le k]=1-\big(1-F(k)\big)^N$$
+<figure class="demo"><div data-demo="maxmin"></div><figcaption>그림 2. 평균이 1인 지수분포 N개에서 가장 큰 값과 가장 작은 값의 분포</figcaption></figure>
+<p>최댓값은 좋은 안테나를 고르는 <a class="w" href="../diversity/" data-n="diversity">선택 결합</a>에, 최솟값은 나쁜 구간이 전체를 정하는 <a class="w" href="../relay/" data-n="relay">relay</a>에 다시 나옵니다.</p>
+<!-- related -->
+<section class="related">
+<h2>이어서 읽기</h2>
+<h3>이 글에서 나온 주제</h3>
+<p class="chips"><a class="w" href="../noise/" data-n="noise">Noise와 SNR</a><a class="w" href="../fading/" data-n="fading">Fading: 채널이 변하는 이유</a><a class="w" href="../mimo/" data-n="mimo">MIMO와 SVD</a><a class="w" href="../isi/" data-n="isi">ISI와 Viterbi 알고리즘</a><a class="w" href="../fourier/" data-n="fourier">Fourier transform</a><a class="w" href="../diversity/" data-n="diversity">Diversity</a><a class="w" href="../relay/" data-n="relay">Relay: AF와 DF</a></p>
+<h3>이 글을 언급한 글</h3>
+<p class="chips"><a class="w" href="../calculus/" data-n="calculus">미분과 적분, Taylor series</a><a class="w" href="../noise/" data-n="noise">Noise와 SNR</a><a class="w" href="../diversity/" data-n="diversity">Diversity</a><a class="w" href="../relay/" data-n="relay">Relay: AF와 DF</a><a class="w" href="../entropy/" data-n="entropy">Entropy</a></p>
+<p class="pn"><a href="../calculus/"><small>이전 글</small>미분과 적분, Taylor series</a><a class="next" href="../gaussian/"><small>다음 글</small>Gaussian과 Q 함수</a></p>
+<p class="back"><a href="../">← All HyperLinks</a></p>
+</section>
+<!-- /related -->
+  </article>
+</main>
+<script src="../../stars.js?v=2"></script>
+<script src="../notes.js?v=1"></script>
+<script src="../wiki.js?v=1"></script>
+<script src="../demos.js?v=1"></script>
+</body>
+</html>

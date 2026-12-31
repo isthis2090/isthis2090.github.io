@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ergodicity · HyperLinks</title>
+<meta name="description" content="하나를 오래 관찰한 평균과, 한순간에 여럿을 조사한 평균이 같은 성질. 채널 측정이 성립하는 근거입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../../style.css?v=5">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="bar">
+  <nav class="wrap" aria-label="Main">
+    <a class="home" href="../../">Lee Gun-Goo</a>
+    <a href="../../#education">Education</a>
+    <a href="../../#papers">Papers</a>
+    <a href="../../#skills">Skills</a>
+    <a href="../../#experience">Experience</a>
+    <a href="../../hyperlinks/" aria-current="page">HyperLinks</a>
+  </nav>
+</div>
+
+<header class="small wrap">
+  <p><a href="../">HyperLinks</a> <span>›</span> <a href="../#1">수학 기초</a></p>
+  <h1>Ergodicity</h1>
+</header>
+<p class="trail wrap" hidden></p>
+
+<main class="wrap note">
+  <aside>
+    <h2>Contents</h2>
+    <ul><li><a href="#s1">두 가지 평균</a></li><li><a href="#s2">왜 중요한가</a></li></ul>
+    <h2>수학 기초</h2>
+    <ul><li><a href="../calculus/">미분과 적분, Taylor series</a></li><li><a href="../random-variable/">Random variable과 expectation</a></li><li><a href="../gaussian/">Gaussian과 Q 함수</a></li><li><a href="../ergodicity/" aria-current=page>Ergodicity</a></li></ul>
+    <h2>Author</h2>
+    <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
+  </aside>
+  <article data-note="ergodicity">
+<p class="lead">하나를 오래 관찰한 평균과, 한순간에 여럿을 조사한 평균이 같은 성질. 채널 측정이 성립하는 근거입니다.</p>
+<h2 id="s1">두 가지 평균</h2>
+<p>휴가지 인기 순위를 조사한다고 해 보겠습니다.</p>
+<ul><li><strong>앙상블 평균</strong>: 하루를 정해 모든 사람에게 묻습니다. 그날만의 사정이 섞일 수 있습니다.</li><li><strong>시간 평균</strong>: 한 사람이 평생 간 곳을 따라갑니다. 그 사람이 모두를 대표하지 못할 수 있습니다.</li></ul>
+<p>두 결과가 같으면 그 과정을 <strong>ergodic</strong>하다고 합니다. 보통은 같지 않습니다.</p>
+<figure class="demo"><div data-demo="ergodic"></div><figcaption>그림 1. 네 표본의 시간 평균. 두 과정을 바꿔 가며 비교해 보세요.</figcaption></figure>
+<h2 id="s2">왜 중요한가</h2>
+<p><a class="w" href="../fading/" data-n="fading">채널</a>의 통계를 알려면 똑같은 환경을 무수히 만들어 재야 하지만, 그럴 수는 없습니다. Ergodic하다고 가정하면 <strong>한 채널을 오래 재는 것만으로</strong> 평균 <a class="w" href="../capacity/" data-n="capacity">capacity</a> 같은 통계를 구할 수 있습니다.</p>
+<p>이렇게 채널의 변화를 모두 겪으며 평균 낸 capacity를 ergodic capacity라고 합니다. <a class="w" href="../wolfpack/" data-n="wolfpack">Wolfpack 논문</a>의 ergodic secrecy capacity도 같은 뜻입니다.</p>
+<!-- related -->
+<section class="related">
+<h2>이어서 읽기</h2>
+<h3>이 글에서 나온 주제</h3>
+<p class="chips"><a class="w" href="../fading/" data-n="fading">Fading: 채널이 변하는 이유</a><a class="w" href="../capacity/" data-n="capacity">Mutual information과 channel capacity</a><a class="w" href="../wolfpack/" data-n="wolfpack">Wolfpack in Orbit: 무리 지은 도청 위성</a></p>
+<h3>이 글을 언급한 글</h3>
+<p class="chips"><a class="w" href="../capacity/" data-n="capacity">Mutual information과 channel capacity</a><a class="w" href="../secrecy/" data-n="secrecy">Physical layer security와 secrecy capacity</a><a class="w" href="../wolfpack/" data-n="wolfpack">Wolfpack in Orbit: 무리 지은 도청 위성</a></p>
+<p class="pn"><a href="../gaussian/"><small>이전 글</small>Gaussian과 Q 함수</a><a class="next" href="../orthogonality/"><small>다음 글</small>Orthogonality</a></p>
+<p class="back"><a href="../">← All HyperLinks</a></p>
+</section>
+<!-- /related -->
+  </article>
+</main>
+<script src="../../stars.js?v=2"></script>
+<script src="../notes.js?v=1"></script>
+<script src="../wiki.js?v=1"></script>
+<script src="../demos.js?v=1"></script>
+</body>
+</html>

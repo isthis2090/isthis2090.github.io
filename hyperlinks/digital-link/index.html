@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>디지털 통신의 흐름 · HyperLinks</title>
+<meta name="description" content="보낼 bit가 전파가 되어 날아가고 다시 bit로 돌아오기까지의 전체 지도. 궁금한 칸을 눌러 들어가 보세요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../../style.css?v=5">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="bar">
+  <nav class="wrap" aria-label="Main">
+    <a class="home" href="../../">Lee Gun-Goo</a>
+    <a href="../../#education">Education</a>
+    <a href="../../#papers">Papers</a>
+    <a href="../../#skills">Skills</a>
+    <a href="../../#experience">Experience</a>
+    <a href="../../hyperlinks/" aria-current="page">HyperLinks</a>
+  </nav>
+</div>
+
+<header class="small wrap">
+  <p><a href="../">HyperLinks</a> <span>›</span> <a href="../#3">디지털 통신</a></p>
+  <h1>디지털 통신의 흐름</h1>
+</header>
+<p class="trail wrap" hidden></p>
+
+<main class="wrap note">
+  <aside>
+    <h2>Contents</h2>
+    <ul><li><a href="#s1">한눈에 보기</a></li><li><a href="#s2">직접 보내 보기</a></li><li><a href="#s3">단계마다 하는 일</a></li><li><a href="#s4">복소수로 적는 이유</a></li></ul>
+    <h2>디지털 통신</h2>
+    <ul><li><a href="../digital-link/" aria-current=page>디지털 통신의 흐름</a></li><li><a href="../modulation/">Modulation: BPSK, QPSK, QAM</a></li><li><a href="../noise/">Noise와 SNR</a></li><li><a href="../ber/">Bit error rate (BER)</a></li><li><a href="../detection/">Detection: ML, MAP, ZF, LMMSE</a></li><li><a href="../crc/">CRC: 틀렸는지 확인하는 꼬리표</a></li><li><a href="../channel-coding/">Channel coding과 반복</a></li><li><a href="../throughput/">Data rate와 Throughput</a></li></ul>
+    <h2>Author</h2>
+    <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
+  </aside>
+  <article data-note="digital-link">
+<p class="lead">보낼 bit가 전파가 되어 날아가고 다시 bit로 돌아오기까지의 전체 지도. 궁금한 칸을 눌러 들어가 보세요.</p>
+<h2 id="s1">한눈에 보기</h2>
+<p>칸을 누르면 그 내용을 다룬 글로 갑니다.</p>
+<figure><ol class="flow"><li>보낼 bit</li><li><a class="w" href="../crc/" data-n="crc">CRC 추가</a></li><li><a class="w" href="../channel-coding/" data-n="channel-coding">Channel coding</a></li><li><a class="w" href="../modulation/" data-n="modulation">Modulation</a></li><li><a class="w" href="../ofdm/" data-n="ofdm">OFDM</a></li><li><a class="w" href="../beamforming/" data-n="beamforming">안테나</a></li></ol><figcaption>그림 1. 송신기</figcaption></figure>
+<figure><ol class="flow"><li><a class="w" href="../fading/" data-n="fading">fading</a></li><li><a class="w" href="../delay-spread/" data-n="delay-spread">Delay</a></li><li><a class="w" href="../doppler/" data-n="doppler">Doppler</a></li><li><a class="w" href="../noise/" data-n="noise">Noise</a></li></ol><figcaption>그림 2. 전파가 지나는 동안 겪는 일</figcaption></figure>
+<figure><ol class="flow"><li>안테나</li><li><a class="w" href="../ofdm/#cp" data-n="ofdm">CP 제거와 equalization</a></li><li><a class="w" href="../detection/" data-n="detection">Detection</a></li><li><a class="w" href="../channel-coding/" data-n="channel-coding">복호</a></li><li><a class="w" href="../crc/" data-n="crc">CRC 확인</a></li><li>받은 bit</li></ol><figcaption>그림 3. 수신기</figcaption></figure>
+<h2 id="s2">직접 보내 보기</h2>
+<p>보낼 bit를 눌러 바꾸고, <a class="w" href="../crc/" data-n="crc">CRC</a>와 <a class="w" href="../channel-coding/" data-n="channel-coding">channel coding</a>을 골라 보세요. 파란색은 보낼 bit, 초록색은 CRC, 주황색은 channel coding이 붙인 여분, 빨간색은 틀린 bit입니다.</p>
+<figure class="demo"><div data-demo="chain"></div><figcaption>그림 4. Bit 8개가 전송되고 돌아오기까지. <a class="w" href="../modulation/" data-n="modulation">QPSK</a>를 쓰고 symbol당 <a class="w" href="../noise/" data-n="noise">SNR</a>은 4 dB로 정했습니다.</figcaption></figure>
+<ul><li>둘 다 "없음"으로 두면 틀려도 <strong>틀린 줄 모릅니다.</strong></li><li>CRC만 켜면 틀린 것을 <strong>알아채고</strong>, channel coding까지 켜면 웬만한 오류는 <strong>스스로 고칩니다.</strong></li><li>대신 보내는 bit가 늘어납니다. 3번 반복은 3배, Hamming (7,4)는 4 bit마다 3 bit를 더 보냅니다.</li></ul>
+<h2 id="s3">단계마다 하는 일</h2>
+<div class="scroll"><table><thead><tr><th>단계</th><th>하는 일</th><th>왜 필요한가</th></tr></thead><tbody><tr><td><a class="w" href="../crc/" data-n="crc">CRC</a></td><td>짧은 검사 bit를 붙인다</td><td>블록에 오류가 있었는지 확인하려고</td></tr><tr><td>Channel coding</td><td>여분의 bit를 붙여 길게 만든다</td><td>틀린 bit를 고치려고 (LDPC, Polar)</td></tr><tr><td>Modulation</td><td>bit 몇 개를 묶어 복소수 하나로 바꾼다</td><td>전파의 크기와 phase에 싣기 위해</td></tr><tr><td>안테나</td><td>Carrier에 실어 내보낸다</td><td>전파로 날아가려면 높은 주파수가 필요해서</td></tr></tbody></table></div>
+<p><a class="w" href="../crc/" data-n="crc">CRC</a>는 <strong>틀렸는지만</strong> 알려 주고, channel coding은 <strong>고치기까지</strong> 합니다.</p>
+<h2 id="s4">복소수로 적는 이유</h2>
+<p>Carrier의 크기와 phase를 숫자 하나로 적으면 \(z=Ae^{j\phi}\)입니다. 켤레를 곱하면 \(zz^*=A^2\)이 되어 전력을 바로 얻습니다. 그냥 제곱한 \(z^2=x^2-y^2+2jxy\)는 전력이 아닙니다.</p>
+<p>실제로 얼마나 빨리 전달되는지는 <a class="w" href="../throughput/" data-n="throughput">Data rate와 Throughput</a>에서 계산합니다.</p>
+<!-- related -->
+<section class="related">
+<h2>이어서 읽기</h2>
+<h3>이 글에서 나온 주제</h3>
+<p class="chips"><a class="w" href="../crc/" data-n="crc">CRC: 틀렸는지 확인하는 꼬리표</a><a class="w" href="../channel-coding/" data-n="channel-coding">Channel coding과 반복</a><a class="w" href="../modulation/" data-n="modulation">Modulation: BPSK, QPSK, QAM</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a><a class="w" href="../beamforming/" data-n="beamforming">Beamforming</a><a class="w" href="../fading/" data-n="fading">Fading: 채널이 변하는 이유</a><a class="w" href="../delay-spread/" data-n="delay-spread">Delay spread와 frequency selectivity</a><a class="w" href="../doppler/" data-n="doppler">Doppler와 Coherence time</a><a class="w" href="../noise/" data-n="noise">Noise와 SNR</a><a class="w" href="../detection/" data-n="detection">Detection: ML, MAP, ZF, LMMSE</a><a class="w" href="../throughput/" data-n="throughput">Data rate와 Throughput</a></p>
+<h3>이 글을 언급한 글</h3>
+<p class="chips"><a class="w" href="../modulation/" data-n="modulation">Modulation: BPSK, QPSK, QAM</a><a class="w" href="../crc/" data-n="crc">CRC: 틀렸는지 확인하는 꼬리표</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a></p>
+<p class="pn"><a href="../dft/"><small>이전 글</small>DFT와 FFT</a><a class="next" href="../modulation/"><small>다음 글</small>Modulation: BPSK, QPSK, QAM</a></p>
+<p class="back"><a href="../">← All HyperLinks</a></p>
+</section>
+<!-- /related -->
+  </article>
+</main>
+<script src="../../stars.js?v=2"></script>
+<script src="../notes.js?v=1"></script>
+<script src="../wiki.js?v=1"></script>
+<script src="../demos.js?v=1"></script>
+</body>
+</html>

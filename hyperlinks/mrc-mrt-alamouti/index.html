@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MRC, MRT, Alamouti 한눈에 비교 · HyperLinks</title>
+<meta name="description" content="안테나 두 개로 diversity를 얻는 세 가지 방법. 받는 쪽에서 합치면 MRC, 보내는 쪽에서 맞추면 MRT, 보내는 쪽이 채널을 모르면 Alamouti입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../../style.css?v=5">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="bar">
+  <nav class="wrap" aria-label="Main">
+    <a class="home" href="../../">Lee Gun-Goo</a>
+    <a href="../../#education">Education</a>
+    <a href="../../#papers">Papers</a>
+    <a href="../../#skills">Skills</a>
+    <a href="../../#experience">Experience</a>
+    <a href="../../hyperlinks/" aria-current="page">HyperLinks</a>
+  </nav>
+</div>
+
+<header class="small wrap">
+  <p><a href="../">HyperLinks</a> <span>›</span> <a href="../#5">다중 안테나</a></p>
+  <h1>MRC, MRT, Alamouti 한눈에 비교</h1>
+</header>
+<p class="trail wrap" hidden></p>
+
+<main class="wrap note">
+  <aside>
+    <h2>Contents</h2>
+    <ul><li><a href="#s1">먼저 한눈에</a></li><li><a href="#s2">그냥 더하면 안 되는 이유</a></li><li><a href="#s3">MRC: 받은 뒤 맞춘다</a></li><li><a href="#s4">MRT: 보내기 전에 맞춘다</a></li><li><a href="#s5">Alamouti: 채널을 몰라도 된다</a></li><li><a href="#s6">Alamouti가 3 dB 손해인 이유</a></li><li><a href="#s7">무엇을 쓸까</a></li></ul>
+    <h2>다중 안테나</h2>
+    <ul><li><a href="../diversity/">Diversity</a></li><li><a href="../mrc-mrt-alamouti/" aria-current=page>MRC, MRT, Alamouti 한눈에 비교</a></li><li><a href="../beamforming/">Beamforming</a></li><li><a href="../mimo/">MIMO와 SVD</a></li></ul>
+    <h2>Author</h2>
+    <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
+  </aside>
+  <article data-note="mrc-mrt-alamouti">
+<p class="lead">안테나 두 개로 diversity를 얻는 세 가지 방법. 받는 쪽에서 합치면 MRC, 보내는 쪽에서 맞추면 MRT, 보내는 쪽이 채널을 모르면 Alamouti입니다.</p>
+<h2 id="s1">먼저 한눈에</h2>
+<p>셋 다 목표가 같습니다. 두 길의 신호를 <strong>서로 지우지 않게 더해서</strong> \(|h_1|^2+|h_2|^2\)의 이득을 얻는 것입니다. Phase를 누가, 언제 맞추느냐가 다릅니다.</p>
+<div class="scroll"><table><thead><tr><th></th><th>MRC</th><th>MRT</th><th>Alamouti</th></tr></thead><tbody><tr><td>안테나가 여러 개인 쪽</td><td>수신</td><td>송신</td><td>송신</td></tr><tr><td>Phase를 맞추는 곳</td><td>받은 뒤</td><td>보내기 전</td><td>두 시간에 나눠 보내고 받은 뒤</td></tr><tr><td>채널을 알아야 하는 쪽</td><td>수신기</td><td>송신기와 수신기</td><td>수신기만</td></tr><tr><td><a class="w" href="../diversity/" data-n="diversity">Diversity</a> (안테나 2개)</td><td>2</td><td>2</td><td>2</td></tr><tr><td>속도</td><td>그대로</td><td>그대로</td><td>그대로</td></tr><tr><td>합친 뒤 SNR</td><td>\(\|\mathbf h\|^2\,\mathrm{SNR}\)</td><td>\(\|\mathbf h\|^2\,\mathrm{SNR}\)</td><td>\(\|\mathbf h\|^2\,\mathrm{SNR}/2\)</td></tr></tbody></table></div>
+<figure class="demo"><div data-demo="stbc"></div><figcaption>그림 1. 전체 송신 전력을 똑같이 맞춘 비교. 셋은 기울기가 같고, Alamouti만 3 dB 오른쪽에 있습니다.</figcaption></figure>
+<h2 id="s2">그냥 더하면 안 되는 이유</h2>
+<p>안테나 두 개로 같은 신호를 그대로 보내면 받은 값은 \((h_1+h_2)x\)입니다. 두 채널이 반대 방향이면 서로 지웁니다. Gaussian 둘의 합은 여전히 Gaussian이라 <a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh</a> 그대로이고, <strong>diversity가 없습니다.</strong> 그래서 phase를 맞추는 일이 필요합니다.</p>
+<h2 id="s3">MRC: 받은 뒤 맞춘다</h2>
+<p>수신 안테나마다 phase를 돌려 맞추고, 잘 들리는 쪽에 더 큰 가중치를 준 뒤 더합니다.</p>
+<figure><ol class="flow"><li>송신 안테나 1개</li><li><a class="w" href="../fading/" data-n="fading">채널</a> h₁, h₂</li><li>수신 안테나 2개</li><li class=on>× h*로 phase와 가중치 맞추기</li><li>더하기</li></ol><figcaption>그림 2. MRC. 켤레 h*를 곱하면 phase가 0이 되고 크기만큼 가중치가 붙습니다.</figcaption></figure>
+$$\hat x=\sum_{l}h_l^*y_l=\|\mathbf h\|^2x+\text{noise}\quad\Rightarrow\quad\mathrm{SNR}_{MRC}=\sum_l\mathrm{SNR}_l$$
+<p>가지별 SNR이 그대로 더해집니다. Noise가 <a class="w" href="../gaussian/" data-n="gaussian">Gaussian</a>이면 <a class="w" href="../detection/" data-n="detection">ML detection</a>을 풀어도 같은 식이 나옵니다. 휴대폰이 기지국으로 보낼 때처럼 <strong>받는 쪽에 안테나가 많을 때</strong> 씁니다.</p>
+<h2 id="s4">MRT: 보내기 전에 맞춘다</h2>
+<p>송신기가 채널을 알면(CSIT) 미리 phase를 돌려서 보냅니다. 그러면 공중에서 저절로 phase가 맞아 더해집니다. MRC를 송신 쪽으로 옮긴 것이고 성능도 같습니다. <a class="w" href="../beamforming/" data-n="beamforming">Beamforming</a>의 한 종류입니다.</p>
+<figure><ol class="flow"><li>symbol x</li><li class=on>× h* / ‖h‖ 로 미리 맞추기</li><li>송신 안테나 2개</li><li><a class="w" href="../fading/" data-n="fading">채널</a> h₁, h₂</li><li>공중에서 더해짐</li></ol><figcaption>그림 3. MRT</figcaption></figure>
+$$\mathbf w=\frac{\mathbf h^*}{\|\mathbf h\|}\quad\Rightarrow\quad y=\|\mathbf h\|\,x+n$$
+<p>약점은 송신기가 채널을 알아내야 한다는 것입니다. 수신기가 알려 주는 사이에 <a class="w" href="../doppler/" data-n="doppler">채널이 바뀌면</a> phase가 어긋납니다.</p>
+<h2 id="s5">Alamouti: 채널을 몰라도 된다</h2>
+<p>Symbol 두 개를 두 시간에 걸쳐 엇갈려 보냅니다.</p>
+<div class="scroll"><table><thead><tr><th></th><th>안테나 1</th><th>안테나 2</th></tr></thead><tbody><tr><td>시간 1</td><td>\(s_1\)</td><td>\(s_2\)</td></tr><tr><td>시간 2</td><td>\(-s_2^*\)</td><td>\(s_1^*\)</td></tr></tbody></table></div>
+<p>둘째 수신값에 켤레를 취해 정리하면</p>
+$$\begin{bmatrix}y_1\\y_2^*\end{bmatrix}=\begin{bmatrix}h_1&amp;h_2\\h_2^*&amp;-h_1^*\end{bmatrix}\begin{bmatrix}s_1\\s_2\end{bmatrix}+\mathbf n$$
+<p>이 행렬의 두 열은 <a class="w" href="../orthogonality/" data-n="orthogonality">직교</a>합니다. 그래서 켤레 전치를 곱하면 \(s_1\)과 \(s_2\)가 깨끗이 나뉘고, 각각 \(|h_1|^2+|h_2|^2\)의 이득을 얻습니다. 두 시간에 symbol 두 개를 보냈으니 속도도 잃지 않습니다. 두 시간 동안 채널이 그대로여야 합니다.</p>
+<h2 id="s6">Alamouti가 3 dB 손해인 이유</h2>
+<p>MRT는 채널을 알기 때문에 좋은 안테나에 전력을 더 실을 수 있습니다. Alamouti는 모르므로 두 안테나에 전력을 절반씩 나눕니다. 그래서 기울기(diversity)는 같고 SNR만 절반, 즉 3 dB 낮습니다.</p>
+<h2 id="s7">무엇을 쓸까</h2>
+<div class="scroll"><table><thead><tr><th>상황</th><th>고를 것</th></tr></thead><tbody><tr><td>받는 쪽에 안테나가 여러 개</td><td>MRC</td></tr><tr><td>보내는 쪽에 여러 개, 채널을 안다</td><td>MRT</td></tr><tr><td>보내는 쪽에 여러 개, 채널을 모르거나 빨리 바뀐다</td><td>Alamouti</td></tr><tr><td>양쪽 모두 여러 개</td><td><a class="w" href="../mimo/" data-n="mimo">MIMO와 SVD</a></td></tr></tbody></table></div>
+<h2 id="refs">References</h2>
+<ol class="refs"><li>S. M. Alamouti, “A simple transmit diversity technique for wireless communications,” <em>IEEE J. Sel. Areas Commun.</em>, vol. 16, no. 8, pp. 1451–1458, Oct. 1998.</li></ol>
+<!-- related -->
+<section class="related">
+<h2>이어서 읽기</h2>
+<h3>이 글에서 나온 주제</h3>
+<p class="chips"><a class="w" href="../diversity/" data-n="diversity">Diversity</a><a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh, Rician, Shadowed-Rician</a><a class="w" href="../fading/" data-n="fading">Fading: 채널이 변하는 이유</a><a class="w" href="../gaussian/" data-n="gaussian">Gaussian과 Q 함수</a><a class="w" href="../detection/" data-n="detection">Detection: ML, MAP, ZF, LMMSE</a><a class="w" href="../beamforming/" data-n="beamforming">Beamforming</a><a class="w" href="../doppler/" data-n="doppler">Doppler와 Coherence time</a><a class="w" href="../orthogonality/" data-n="orthogonality">Orthogonality</a><a class="w" href="../mimo/" data-n="mimo">MIMO와 SVD</a></p>
+<h3>이 글을 언급한 글</h3>
+<p class="chips"><a class="w" href="../channel-coding/" data-n="channel-coding">Channel coding과 반복</a><a class="w" href="../diversity/" data-n="diversity">Diversity</a><a class="w" href="../beamforming/" data-n="beamforming">Beamforming</a><a class="w" href="../spread-spectrum/" data-n="spread-spectrum">Spread spectrum과 CDMA</a><a class="w" href="../wolfpack/" data-n="wolfpack">Wolfpack in Orbit: 무리 지은 도청 위성</a></p>
+<p class="pn"><a href="../diversity/"><small>이전 글</small>Diversity</a><a class="next" href="../beamforming/"><small>다음 글</small>Beamforming</a></p>
+<p class="back"><a href="../">← All HyperLinks</a></p>
+</section>
+<!-- /related -->
+  </article>
+</main>
+<script src="../../stars.js?v=2"></script>
+<script src="../notes.js?v=1"></script>
+<script src="../wiki.js?v=1"></script>
+<script src="../demos.js?v=1"></script>
+</body>
+</html>

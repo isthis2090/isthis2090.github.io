@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wolfpack in Orbit: 무리 지은 도청 위성 · HyperLinks</title>
+<meta name="description" content="제 논문을 쉽게 풀어 쓴 글입니다. 여러 도청 위성이 늑대 무리처럼 대형을 이뤄 협력하면 지상 단말의 통신이 얼마나 위험해지는지 분석했습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../../style.css?v=5">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="bar">
+  <nav class="wrap" aria-label="Main">
+    <a class="home" href="../../">Lee Gun-Goo</a>
+    <a href="../../#education">Education</a>
+    <a href="../../#papers">Papers</a>
+    <a href="../../#skills">Skills</a>
+    <a href="../../#experience">Experience</a>
+    <a href="../../hyperlinks/" aria-current="page">HyperLinks</a>
+  </nav>
+</div>
+
+<header class="small wrap">
+  <p><a href="../">HyperLinks</a> <span>›</span> <a href="../#8">위성</a></p>
+  <h1>Wolfpack in Orbit: 무리 지은 도청 위성</h1>
+</header>
+<p class="trail wrap" hidden></p>
+
+<main class="wrap note">
+  <aside>
+    <h2>Contents</h2>
+    <ul><li><a href="#s1">한 문단으로</a></li><li><a href="#s2">1. 왜 이 문제인가</a></li><li><a href="#s3">2. 시스템 모델</a></li><li><a href="#s4">3. Eavesdropper가 합친 SNR</a></li><li><a href="#s5">4. Ergodic secrecy capacity</a></li><li><a href="#s6">5. 무엇을 알아냈나</a></li><li><a href="#s7">6. 읽을 때 주의할 점</a></li></ul>
+    <h2>위성</h2>
+    <ul><li><a href="../tmtc/">TM/TC: 위성과 주고받는 말</a></li><li><a href="../sso/">SSO: 태양을 따라 도는 궤도</a></li><li><a href="../wolfpack/" aria-current=page>Wolfpack in Orbit: 무리 지은 도청 위성</a></li></ul>
+    <h2>Author</h2>
+    <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
+  </aside>
+  <article data-note="wolfpack">
+<p class="lead">제 논문을 쉽게 풀어 쓴 글입니다. 여러 도청 위성이 늑대 무리처럼 대형을 이뤄 협력하면 지상 단말의 통신이 얼마나 위험해지는지 분석했습니다.</p>
+<h2 id="s1">한 문단으로</h2>
+<p>지상 단말이 LEO 위성으로 신호를 올려 보낼 때, 근처에서 <strong>대형을 이루어 나는 위성 무리</strong>가 함께 엿듣는다면 얼마나 안전할까요? 이 논문은 무리의 모양(일렬과 원형), 크기, 고도에 따라 <a class="w" href="../secrecy/" data-n="secrecy">secrecy capacity</a>가 어떻게 달라지는지 식으로 구하고 모의실험으로 확인했습니다.</p>
+<h2 id="s2">1. 왜 이 문제인가</h2>
+<p>지상의 eavesdropper는 대개 위성을 향한 <a class="w" href="../beamforming/" data-n="beamforming">빔</a>의 바깥에 있습니다. 하지만 eavesdropper가 위성이라면 넓은 지역의 신호를 하늘에서 들을 수 있습니다.</p>
+<p>더 나아가 위성 여러 기가 가까이 붙어 날면 서로 정보를 주고받으며 <strong>받은 신호를 합칠 수</strong> 있습니다. 하나로는 희미한 소리도 여럿이 모으면 또렷해집니다. 늑대가 무리로 사냥하듯 협력한다는 뜻에서 제목이 Wolfpack입니다.</p>
+<figure><ol class="flow"><li>지상 단말</li><li><a class="w" href="../rayleigh/" data-n="rayleigh">shadowed-Rician 채널</a></li><li class=on>서비스 위성</li></ol><figcaption>그림 1. 정상 링크</figcaption></figure>
+<figure><ol class="flow"><li>지상 단말</li><li>위성마다 다른 거리와 채널</li><li class=on>도청 위성 N기가 신호를 합침</li></ol><figcaption>그림 2. 도청 링크</figcaption></figure>
+<h2 id="s3">2. 시스템 모델</h2>
+<h3>위성은 어디에 있나</h3>
+<p>지구 중심을 원점으로 두고, 단말과 위성을 3차원 좌표에 놓습니다. 그림을 손가락이나 마우스로 <strong>끌면 돌아갑니다.</strong></p>
+<figure class="demo"><div data-demo="orbit3d"></div><figcaption>그림 3. 궤도와 두 대형을 합친 시스템 모델. 잘 보이도록 고도와 무리의 크기를 실제보다 크게 그렸습니다(논문의 예는 고도 800 km, θ_c = 1°).</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>기호</th><th>뜻</th></tr></thead><tbody><tr><td>\(\Omega\)</td><td><a class="w" href="../sso/" data-n="sso">RAAN</a>. Vernal point 방향에서 ascending node까지 적도면을 따라 잰 각도</td></tr><tr><td>\(\psi\)</td><td>Inclination. 적도면과 궤도면이 벌어진 각도</td></tr><tr><td>\(u\)</td><td>Ascending node에서 위성까지 궤도를 따라 잰 각도</td></tr><tr><td>\(r_E+a\)</td><td>지구 중심에서 위성까지의 거리. 지구 반지름에 고도를 더한 값</td></tr><tr><td>\(\theta_c\)</td><td>무리의 크기. 지구 중심에서 본, leader와 가장자리 사이의 각도</td></tr></tbody></table></div>
+<p>Ascending node는 위성이 적도를 남쪽에서 북쪽으로 지나는 점입니다. 위성의 위치는 이 값들로 세 번 돌려서 구합니다.</p>
+$$\boldsymbol\Phi_i=\mathbf R_z(\Omega_i)\,\mathbf R_x(\psi_i)\,\mathbf R_z(u_i)\begin{bmatrix}r_E+a_i\\0\\0\end{bmatrix}$$
+<p>위치를 알면 단말까지의 거리가 나오고, 거리에서 <a class="w" href="../fading/" data-n="fading">path loss</a>와 <a class="w" href="../noise/" data-n="noise">SNR</a>이 나옵니다. 시간이 흐르며 위성이 움직이는 상황도 \(u\)만 바꾸면 됩니다. \(\Omega\)를 태양에 맞춰 천천히 돌리면 <a class="w" href="../sso/" data-n="sso">SSO</a>가 됩니다.</p>
+<h3>두 가지 대형</h3>
+<p>무리는 가운데의 <strong>leader</strong>와 주위의 <strong>follower</strong>로 이루어집니다. 위 그림에서 대형을 하나씩 골라 비교해 보세요.</p>
+<ul><li><strong>일렬(linear)</strong>: 같은 궤도를 앞뒤로 줄지어 납니다. 기차와 같습니다. 이웃한 위성의 간격은 \(\Delta u=2\theta_c/(N-1)\)입니다.</li><li><strong>원형(circular)</strong>: 조금씩 다른 궤도를 돌며, 지구에서 보면 leader를 둘러싼 원처럼 보입니다. Follower와 leader의 거리가 모두 같습니다.</li></ul>
+<p>같은 대형을 지상에서 올려다보면 이렇게 보입니다.</p>
+<figure class="demo"><div data-demo="formation"></div><figcaption>그림 4. 지상에서 올려다본 두 대형</figcaption></figure>
+<h2 id="s4">3. Eavesdropper가 합친 SNR</h2>
+<p>최악의 경우를 보려고 도청 위성끼리 정보를 완벽하게 나눈다고 가정합니다. 그러면 <a class="w" href="../mrc-mrt-alamouti/" data-n="mrc-mrt-alamouti">MRC</a>처럼 각자의 SNR이 그대로 더해집니다.</p>
+$$\gamma_{e^*}=\sum_{j=1}^{N}\gamma_{e_j}=\sum_{j=1}^{N}\nu_{e_j}h_{e_j}$$
+<p>\(h_{e_j}\)는 <a class="w" href="../rayleigh/" data-n="rayleigh">shadowed-Rician</a> 채널의 세기이고, \(\nu_{e_j}\)는 거리와 안테나 방향으로 정해지는 평균적인 크기입니다. 위성마다 거리가 달라 \(\nu\)가 모두 다르다는 점이 계산을 어렵게 만듭니다. 논문은 이 합의 분포를 닫힌 형태의 식으로 구했습니다.</p>
+<h2 id="s5">4. Ergodic secrecy capacity</h2>
+<p>순간의 secrecy rate를 채널의 변화에 대해 <a class="w" href="../ergodicity/" data-n="ergodicity">평균</a> 낸 값입니다.</p>
+$$C_{erg}=\mathbb E\Big[\big[\log_2(1+\gamma_s)-\log_2(1+\gamma_{e^*})\big]^+\Big]$$
+<p><a class="w" href="../calculus/" data-n="calculus">적분 순서를 바꾸면</a> 두 CDF만 있으면 되는 간단한 모양이 됩니다.</p>
+$$C_{erg}=\frac{1}{\ln2}\int_0^\infty\frac{F_{\gamma_{e^*}}(x)}{1+x}\big(1-F_{\gamma_s}(x)\big)\,dx$$
+<p>말로 하면 "eavesdropper는 \(x\)보다 못 듣고(\(F_{\gamma_{e^*}}\)) 정상 위성은 \(x\)보다 잘 듣는(\(1-F_{\gamma_s}\))" 정도를 모든 \(x\)에 대해 모은 것입니다.</p>
+<p>직접파가 심하게 가려진 \(m=1\)에서는 식이 더 단순해집니다. \(\mu_j\)는 \(j\)번째 도청 위성의 평균 SNR의 역수입니다.</p>
+$$F_{\gamma_{e^*}}(x)=1-\sum_{j=1}^{N}A_je^{-\mu_jx},\qquad A_j=\prod_{p\neq j}\frac{\mu_p}{\mu_p-\mu_j}$$
+<p>도청 위성이 멀어지면 \(\mu_j\)가 커지고, secrecy capacity는 eavesdropper가 없을 때의 값에 가까워집니다.</p>
+<h2 id="s6">5. 무엇을 알아냈나</h2>
+<figure class="demo"><div data-demo="wolf"></div><figcaption>그림 5. 도청 위성의 수와 고도에 따른 secrecy capacity. 논문의 전력과 채널 값을 쓰되, 모든 위성이 머리 위에 있고 도청 위성끼리 거리가 같다고 단순화해 새로 계산한 그림입니다.</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>바꾼 것</th><th>결과</th></tr></thead><tbody><tr><td>도청 위성 수를 늘리면</td><td>합친 신호가 강해져 secrecy capacity가 줄어든다</td></tr><tr><td>도청 고도를 높이면</td><td>멀어져 약해지므로 secrecy capacity가 커진다</td></tr><tr><td>도청 고도를 낮추면</td><td>잘 들리지만 빨리 지나가 엿들을 시간이 짧다</td></tr><tr><td>궤도 방향을 돌리면</td><td>일렬은 크게 출렁이고(180° 주기), 원형은 거의 그대로다(위성 5기일 때 90° 주기)</td></tr><tr><td>무리를 넓게 펼치면</td><td>가장 나쁜 순간은 덜 나쁘지만 위험한 시간이 길어진다</td></tr></tbody></table></div>
+<p>가장 중요한 것은 마지막 줄입니다. 촘촘한 무리는 <strong>짧고 강하게</strong>, 넓은 무리는 <strong>길고 약하게</strong> 위협합니다. 그래서 방어하는 쪽도 순간의 최악과 지속 시간을 함께 봐야 합니다.</p>
+<h2 id="s7">6. 읽을 때 주의할 점</h2>
+<ul><li>도청 위성끼리 정보를 완벽하게 나눈다는 최악의 가정입니다. 실제 위협은 이보다 작을 수 있습니다.</li><li>수치 결과는 carrier 2 GHz, 단말 전력 23 dBm, bandwidth 1 MHz 등 정해진 조건에서 얻은 것입니다.</li><li>수식의 전체 유도와 원래 그래프는 논문에서 볼 수 있습니다.</li></ul>
+<h2 id="refs">References</h2>
+<ol class="refs"><li>G.-G. Lee and D.-H. Jung, “Wolfpack in orbit: The eavesdropping threat of satellite clusters,” <em>IEEE Wireless Commun. Lett.</em>, vol. 15, pp. 2674–2678, 2026. <a href="https://doi.org/10.1109/LWC.2026.3682041">doi:10.1109/LWC.2026.3682041</a></li></ol>
+<!-- related -->
+<section class="related">
+<h2>이어서 읽기</h2>
+<h3>이 글에서 나온 주제</h3>
+<p class="chips"><a class="w" href="../secrecy/" data-n="secrecy">Physical layer security와 secrecy capacity</a><a class="w" href="../beamforming/" data-n="beamforming">Beamforming</a><a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh, Rician, Shadowed-Rician</a><a class="w" href="../sso/" data-n="sso">SSO: 태양을 따라 도는 궤도</a><a class="w" href="../fading/" data-n="fading">Fading: 채널이 변하는 이유</a><a class="w" href="../noise/" data-n="noise">Noise와 SNR</a><a class="w" href="../mrc-mrt-alamouti/" data-n="mrc-mrt-alamouti">MRC, MRT, Alamouti 한눈에 비교</a><a class="w" href="../ergodicity/" data-n="ergodicity">Ergodicity</a><a class="w" href="../calculus/" data-n="calculus">미분과 적분, Taylor series</a></p>
+<h3>이 글을 언급한 글</h3>
+<p class="chips"><a class="w" href="../calculus/" data-n="calculus">미분과 적분, Taylor series</a><a class="w" href="../ergodicity/" data-n="ergodicity">Ergodicity</a><a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh, Rician, Shadowed-Rician</a><a class="w" href="../beamforming/" data-n="beamforming">Beamforming</a><a class="w" href="../secrecy/" data-n="secrecy">Physical layer security와 secrecy capacity</a><a class="w" href="../tmtc/" data-n="tmtc">TM/TC: 위성과 주고받는 말</a><a class="w" href="../sso/" data-n="sso">SSO: 태양을 따라 도는 궤도</a></p>
+<p class="pn"><a href="../sso/"><small>이전 글</small>SSO: 태양을 따라 도는 궤도</a></p>
+<p class="back"><a href="../">← All HyperLinks</a></p>
+</section>
+<!-- /related -->
+  </article>
+</main>
+<script src="../../stars.js?v=2"></script>
+<script src="../notes.js?v=1"></script>
+<script src="../wiki.js?v=1"></script>
+<script src="../demos.js?v=1"></script>
+</body>
+</html>

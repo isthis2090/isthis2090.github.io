@@ -1,0 +1,327 @@
+@page calculus | 미분과 적분, Taylor series | 수학 기초
+@sum 뒤에 나오는 분포와 오류 확률 계산에 쓰는 도구. 미분, 적분, 적분 순서 바꾸기, Taylor series를 그림으로 정리합니다.
+## 미분: 한순간의 변화
+미분은 아주 짧은 구간에서 값이 얼마나 변하는지를 잽니다. 두 점을 잇는 직선의 기울기에서 두 점을 한없이 가깝게 하면, 그 점에 닿는 접선의 기울기가 됩니다.
+$$f'(x)=\lim_{\Delta\to0}\frac{f(x+\Delta)-f(x)}{\Delta}$$
+함수 안에 함수가 들어 있으면 **바깥을 미분하고, 안쪽을 미분한 것을 곱합니다**(chain rule).
+$$\frac{d}{dx}f\big(g(x)\big)=f'\big(g(x)\big)\,g'(x)$$
+| 함수 | 미분 | 자주 쓰는 곳 |
+| $e^{ax}$ | $a\,e^{ax}$ | [[rayleigh|지수분포]], [[ber|오류 확률]] |
+| $\ln x$ | $1/x$ | [[capacity|Channel capacity]] |
+| $\sin ax$ | $a\cos ax$ | [[fourier|Fourier transform]] |
+## 적분: 잘게 잘라 모두 더하기
+적분은 아주 얇은 막대로 잘라 넓이를 더하는 일입니다. [[random-variable|확률]]에서는 probability density를 어떤 구간에서 적분하면 그 구간에 들어갈 확률이 됩니다.
+$$\int_a^b f(x)\,dx=\lim_{dx\to0}\sum_n f(x_n)\,dx=F(b)-F(a)$$
+## 적분 순서 바꾸기
+두 변수로 적분할 때는 같은 영역을 세로로 훑어도, 가로로 훑어도 결과가 같습니다. 어려운 쪽을 피해 갈 수 있어서 유용합니다. 예를 들어 $0<y<x$인 영역은 다음 두 가지로 쓸 수 있습니다.
+$$\int_0^\infty\!\!\int_0^{x}f\,dy\,dx=\int_0^\infty\!\!\int_y^{\infty}f\,dx\,dy$$
+Fading이 있을 때의 [[ber|오류 확률]]과 [[wolfpack|위성 도청 논문]]의 secrecy capacity가 이 방법으로 풀립니다.
+## Taylor series: 복잡한 함수를 다항식으로
+한 점에서의 값, 기울기, 휘어진 정도를 차례로 맞춰 가면 어떤 함수든 다항식으로 흉내 낼 수 있습니다.
+$$e^x=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+\cdots$$
+{{demo taylor | Taylor series로 함수 흉내 내기. 막대로 항의 차수를 바꿔 보세요.}}
+$x$가 작으면 앞의 두 항만으로도 충분합니다. $e^x\approx1+x$라는 근사는 SNR이 높을 때의 오류율이 $1/\mathrm{SNR}$에 비례한다는 것을 보일 때 쓰입니다.
+
+@page random-variable | Random variable과 expectation | 수학 기초
+@sum 무작위로 정해지는 값을 다루는 법. 평균, variance, covariance와 배율, 합, 최댓값과 최솟값의 분포까지 정리합니다.
+## Random variable이란
+Random variable은 **뽑을 때마다 달라지는 값**입니다. 주사위 눈, 수신기의 [[noise|noise]], 매 순간 달라지는 [[fading|채널]]이 모두 random variable입니다. 어떤 값이 얼마나 자주 나오는지를 나타낸 것이 분포입니다.
+- **Probability density(pdf)** $f_X(x)$: 값 근처가 나올 빈도. 전체 넓이는 1입니다.
+- **CDF(CDF)** $F_X(x)$: $x$ 이하가 나올 확률. pdf를 왼쪽 끝부터 적분한 값입니다.
+## Expectation과 variance
+Expectation은 확률로 가중한 평균이고, variance는 평균에서 떨어진 정도를 제곱해 평균 낸 것입니다.
+$$\mathbb E[X]=\int x\,f_X(x)\,dx,\qquad \mathrm{Var}(X)=\mathbb E[X^2]-\mathbb E[X]^2$$
+평균이 0인 신호에서는 variance가 곧 평균 전력입니다. 그래서 [[noise|noise 전력]]을 $\sigma^2$으로 씁니다.
+## 값을 a배 하면
+$$\mathbb E[aX+b]=a\,\mathbb E[X]+b,\qquad \mathrm{Var}(aX+b)=a^2\,\mathrm{Var}(X)$$
+분포는 가로로 $a$배 늘어나고 세로로 $1/a$배 낮아집니다($a>0$).
+{{demo scale | X의 분포가 3x²(0부터 1까지)일 때 aX의 분포}}
+## 두 값의 관계: covariance
+Covariance는 두 값이 함께 커지고 작아지는 정도입니다. 여러 안테나의 채널을 한 줄로 세우면 covariance는 행렬이 됩니다. 대각선은 각자의 전력, 나머지는 서로의 상관입니다.
+서로 무관한 채널 $\mathbf h_w$로 상관이 $\mathbf R$인 채널을 만들려면 $\mathbf R$의 제곱근을 곱하면 됩니다. [[mimo|MIMO]] 모의실험에서 자주 씁니다.
+$$\mathbf h=\mathbf R^{1/2}\mathbf h_w,\qquad \mathbb E[\mathbf h\mathbf h^H]=\mathbf R$$
+## 합의 분포
+서로 독립인 두 값을 더하면 분포는 [[isi|convolution]]이 됩니다. 계산이 번거로우면 분포를 변환 영역으로 옮긴 **characteristic function**을 씁니다. 그러면 convolution이 곱셈으로 바뀝니다. [[fourier|Fourier transform]]과 같은 원리입니다.
+## 최댓값과 최솟값
+독립인 $N$개 가운데 **가장 큰 값이 k보다 작으려면 모두 k보다 작아야** 합니다. **가장 작은 값이 k보다 작으려면 하나라도 k보다 작으면** 됩니다.
+$$\Pr[\max\le k]=F(k)^N,\qquad \Pr[\min\le k]=1-\big(1-F(k)\big)^N$$
+{{demo maxmin | 평균이 1인 지수분포 N개에서 가장 큰 값과 가장 작은 값의 분포}}
+최댓값은 좋은 안테나를 고르는 [[diversity|선택 결합]]에, 최솟값은 나쁜 구간이 전체를 정하는 [[relay|relay]]에 다시 나옵니다.
+
+@page gaussian | Gaussian과 Q 함수 | 수학 기초
+@sum 왜 noise는 종 모양 분포를 따르는지, 그리고 그 꼬리 넓이인 Q 함수가 왜 오류 확률이 되는지 설명합니다.
+## 왜 Gaussian이 자주 나오나
+작고 무작위인 것을 **많이 더하면** 원래 분포가 무엇이든 종 모양에 가까워집니다. 이것이 central limit theorem(CLT)입니다. [[noise|열noise]]는 수많은 전자의 움직임이 더해진 것이고, [[rayleigh|Rayleigh 채널]]은 수많은 반사파가 더해진 것이라 둘 다 Gaussian에서 출발합니다.
+{{demo clt | 네모난 균일분포를 여러 개 더한 결과. 2~3개만 더해도 종 모양이 됩니다.}}
+$$f(x)=\frac{1}{\sqrt{2\pi\sigma^2}}\exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)$$
+$\mu$는 가운데 위치, $\sigma$는 퍼진 정도입니다.
+## Gaussian 적분
+앞의 계수 $1/\sqrt{2\pi\sigma^2}$은 전체 넓이를 1로 만들기 위한 것입니다. $\int e^{-x^2}dx$는 바로 풀 수 없지만, 제곱해서 두 변수로 만든 뒤 극좌표로 바꾸면 풀립니다. 극좌표의 작은 넓이가 $r\,dr\,d\theta$라서 $r$이 하나 생기기 때문입니다.
+$$\left(\int_{-\infty}^{\infty}e^{-x^2}dx\right)^2=\int_0^{2\pi}\!\!\int_0^\infty e^{-r^2}r\,dr\,d\theta=\pi$$
+같은 방법이 [[rayleigh|Rayleigh 분포의 유도]]에도 쓰입니다.
+## Q 함수: 오른쪽 꼬리의 넓이
+표준정규분포가 $x$보다 클 확률을 $Q(x)$라고 씁니다.
+$$Q(x)=\int_x^\infty\frac{1}{\sqrt{2\pi}}e^{-t^2/2}\,dt$$
+{{demo qfunc | Q 함수는 빨간 부분의 넓이}}
+통신에서는 "noise가 판정 경계까지의 거리를 넘을 확률"이 됩니다. 그래서 거의 모든 오류 확률이 다음 모양입니다.
+> 오류 확률 = Q( 경계까지의 거리 ÷ noise의 표준편차 )
+실제 계산은 [[ber|bit error rate]]에서 이어집니다.
+
+@page ergodicity | Ergodicity | 수학 기초
+@sum 하나를 오래 관찰한 평균과, 한순간에 여럿을 조사한 평균이 같은 성질. 채널 측정이 성립하는 근거입니다.
+## 두 가지 평균
+휴가지 인기 순위를 조사한다고 해 보겠습니다.
+- **앙상블 평균**: 하루를 정해 모든 사람에게 묻습니다. 그날만의 사정이 섞일 수 있습니다.
+- **시간 평균**: 한 사람이 평생 간 곳을 따라갑니다. 그 사람이 모두를 대표하지 못할 수 있습니다.
+두 결과가 같으면 그 과정을 **ergodic**하다고 합니다. 보통은 같지 않습니다.
+{{demo ergodic | 네 표본의 시간 평균. 두 과정을 바꿔 가며 비교해 보세요.}}
+## 왜 중요한가
+[[fading|채널]]의 통계를 알려면 똑같은 환경을 무수히 만들어 재야 하지만, 그럴 수는 없습니다. Ergodic하다고 가정하면 **한 채널을 오래 재는 것만으로** 평균 [[capacity|capacity]] 같은 통계를 구할 수 있습니다.
+이렇게 채널의 변화를 모두 겪으며 평균 낸 capacity를 ergodic capacity라고 합니다. [[wolfpack|Wolfpack 논문]]의 ergodic secrecy capacity도 같은 뜻입니다.
+
+@page orthogonality | Orthogonality | 신호와 Fourier
+@sum 곱해서 더하면 0이 되는 관계. 섞어 보내도 다시 나눌 수 있게 해 주는, Fourier transform과 OFDM의 공통 원리입니다.
+## 내적은 닮은 정도
+두 신호를 곱해 모두 더한 값을 내적이라고 합니다. 닮았으면 크고, 관계가 없으면 0입니다. **0일 때 두 신호가 직교한다**고 합니다. 화살표로 치면 서로 직각인 것과 같습니다.
+$$\langle x,y\rangle=\int_0^T x(t)\,y^*(t)\,dt$$
+{{demo ortho | 두 사인파를 곱해 적분하기. 주파수가 서로 다른 정수일 때 넓이가 정확히 상쇄됩니다.}}
+주파수가 정수 배로 다르면 phase가 어떻든 0입니다. 주파수가 같으면 phase 차이가 90°일 때만 0입니다. 이것이 cos과 sin의 관계입니다.
+## 왜 유용한가
+직교하는 신호 두 개에 각각 $a$와 $b$를 실어 더해서 보내도, 받은 쪽에서 첫 번째 신호와 내적하면 $b$ 쪽은 0이 되어 $a$만 남습니다.
+- cos과 sin에 따로 실으면 한 주파수에 두 값을 보낼 수 있습니다. [[modulation|QPSK]]의 I와 Q입니다.
+- 주파수가 정수 배인 사인파마다 실으면 [[ofdm|OFDM]]이 됩니다.
+- 안테나 사이에서도 직교한 방향을 찾으면 [[mimo|SVD]]로 여러 통로를 만들 수 있습니다.
+## 직교하지 않으면 만들면 된다: Gram-Schmidt
+서로 비스듬한 신호 $s_1,s_2$가 있으면, 먼저 $s_1$의 방향을 기준 $\psi_1$로 정합니다. $s_2$에서 **$\psi_1$ 방향 성분을 빼면** 남는 것은 $\psi_1$과 직교합니다. 길이를 1로 맞추면 둘째 기준 $\psi_2$가 됩니다.
+$$d_2=s_2-\langle s_2,\psi_1\rangle\,\psi_1,\qquad \psi_2=\frac{d_2}{\|d_2\|}$$
+
+@page fourier | Fourier transform | 신호와 Fourier
+@sum 시간의 파형을 "어떤 주파수가 얼마나 들어 있나"로 바꿔 보는 방법. Fourier series와 오일러 공식부터 풀어 씁니다.
+## 모든 파형은 사인파의 합
+반복되는 신호는 아무리 각져 있어도 여러 사인파의 합으로 만들 수 있습니다. 네모난 파형도 사인파를 충분히 더하면 나옵니다.
+{{demo square | 왼쪽은 시간에서 본 모습, 오른쪽은 어떤 주파수를 얼마나 넣었는지}}
+오른쪽 그림이 바로 **주파수 영역**입니다. 같은 신호를 다르게 적은 것일 뿐, 정보는 똑같습니다.
+## 오일러 공식: cos과 sin을 하나로
+$$e^{j\theta}=\cos\theta+j\sin\theta$$
+원 위를 도는 점 하나로 생각하면 쉽습니다. 가로 그림자가 cos, 세로 높이가 sin입니다.
+{{demo euler | 도는 화살표와 cos, sin의 관계}}
+이렇게 묶으면 **시간 이동이 곱셈 하나**가 됩니다. $T$만큼 늦추는 것은 $e^{-j\omega T}$를 곱하는 것과 같습니다.
+$$x(t-T)\ \longleftrightarrow\ e^{-j\omega T}X(\omega)$$
+주파수가 높을수록 phase가 더 많이 돕니다. [[delay-spread|지연된 경로가 특정 주파수만 지우는 이유]]가 여기 있습니다.
+## Fourier transform은 닮은 정도를 재는 일
+어떤 주파수가 들어 있는지 알려면 그 주파수의 사인파와 **곱해서 적분**하면 됩니다. [[orthogonality|Orthogonality]] 덕분에 다른 주파수는 0이 되고 찾는 주파수만 남습니다.
+$$X(\omega)=\int_{-\infty}^{\infty}x(t)\,e^{-j\omega t}\,dt$$
+## 시간과 주파수는 반대로 움직인다
+시간에서 짧은 신호는 주파수에서 넓고, 시간에서 긴 신호는 주파수에서 좁습니다. 이 관계가 통신 곳곳에서 나옵니다.
+| 시간에서 | 주파수에서 | 다시 나오는 곳 |
+| 짧은 펄스 | 넓은 대역 | [[spread-spectrum|Spread spectrum]] |
+| 긴 symbol | 좁은 subcarrier | [[ofdm|OFDM]] |
+| 긴 delay spread | 좁은 coherence bandwidth | [[delay-spread|Delay spread]] |
+| 빠른 변화 | 넓은 Doppler spread | [[doppler|Doppler]] |
+컴퓨터로 계산할 때는 샘플만 쓰는 [[dft|DFT]]를 씁니다.
+
+@page dft | DFT와 FFT | 신호와 Fourier
+@sum 샘플 N개를 주파수 N개로 바꾸는 DFT와, 같은 계산을 훨씬 빨리 끝내는 FFT. OFDM 송수신기의 핵심 부품입니다.
+## DFT: 샘플로 하는 Fourier transform
+[[fourier|Fourier transform]]의 적분을 샘플의 합으로 바꾼 것이 DFT입니다. 샘플 $N$개를 넣으면 주파수 값 $N$개가 나옵니다.
+$$X[k]=\sum_{n=0}^{N-1}x[n]\,W_N^{kn},\qquad W_N=e^{-j2\pi/N}$$
+{{demo dft | 왼쪽은 샘플, 오른쪽은 주파수마다의 크기}}
+$k$번 값은 "$N$개 샘플 동안 $k$바퀴 도는 사인파가 얼마나 들어 있나"입니다. 거꾸로 돌리는 것이 IDFT이고, [[ofdm|OFDM 송신기]]가 바로 이것입니다.
+## FFT: 겹치는 계산을 한 번만
+DFT를 식 그대로 하면 곱셈이 $N^2$번 필요합니다. 그런데 $W_N$에는 규칙이 있어 같은 계산이 여러 번 나옵니다.
+- 한 바퀴 돌면 제자리: $W_N^{k+N}=W_N^k$
+- 반 바퀴 돌면 부호만 바뀜: $W_N^{k+N/2}=-W_N^k$
+- 두 칸씩 가면 절반 크기와 같음: $W_N^2=W_{N/2}$
+그래서 짝수 번째와 홀수 번째로 나누면 크기가 절반인 DFT 두 개 $E_k,O_k$로 쪼개집니다. 한 번 계산한 두 값으로 출력 두 개를 얻습니다. 모양이 나비 같아 **버터플라이**라고 부릅니다.
+$$X[k]=E_k+W_N^kO_k,\qquad X[k+\tfrac N2]=E_k-W_N^kO_k$$
+{{flow 샘플 N개 | 짝수와 홀수로 나누기 | *N/2 크기 DFT 두 번 | 버터플라이로 합치기 | 주파수 N개 || 나눈 것을 다시 나누기를 반복하면 FFT가 됩니다.}}
+{{demo fftcount | 곱셈 횟수 비교. 두 축 모두 로그 눈금입니다.}}
+## 예: 839개를 2048개로
+Symbol 839개를 [[ofdm|subcarrier]]에 싣고 나머지를 0으로 채워 2048개로 맞춘 뒤 IFFT를 합니다. FFT가 2의 거듭제곱에서 가장 간단하기 때문입니다. 나온 시간 샘플 하나하나는 **839개 symbol이 모두 섞인 값**입니다. 이 사실이 [[ofdm#papr|PAPR 문제]]의 원인입니다.
+
+@page digital-link | 디지털 통신의 흐름 | 디지털 통신
+@sum 보낼 bit가 전파가 되어 날아가고 다시 bit로 돌아오기까지의 전체 지도. 궁금한 칸을 눌러 들어가 보세요.
+## 한눈에 보기
+칸을 누르면 그 내용을 다룬 글로 갑니다.
+{{flow 보낼 bit | [[crc|CRC 추가]] | [[channel-coding|Channel coding]] | [[modulation|Modulation]] | [[ofdm|OFDM]] | [[beamforming|안테나]] || 송신기}}
+{{flow [[fading|fading]] | [[delay-spread|Delay]] | [[doppler|Doppler]] | [[noise|Noise]] || 전파가 지나는 동안 겪는 일}}
+{{flow 안테나 | [[ofdm#cp|CP 제거와 equalization]] | [[detection|Detection]] | [[channel-coding|복호]] | [[crc|CRC 확인]] | 받은 bit || 수신기}}
+## 직접 보내 보기
+보낼 bit를 눌러 바꾸고, [[crc|CRC]]와 [[channel-coding|channel coding]]을 골라 보세요. 파란색은 보낼 bit, 초록색은 CRC, 주황색은 channel coding이 붙인 여분, 빨간색은 틀린 bit입니다.
+{{demo chain | Bit 8개가 전송되고 돌아오기까지. [[modulation|QPSK]]를 쓰고 symbol당 [[noise|SNR]]은 4 dB로 정했습니다.}}
+- 둘 다 "없음"으로 두면 틀려도 **틀린 줄 모릅니다.**
+- CRC만 켜면 틀린 것을 **알아채고**, channel coding까지 켜면 웬만한 오류는 **스스로 고칩니다.**
+- 대신 보내는 bit가 늘어납니다. 3번 반복은 3배, Hamming (7,4)는 4 bit마다 3 bit를 더 보냅니다.
+## 단계마다 하는 일
+| 단계 | 하는 일 | 왜 필요한가 |
+| [[crc|CRC]] | 짧은 검사 bit를 붙인다 | 블록에 오류가 있었는지 확인하려고 |
+| Channel coding | 여분의 bit를 붙여 길게 만든다 | 틀린 bit를 고치려고 (LDPC, Polar) |
+| Modulation | bit 몇 개를 묶어 복소수 하나로 바꾼다 | 전파의 크기와 phase에 싣기 위해 |
+| 안테나 | Carrier에 실어 내보낸다 | 전파로 날아가려면 높은 주파수가 필요해서 |
+[[crc|CRC]]는 **틀렸는지만** 알려 주고, channel coding은 **고치기까지** 합니다.
+## 복소수로 적는 이유
+Carrier의 크기와 phase를 숫자 하나로 적으면 $z=Ae^{j\phi}$입니다. 켤레를 곱하면 $zz^*=A^2$이 되어 전력을 바로 얻습니다. 그냥 제곱한 $z^2=x^2-y^2+2jxy$는 전력이 아닙니다.
+실제로 얼마나 빨리 전달되는지는 [[throughput|Data rate와 Throughput]]에서 계산합니다.
+
+@page modulation | Modulation: BPSK, QPSK, QAM | 디지털 통신
+@sum bit를 전파의 크기와 phase로 바꾸는 방법. Constellation 위의 점이 noise에 흔들리는 모습을 직접 바꿔 볼 수 있습니다.
+## 점 하나에 bit를 싣는다
+[[digital-link|디지털 송신기]]에서 modulation은 bit 묶음마다 평면 위의 점 하나를 정해 두는 일입니다. 가로축 I는 cos에, 세로축 Q는 sin에 싣습니다. 둘은 [[orthogonality|직교]]하므로 섞이지 않습니다.
+{{demo constel | Constellation. 흰 점이 보낸 위치, 색 점이 noise를 겪고 도착한 위치입니다.}}
+| 방식 | Symbol당 bit | 특징 |
+| BPSK | 1 | 가장 튼튼하다 |
+| QPSK | 2 | 같은 Eb/N0에서 BPSK와 bit 오류율이 같다 |
+| 16-QAM | 4 | 빠르지만 더 높은 SNR이 필요하다 |
+| 64-QAM | 6 | 채널이 좋을 때 쓴다 |
+채널이 좋으면 점을 많이, 나쁘면 적게 씁니다.
+## QPSK의 규칙
+[1]의 5G 표준에서는 첫째 bit가 실수부, 둘째 bit가 허수부의 부호를 정합니다.
+$$d(i)=\frac{1}{\sqrt2}\Big[\big(1-2b(2i)\big)+j\big(1-2b(2i+1)\big)\Big]$$
+이웃한 점끼리 1 bit만 다르게 두는 것을 **Gray mapping**이라고 합니다. 가장 흔한 실수인 "옆 점으로 착각하기"가 일어나도 1 bit만 틀립니다.
+## π/2-BPSK: 원점을 피해 가기
+홀수 번째 symbol만 90° 돌린 BPSK입니다. bit를 싣는 능력은 BPSK와 같지만, 점과 점 사이를 옮겨 갈 때 원점을 지나지 않습니다.
+{{demo pi2 | Symbol이 바뀔 때 지나가는 길}}
+신호 크기가 0으로 떨어지지 않아 크기 변동이 작습니다. [[ofdm#papr|PAPR]]이 중요한 단말의 상향링크에 유리합니다.
+# refs
+3GPP TS 38.211, “NR; Physical channels and modulation.”
+
+@page noise | Noise와 SNR | 디지털 통신
+@sum 수신기에 늘 섞이는 무작위 신호. 왜 variance가 전력이고 왜 N₀/2인지, 시뮬레이션에서 σ를 어떻게 정하는지 정리합니다.
+## 어디에나 있는 noise
+수신기 안의 전자는 열 때문에 끊임없이 움직이고, 이것이 noise가 됩니다. 신호에 더해지고(Additive), 모든 주파수에 고르게 있고(White), [[gaussian|Gaussian]] 분포를 따른다고 해서 **AWGN**이라고 부릅니다.
+{{demo noisewave | SNR에 따라 신호가 noise에 묻히는 정도}}
+SNR은 신호 전력을 noise 전력으로 나눈 값입니다. 10 dB는 10배, 3 dB는 약 2배입니다.
+## Variance가 왜 전력인가
+전력은 제곱의 평균입니다. Noise는 평균이 0이므로 [[random-variable|variance]] $\mathbb E[n^2]-0^2$이 곧 전력입니다.
+## 왜 N₀/2인가
+PSD는 1 Hz마다 전력이 얼마나 있는지를 나타냅니다. 백색 noise의 PSD는 모든 주파수에서 $N_0/2$로 평평합니다. 양의 주파수와 음의 주파수에 반씩 나눠 적기 때문에 2로 나눕니다.
+Bandwidth $W$만 통과시키면 $-W$부터 $W$까지 폭이 $2W$이므로 noise 전력은 다음과 같습니다.
+$$\sigma^2=\frac{N_0}{2}\cdot2W=N_0W$$
+**Bandwidth를 넓히면 noise도 같이 늘어납니다.** symbol 하나를 실수 축 하나로 볼 때($W=1/2$로 정규화) noise variance는 $N_0/2$가 됩니다.
+## 시뮬레이션에서 σ 정하기
+bit 에너지를 1로 두면 $E_b/N_0$에서 $\sigma$가 바로 나옵니다.
+$$\sigma=\sqrt{\frac{1}{2\,E_b/N_0}}$$
+| Eb/N0 | 배수 | σ |
+| 0 dB | 1 | 0.707 |
+| 5 dB | 3.16 | 0.398 |
+| 10 dB | 10 | 0.224 |
+MATLAB에서는 `noise = randn(n,1) * sqrt(1/(2*EbN0))` 한 줄입니다. 여기서 EbN0는 dB가 아니라 배수여야 합니다.
+이 noise가 bit를 얼마나 틀리게 하는지는 [[ber|bit error rate]]에서 봅니다.
+
+@page ber | Bit error rate (BER) | 디지털 통신
+@sum bit가 틀릴 확률. Noise만 있을 때와 fading이 있을 때가 얼마나 다른지, diversity가 무엇을 바꾸는지 막대로 확인합니다.
+## Noise만 있을 때
+[[modulation|BPSK]]로 $\pm\sqrt{E_b}$를 보내면 받은 값은 그 주위에 [[gaussian|Gaussian]]으로 퍼집니다. 0을 넘어 반대쪽으로 가면 틀립니다.
+{{demo berpdf | 두 symbol의 수신값 분포와 틀리는 부분}}
+경계까지의 거리는 $\sqrt{E_b}$, noise의 표준편차는 $\sqrt{N_0/2}$이므로
+$$P_e=Q\!\left(\frac{\sqrt{E_b}}{\sqrt{N_0/2}}\right)=Q\!\left(\sqrt{\frac{2E_b}{N_0}}\right)$$
+## Fading이 있을 때
+[[rayleigh|Rayleigh 채널]]에서는 순간 SNR이 $|h|^2\mathrm{SNR}$로 계속 바뀝니다. 먼저 $h$가 정해졌을 때의 오류율을 구하고, 그것을 $|h|^2$의 분포로 평균 냅니다.
+$$P_e=\mathbb E\!\left[Q\!\left(\sqrt{2|h|^2\mathrm{SNR}}\right)\right]=\frac12\left(1-\sqrt{\frac{\mathrm{SNR}}{1+\mathrm{SNR}}}\right)\approx\frac{1}{4\,\mathrm{SNR}}$$
+{{demo ber | BPSK bit error rate. 가지 수 L을 늘리면 기울기가 가팔라집니다.}}
+AWGN에서는 SNR을 올리면 오류율이 **지수적으로** 줄지만, Rayleigh에서는 SNR을 10배 올려야 겨우 10분의 1이 됩니다. 틀리는 까닭이 noise가 아니라 **채널이 깊이 꺼지는 순간**이기 때문입니다.
+## 어떻게 되찾나
+꺼진 순간에 다른 길이 살아 있으면 됩니다. 독립인 경로를 $L$개 쓰면 오류율이 $\mathrm{SNR}^{-L}$로 줄어듭니다. 이것이 [[diversity|diversity]]입니다. 고속 이동 채널에서 같은 효과를 노리는 것이 [[afdm|AFDM]]입니다.
+# refs
+D. Tse and P. Viswanath, <em>Fundamentals of Wireless Communication</em>. Cambridge Univ. Press, 2005, ch. 3.
+
+@page detection | Detection: ML, MAP, ZF, LMMSE | 디지털 통신
+@sum 흐트러진 수신값을 보고 무엇을 보냈는지 정하는 방법들. 판정 경계와 가중치가 어떻게 달라지는지 비교합니다.
+## ML과 MAP
+키가 170 cm인 사람이 남자인지 여자인지 맞힌다고 해 보겠습니다. **ML**은 "남자 중 170 cm인 비율"과 "여자 중 170 cm인 비율"만 비교합니다. **MAP**은 그 모임에 남자가 원래 몇 명인지까지 함께 봅니다.
+| 이름 | 식 | 뜻 |
+| Likelihood (likelihood) | $p(y\mid x)$ | $x$를 보냈다면 $y$가 나올 확률 |
+| Prior | $p(x)$ | 보기 전에 알던 확률 |
+| Posterior | $p(x\mid y)$ | 보고 난 뒤 $x$였을 확률 |
+{{demo mapml | 자주 보내는 symbol 쪽으로 구역을 넓히는 MAP}}
+Symbol이 모두 똑같이 자주 나오면 MAP과 ML은 같습니다. Noise가 [[gaussian|Gaussian]]이면 ML은 단순히 **가장 가까운 점 고르기**가 됩니다.
+$$\hat x=\arg\max_x p(y\mid x)=\arg\min_x\,|y-hx|^2$$
+## 채널을 되돌리는 세 가지
+받은 값이 $y=hx+n$일 때 $h$의 영향을 없애는 방법입니다.
+| Detector | 하는 일 | 약점 |
+| ZF | $1/h$를 곱해 채널을 완전히 지운다 | $h$가 작으면 noise가 크게 부푼다 |
+| LMMSE | 남은 왜곡과 noise의 합을 가장 작게 한다 | Noise 전력을 알아야 한다 |
+| ML | 모든 후보와 비교한다 | 후보가 많으면 계산이 너무 많다 |
+{{demo lmmse | 곱하는 값 w에 따른 오차. LMMSE는 합이 가장 작은 곳을 고릅니다.}}
+합 $(wh-1)^2+w^2\sigma^2$을 $w$로 [[calculus|미분]]해 0으로 두면 답이 나옵니다.
+$$w=\frac{h}{h^2+\sigma^2}$$
+Noise가 0이면 $1/h$이 되어 ZF와 같아집니다. [[ofdm|OFDM]]은 subcarrier마다 이 계산을 한 번씩만 하면 되고, [[afdm|AFDM]]이나 [[mimo|MIMO]]에서는 행렬로 확장해 씁니다.
+
+@page crc | CRC: 틀렸는지 확인하는 꼬리표 | 디지털 통신
+@sum Cyclic redundancy check. 보낼 bit 뒤에 나눗셈의 나머지를 붙여, 받는 쪽이 오류가 있었는지 알아내는 방법입니다. Bit를 직접 눌러 틀리게 만들어 볼 수 있습니다.
+## 왜 필요한가
+[[channel-coding|Channel coding]]으로 오류를 고쳐도 가끔은 틀린 채로 남습니다. 수신기는 정답을 모르니 스스로는 틀렸는지 알 수 없습니다. 그래서 **맞는지 확인할 꼬리표**를 붙여 보냅니다.
+택배 상자에 "물건 12개"라고 적어 두면, 받은 사람이 세어 보고 빠진 것이 있는지 아는 것과 같습니다. CRC는 개수 대신 **나눗셈의 나머지**를 적습니다.
+{{flow 보낼 bit | *나누어 나머지 구하기 | 나머지(CRC)를 뒤에 붙이기 | [[digital-link|전송]] | *다시 나누기 | 나머지가 0이면 통과 || 나머지가 0이 아니면 오류가 있었다는 뜻입니다.}}
+## 숫자로 먼저 해 보기
+17을 5로 나누면 나머지가 2입니다. 3을 더한 20을 보내기로 약속하면, 받는 쪽은 5로 나누어 떨어지는지만 보면 됩니다. 21이 오면 틀린 것을 바로 압니다. 하지만 25가 오면 5로 나누어 떨어져서 **틀렸는데도 모릅니다.**
+CRC도 똑같습니다. 다만 숫자 대신 bit로 나눕니다.
+## Bit의 나눗셈
+Bit의 덧셈과 뺄셈은 모두 XOR입니다. 같으면 0, 다르면 1이고 올림이 없습니다. 나누는 수를 **generator polynomial**이라고 하고 송신기와 수신기가 미리 약속해 둡니다. 예를 들어 $D^3+D+1$은 bit로 1011입니다.
+1. 보낼 bit 뒤에 0을 $L$개 붙입니다. $L$은 generator의 차수입니다.
+2. 맨 앞의 1에 generator를 맞춰 XOR하는 일을 반복합니다.
+3. 마지막에 남은 $L$ bit가 CRC입니다. 붙여 둔 0의 자리에 넣어 보냅니다.
+{{demo crc | 받은 bit를 눌러 뒤집어 보세요. 왼쪽은 송신기가 CRC를 만드는 계산, 오른쪽은 수신기가 확인하는 계산입니다.}}
+$$p(D)=\big(a(D)\,D^{L}\big)\bmod g(D)$$
+이렇게 만들면 보낸 전체 bit가 $g(D)$로 나누어 떨어집니다. 받은 쪽에서 나머지가 0이 아니면 도중에 bit가 바뀐 것입니다.
+## 무엇을 잡고 무엇을 놓치나
+받은 bit는 보낸 bit에 오류 모양 $e(D)$를 더한 것입니다. 보낸 쪽은 나누어 떨어지므로 나머지는 오직 $e(D)$가 정합니다.
+> e(D)가 g(D)로 나누어 떨어질 때만 오류를 놓친다
+- **1 bit 오류**: 항이 두 개 이상인 generator면 반드시 잡습니다.
+- **Burst error**(몰려서 틀림): 길이가 $L$ 이하면 반드시 잡습니다. [[fading|Fading]]으로 이어진 bit가 틀릴 때 유용합니다.
+- **놓치는 경우**: 위 그림에서 $D^3+D+1$을 고르고 generator와 같은 모양(1, 3, 4번째 bit)으로 뒤집어 보세요. 나머지가 0이 됩니다.
+마구 뒤섞인 bit가 우연히 통과할 확률은 약 $2^{-L}$입니다. CRC가 길수록 안전하지만 그만큼 [[throughput|실제 속도]]가 줄어듭니다.
+{{demo crcmiss | CRC 길이와 놓칠 확률. 점은 5G가 쓰는 길이입니다.}}
+## 5G가 쓰는 CRC
+[1]에 정해진 generator입니다.
+| 이름 | Generator polynomial | 쓰는 곳 |
+| CRC24A | $D^{24}+D^{23}+D^{18}+D^{17}+D^{14}+D^{11}+D^{10}+D^7+D^6+D^5+D^4+D^3+D+1$ | 3824 bit보다 긴 데이터 블록 |
+| CRC16 | $D^{16}+D^{12}+D^5+1$ | 3824 bit 이하의 데이터 블록 |
+| CRC11, CRC6 | $D^{11}+D^{10}+D^9+D^5+1$, $D^6+D^5+1$ | 짧은 제어 정보 |
+데이터가 길면 여러 code block으로 나누고, 블록마다 CRC24B를 또 붙입니다. 어느 조각이 틀렸는지 알 수 있어 그 부분만 다시 보낼 수 있습니다. 위성의 [[tmtc|TC Transfer Frame]]도 끝에 16 bit CRC를 둘 수 있습니다.
+## 틀렸으면 다시 보낸다: ARQ
+CRC는 고치지 못합니다. 대신 "맞았다(ACK)" 또는 "틀렸다(NACK)"를 알려 다시 받습니다.
+{{flow 수신 | [[channel-coding|복호]] | *CRC 확인 | 맞으면 ACK, 틀리면 NACK | 다시 보내기 | 앞에 받은 것과 합치기 || Hybrid-ARQ. 틀린 것도 버리지 않고 다음에 받은 것과 합칩니다.}}
+틀린 신호도 버리지 않고 합치면 [[channel-coding|같은 신호를 두 번 더한 것]]처럼 SNR이 올라갑니다. Tse의 책 [2]에는 이 방법을 거꾸로 쓴 예가 나옵니다. 여러 번 반복해 보내기로 해 놓고, 단말이 받을 때마다 복호를 시도해 **성공하면 바로 멈추라고 알립니다.** 채널이 예상보다 좋으면 남은 반복을 아껴 더 빨리 보낼 수 있습니다. 이때도 성공했는지 스스로 알아야 하므로 CRC 같은 확인 수단이 필요합니다.
+## Channel coding과 다른 점
+|  | CRC | [[channel-coding|Channel coding]] |
+| 하는 일 | 틀렸는지 확인 | 틀린 것을 고침 |
+| 붙이는 양 | 6~24 bit | 원래 길이와 비슷하거나 더 많기도 함 |
+| 붙이는 순서 | 먼저 | 나중 |
+| 틀렸을 때 | 다시 보내 달라고 한다 | 스스로 고쳐 본다 |
+# refs
+3GPP TS 38.212, “NR; Multiplexing and channel coding,” v16.2.0, sec. 5.1, 6.2.1, 7.2.1.
+D. Tse and P. Viswanath, <em>Fundamentals of Wireless Communication</em>. Cambridge Univ. Press, 2005, sec. 5.4.6 (hybrid-ARQ in IS-856).
+
+@page channel-coding | Channel coding과 반복 | 디지털 통신
+@sum 여분의 bit를 붙여 틀린 것을 찾아 고치는 방법. 같은 신호를 두 번 더하면 왜 SNR이 두 배가 되는지도 설명합니다.
+## 여분이 있으면 고칠 수 있다
+"내일 세 시"를 "내일 오후 세 시, 15시"라고 하면 한 부분을 잘못 들어도 알아챌 수 있습니다. Channel coding도 정보 bit 뒤에 **서로 관계가 있는 여분(redundancy)**을 붙입니다. 받은 뒤 관계가 맞지 않으면 틀린 곳을 찾아 고칩니다. 다 고쳐졌는지는 [[crc|CRC]]로 확인합니다.
+{{flow 정보 K bit | *부호기 | 부호 N bit | [[fading|채널]] | 복호기 | 정보 K bit || Code rate R = K/N. 작을수록 튼튼하지만 느립니다.}}
+여분이 많다고 늘 좋은 것은 아닙니다. 그만큼 [[throughput|속도]]가 줄기 때문에, 목표 오류율에 맞는 만큼만 씁니다. 5G는 데이터에 LDPC, 제어 신호에 Polar 부호를 씁니다.
+## 가장 단순한 부호: 반복
+같은 신호를 $n$번 보내 더하면 어떻게 될까요?
+- 신호는 늘 같은 방향이라 크기가 $n$배, 전력이 $n^2$배가 됩니다.
+- Noise는 매번 방향이 달라 전력이 $n$배만 됩니다.
+{{demo repeat | 더할수록 신호가 noise보다 빨리 커집니다.}}
+$$\mathrm{SNR}'=\frac{n^2P}{n\sigma^2}=n\,\frac{P}{\sigma^2}$$
+두 번이면 3 dB 이득입니다. 여러 안테나로 받아 더하는 [[mrc-mrt-alamouti|MRC]]도 같은 원리입니다.
+## 섞어서 보내기 (interleaving)
+채널이 깊이 꺼지면 이어진 bit가 한꺼번에 틀립니다. 부호는 흩어진 오류에 강하므로, **보내기 전에 순서를 섞어** 이웃한 bit를 멀리 떨어뜨립니다. [[ofdm|OFDM]]에서는 주파수 방향으로 섞어 골에 빠진 subcarrier를 살립니다.
+부호로 도달할 수 있는 한계가 [[capacity|channel capacity]]입니다.
+
+@page throughput | Data rate와 Throughput | 디지털 통신
+@sum 광고에 적힌 속도와 실제 속도가 다른 이유. 20 MHz OFDM에서 54 Mbps가 나오는 계산을 막대로 바꿔 봅니다.
+## 세 가지 속도
+- **Bandwidth**: 쓰는 주파수의 폭 (Hz). 길의 너비입니다.
+- **Data rate**: 물리계층이 보내는 정보 bit의 속도. 길에서 차가 달리는 속도입니다.
+- **Throughput**: 헤더와 재전송을 뺀, 사용자가 실제로 받는 속도입니다.
+{{flow 앱 데이터 | TCP 헤더 | IP 헤더 | MAC 헤더 | [[channel-coding|Channel coding]] | [[ofdm|OFDM]] || 계층을 지날 때마다 제어 정보가 붙어 실제 데이터의 비율이 줄어듭니다.}}
+## 계산해 보기
+Bandwidth 20 MHz를 subcarrier 64개로 나눈 OFDM을 봅니다. 데이터에는 48개를 씁니다.
+- Subcarrier 간격은 20 MHz ÷ 64 = 312.5 kHz
+- Symbol 길이는 1 ÷ 312.5 kHz = 3.2 μs, 여기에 [[ofdm#cp|CP]] 0.8 μs를 더해 4 μs
+- Symbol 하나에 48 × 6 bit([[modulation|64-QAM]]) × 3/4 = 216 bit
+$$\frac{216\ \text{bit}}{4\ \mu s}=54\ \text{Mbps}$$
+{{demo rate | 조건을 바꿔 가며 계산하는 전송 속도}}
+최대 54 Mbps여도 실제로는 20 Mbps 정도만 나오는 일이 흔합니다. 헤더, 채널이 나빠 생기는 [[crc|재전송]], 다른 사용자와의 충돌 때문입니다.

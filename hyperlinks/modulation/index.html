@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modulation: BPSK, QPSK, QAM · HyperLinks</title>
+<meta name="description" content="bit를 전파의 크기와 phase로 바꾸는 방법. Constellation 위의 점이 noise에 흔들리는 모습을 직접 바꿔 볼 수 있습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../../style.css?v=5">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="bar">
+  <nav class="wrap" aria-label="Main">
+    <a class="home" href="../../">Lee Gun-Goo</a>
+    <a href="../../#education">Education</a>
+    <a href="../../#papers">Papers</a>
+    <a href="../../#skills">Skills</a>
+    <a href="../../#experience">Experience</a>
+    <a href="../../hyperlinks/" aria-current="page">HyperLinks</a>
+  </nav>
+</div>
+
+<header class="small wrap">
+  <p><a href="../">HyperLinks</a> <span>›</span> <a href="../#3">디지털 통신</a></p>
+  <h1>Modulation: BPSK, QPSK, QAM</h1>
+</header>
+<p class="trail wrap" hidden></p>
+
+<main class="wrap note">
+  <aside>
+    <h2>Contents</h2>
+    <ul><li><a href="#s1">점 하나에 bit를 싣는다</a></li><li><a href="#s2">QPSK의 규칙</a></li><li><a href="#s3">π/2-BPSK: 원점을 피해 가기</a></li></ul>
+    <h2>디지털 통신</h2>
+    <ul><li><a href="../digital-link/">디지털 통신의 흐름</a></li><li><a href="../modulation/" aria-current=page>Modulation: BPSK, QPSK, QAM</a></li><li><a href="../noise/">Noise와 SNR</a></li><li><a href="../ber/">Bit error rate (BER)</a></li><li><a href="../detection/">Detection: ML, MAP, ZF, LMMSE</a></li><li><a href="../crc/">CRC: 틀렸는지 확인하는 꼬리표</a></li><li><a href="../channel-coding/">Channel coding과 반복</a></li><li><a href="../throughput/">Data rate와 Throughput</a></li></ul>
+    <h2>Author</h2>
+    <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
+  </aside>
+  <article data-note="modulation">
+<p class="lead">bit를 전파의 크기와 phase로 바꾸는 방법. Constellation 위의 점이 noise에 흔들리는 모습을 직접 바꿔 볼 수 있습니다.</p>
+<h2 id="s1">점 하나에 bit를 싣는다</h2>
+<p><a class="w" href="../digital-link/" data-n="digital-link">디지털 송신기</a>에서 modulation은 bit 묶음마다 평면 위의 점 하나를 정해 두는 일입니다. 가로축 I는 cos에, 세로축 Q는 sin에 싣습니다. 둘은 <a class="w" href="../orthogonality/" data-n="orthogonality">직교</a>하므로 섞이지 않습니다.</p>
+<figure class="demo"><div data-demo="constel"></div><figcaption>그림 1. Constellation. 흰 점이 보낸 위치, 색 점이 noise를 겪고 도착한 위치입니다.</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>방식</th><th>Symbol당 bit</th><th>특징</th></tr></thead><tbody><tr><td>BPSK</td><td>1</td><td>가장 튼튼하다</td></tr><tr><td>QPSK</td><td>2</td><td>같은 Eb/N0에서 BPSK와 bit 오류율이 같다</td></tr><tr><td>16-QAM</td><td>4</td><td>빠르지만 더 높은 SNR이 필요하다</td></tr><tr><td>64-QAM</td><td>6</td><td>채널이 좋을 때 쓴다</td></tr></tbody></table></div>
+<p>채널이 좋으면 점을 많이, 나쁘면 적게 씁니다.</p>
+<h2 id="s2">QPSK의 규칙</h2>
+<p>[1]의 5G 표준에서는 첫째 bit가 실수부, 둘째 bit가 허수부의 부호를 정합니다.</p>
+$$d(i)=\frac{1}{\sqrt2}\Big[\big(1-2b(2i)\big)+j\big(1-2b(2i+1)\big)\Big]$$
+<p>이웃한 점끼리 1 bit만 다르게 두는 것을 <strong>Gray mapping</strong>이라고 합니다. 가장 흔한 실수인 "옆 점으로 착각하기"가 일어나도 1 bit만 틀립니다.</p>
+<h2 id="s3">π/2-BPSK: 원점을 피해 가기</h2>
+<p>홀수 번째 symbol만 90° 돌린 BPSK입니다. bit를 싣는 능력은 BPSK와 같지만, 점과 점 사이를 옮겨 갈 때 원점을 지나지 않습니다.</p>
+<figure class="demo"><div data-demo="pi2"></div><figcaption>그림 2. Symbol이 바뀔 때 지나가는 길</figcaption></figure>
+<p>신호 크기가 0으로 떨어지지 않아 크기 변동이 작습니다. <a class="w" href="../ofdm/#papr" data-n="ofdm">PAPR</a>이 중요한 단말의 상향링크에 유리합니다.</p>
+<h2 id="refs">References</h2>
+<ol class="refs"><li>3GPP TS 38.211, “NR; Physical channels and modulation.”</li></ol>
+<!-- related -->
+<section class="related">
+<h2>이어서 읽기</h2>
+<h3>이 글에서 나온 주제</h3>
+<p class="chips"><a class="w" href="../digital-link/" data-n="digital-link">디지털 통신의 흐름</a><a class="w" href="../orthogonality/" data-n="orthogonality">Orthogonality</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a></p>
+<h3>이 글을 언급한 글</h3>
+<p class="chips"><a class="w" href="../orthogonality/" data-n="orthogonality">Orthogonality</a><a class="w" href="../digital-link/" data-n="digital-link">디지털 통신의 흐름</a><a class="w" href="../ber/" data-n="ber">Bit error rate (BER)</a><a class="w" href="../throughput/" data-n="throughput">Data rate와 Throughput</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a><a class="w" href="../tmtc/" data-n="tmtc">TM/TC: 위성과 주고받는 말</a></p>
+<p class="pn"><a href="../digital-link/"><small>이전 글</small>디지털 통신의 흐름</a><a class="next" href="../noise/"><small>다음 글</small>Noise와 SNR</a></p>
+<p class="back"><a href="../">← All HyperLinks</a></p>
+</section>
+<!-- /related -->
+  </article>
+</main>
+<script src="../../stars.js?v=2"></script>
+<script src="../notes.js?v=1"></script>
+<script src="../wiki.js?v=1"></script>
+<script src="../demos.js?v=1"></script>
+</body>
+</html>

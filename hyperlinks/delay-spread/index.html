@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delay spread와 frequency selectivity · HyperLinks</title>
+<meta name="description" content="여러 경로가 시간차를 두고 도착하면 왜 특정 주파수만 사라지는지, coherence bandwidth가 무엇인지 설명합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../../style.css?v=5">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="bar">
+  <nav class="wrap" aria-label="Main">
+    <a class="home" href="../../">Lee Gun-Goo</a>
+    <a href="../../#education">Education</a>
+    <a href="../../#papers">Papers</a>
+    <a href="../../#skills">Skills</a>
+    <a href="../../#experience">Experience</a>
+    <a href="../../hyperlinks/" aria-current="page">HyperLinks</a>
+  </nav>
+</div>
+
+<header class="small wrap">
+  <p><a href="../">HyperLinks</a> <span>›</span> <a href="../#4">무선 채널</a></p>
+  <h1>Delay spread와 frequency selectivity</h1>
+</header>
+<p class="trail wrap" hidden></p>
+
+<main class="wrap note">
+  <aside>
+    <h2>Contents</h2>
+    <ul><li><a href="#s1">메아리가 있는 채널</a></li><li><a href="#s2">왜 특정 주파수만 사라지나</a></li><li><a href="#s3">Coherence bandwidth</a></li><li><a href="#s4">대책</a></li></ul>
+    <h2>무선 채널</h2>
+    <ul><li><a href="../fading/">Fading: 채널이 변하는 이유</a></li><li><a href="../delay-spread/" aria-current=page>Delay spread와 frequency selectivity</a></li><li><a href="../doppler/">Doppler와 Coherence time</a></li><li><a href="../rayleigh/">Rayleigh, Rician, Shadowed-Rician</a></li></ul>
+    <h2>Author</h2>
+    <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
+  </aside>
+  <article data-note="delay-spread">
+<p class="lead">여러 경로가 시간차를 두고 도착하면 왜 특정 주파수만 사라지는지, coherence bandwidth가 무엇인지 설명합니다.</p>
+<h2 id="s1">메아리가 있는 채널</h2>
+<p>소리를 한 번 냈는데 여러 번 들리는 것처럼, 신호 하나를 보내도 경로마다 다른 시각에 도착합니다. 첫 도착과 마지막 도착의 차이가 <strong>delay spread</strong> \(T_d\)입니다. 채널은 이런 도착을 나열한 것(탭)이고, 받은 신호는 보낸 신호와 채널의 <a class="w" href="../isi/" data-n="isi">convolution</a>입니다.</p>
+<h2 id="s2">왜 특정 주파수만 사라지나</h2>
+<p>똑같은 신호가 \(T\)만큼 늦게 또 오면, <a class="w" href="../fourier/" data-n="fourier">시간 delay는 주파수마다 다른 phase 회전</a>이 됩니다. 어떤 주파수에서는 정확히 반 바퀴가 돌아 두 신호가 서로를 지웁니다.</p>
+$$|H(f)|=\left|1+e^{-j2\pi fT}\right|=2\,|\cos\pi fT|$$
+<figure class="demo"><div data-demo="twotap"></div><figcaption>그림 1. 두 경로가 만드는 주파수 응답. 초록색은 신호가 쓰는 대역입니다.</figcaption></figure>
+<h2 id="s3">Coherence bandwidth</h2>
+<p>채널이 거의 고르다고 볼 수 있는 주파수 폭입니다. Delay spread의 역수 정도입니다.</p>
+<p class="key">B_c ≈ 1 / T_d</p>
+<ul><li>신호 bandwidth가 \(B_c\)보다 훨씬 좁으면 <strong>flat</strong>: 채널이 숫자 하나로 보입니다.</li><li>더 넓으면 <strong>frequency selective</strong>: 주파수마다 채널이 다르고, 시간에서는 <a class="w" href="../isi/" data-n="isi">앞 symbol이 겹칩니다</a>.</li></ul>
+<p>같은 환경이라도 <strong>넓은 대역을 쓰면</strong> selective가 됩니다. 채널의 성질이면서 신호의 선택이기도 합니다.</p>
+<h2 id="s4">대책</h2>
+<p>넓은 대역을 좁은 조각으로 나누면 조각마다 flat이 됩니다. 이것이 <a class="w" href="../ofdm/" data-n="ofdm">OFDM</a>의 발상입니다. 거꾸로 떨어진 주파수가 독립적으로 흔들린다는 점은 <a class="w" href="../diversity/" data-n="diversity">주파수 diversity</a>로 쓸 수 있습니다. 시간 쪽의 짝은 <a class="w" href="../doppler/" data-n="doppler">Doppler spread</a>입니다.</p>
+<!-- related -->
+<section class="related">
+<h2>이어서 읽기</h2>
+<h3>이 글에서 나온 주제</h3>
+<p class="chips"><a class="w" href="../isi/" data-n="isi">ISI와 Viterbi 알고리즘</a><a class="w" href="../fourier/" data-n="fourier">Fourier transform</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a><a class="w" href="../diversity/" data-n="diversity">Diversity</a><a class="w" href="../doppler/" data-n="doppler">Doppler와 Coherence time</a></p>
+<h3>이 글을 언급한 글</h3>
+<p class="chips"><a class="w" href="../fourier/" data-n="fourier">Fourier transform</a><a class="w" href="../digital-link/" data-n="digital-link">디지털 통신의 흐름</a><a class="w" href="../fading/" data-n="fading">Fading: 채널이 변하는 이유</a><a class="w" href="../doppler/" data-n="doppler">Doppler와 Coherence time</a><a class="w" href="../diversity/" data-n="diversity">Diversity</a><a class="w" href="../isi/" data-n="isi">ISI와 Viterbi 알고리즘</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a><a class="w" href="../afdm/" data-n="afdm">AFDM: 고속 이동을 위한 chirp modulation</a></p>
+<p class="pn"><a href="../fading/"><small>이전 글</small>Fading: 채널이 변하는 이유</a><a class="next" href="../doppler/"><small>다음 글</small>Doppler와 Coherence time</a></p>
+<p class="back"><a href="../">← All HyperLinks</a></p>
+</section>
+<!-- /related -->
+  </article>
+</main>
+<script src="../../stars.js?v=2"></script>
+<script src="../notes.js?v=1"></script>
+<script src="../wiki.js?v=1"></script>
+<script src="../demos.js?v=1"></script>
+</body>
+</html>

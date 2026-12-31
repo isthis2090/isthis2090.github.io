@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AFDM: Affine Frequency Division Multiplexing</title>
+<meta name="description" content="AFDM 변조 방식을 DAFT부터 full diversity 증명까지 단계별로 정리한 글.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../../style.css?v=3">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] }, chtml: { scale: 1 } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="bar">
+  <nav class="wrap" aria-label="Main">
+    <a class="home" href="../../">Lee Gun-Goo</a>
+    <a href="../../#education">Education</a>
+    <a href="../../#papers">Papers</a>
+    <a href="../../#skills">Skills</a>
+    <a href="../../#experience">Experience</a>
+    <a href="../../hyperlinks/" aria-current="page">HyperLinks</a>
+  </nav>
+</div>
+
+<header class="small wrap">
+  <p><a href="../">HyperLinks</a></p>
+  <h1>AFDM: Affine Frequency Division Multiplexing</h1>
+</header>
+
+<main class="wrap note">
+  <aside>
+    <h2>Author</h2>
+    <p><strong>Gun-Goo Lee</strong><br>Ph.D. student, Soongsil University</p>
+    <h2>Last updated</h2>
+    <p>December 31, 2026</p>
+    <h2>Tags</h2>
+    <p class="tags"><span>Waveform</span><span>6G</span><span>Delay-Doppler</span><span>Doubly Dispersive Channel</span></p>
+    <h2>Contents</h2>
+    <ul>
+      <li><a href="#s1">1. 왜 AFDM이 필요한가</a></li>
+      <li><a href="#s2">2. AFT에서 DAFT로</a></li>
+      <li><a href="#s3">3. 송수신 구조</a></li>
+      <li><a href="#s4">4. CPP와 채널</a></li>
+      <li><a href="#s5">5. DAFT 영역 입출력 관계</a></li>
+      <li><a href="#s6">6. 파라미터 설계</a></li>
+      <li><a href="#s7">7. Diversity 분석</a></li>
+      <li><a href="#s8">8. 성능과 오버헤드</a></li>
+      <li><a href="#s9">9. 주의할 점</a></li>
+      <li><a href="#s10">10. OFDM, OCDM, OTFS, AFDM 비교</a></li>
+      <li><a href="#s11">11. 정리</a></li>
+      <li><a href="#s12">References</a></li>
+    </ul>
+  </aside>
+  <article>
+<p class="lead">사인파 대신 chirp 부반송파에 심볼을 실어, 지연과 도플러가 함께 있는 고속 이동 채널에서도 경로를 분리하고 full diversity를 얻는 변조 방식. DAFT와 송수신 구조, CPP, 입출력 관계, 파라미터 설계와 diversity 증명까지 단계별로 유도합니다.</p>
+
+<h2 id="s1">1. 왜 AFDM이 필요한가</h2>
+<h3>1.1 고속 이동 채널과 OFDM의 한계</h3>
+<p>고속 철도나 V2X처럼 빠르게 움직이는 환경에서는 여러 경로의 <strong>지연</strong>과 <strong>도플러</strong>가 동시에 생깁니다. 이런 채널을 doubly dispersive 채널, 또는 선형 시변(LTV) 채널이라고 합니다.</p>
+<p>OFDM은 부반송파끼리 직교한다는 성질에 기대는데, 도플러가 크면 이 직교성이 깨져 <strong>ICI(inter-carrier interference)</strong>가 생깁니다.</p>
+<h3>1.2 AFDM의 아이디어</h3>
+<p>AFDM(affine frequency division multiplexing)은 사인파 대신 시간에 따라 주파수가 변하는 <strong>chirp</strong>를 부반송파로 씁니다.</p>
+<div class="scroll"><table>
+<thead><tr><th></th><th>부반송파</th><th>순간 주파수</th></tr></thead>
+<tbody>
+<tr><td>OFDM</td><td>\(\phi_n(m)=\frac{1}{\sqrt N}e^{j2\pi nm/N}\)</td><td>\(\frac{m}{N}\) (일정)</td></tr>
+<tr><td>AFDM</td><td>\(\phi_n(m)=\frac{1}{\sqrt N}e^{j2\pi\left({\textcolor{#ff7585}{c_1n^2}}+{\textcolor{#ff7585}{c_2m^2}}+nm/N\right)}\)</td><td>\(2c_1n+\frac{m}{N}\) (선형 증가)</td></tr>
+</tbody></table></div>
+<figure>
+<div class="scroll"><svg viewBox="0 0 720 265" role="img" aria-label="사인파는 지연되어도 주파수가 같지만 chirp는 지연만큼 주파수가 밀린다">
+<defs><marker id="a1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" fill="#d6d6d6"/></marker></defs>
+<text x="180" y="22" font-size="15" text-anchor="middle" fill="#fff" font-weight="600">OFDM: 사인파</text><line x1="60.0" y1="40.0" x2="60.0" y2="230.0" stroke="#8a8a8a" stroke-width="1.5" /><line x1="60.0" y1="230.0" x2="305.0" y2="230.0" stroke="#8a8a8a" stroke-width="1.5" /><text x="182" y="254" font-size="13" text-anchor="middle" fill="#d6d6d6" >시간</text><text transform="translate(46 135) rotate(-90)" font-size="13" text-anchor="middle" fill="#d6d6d6">주파수</text><text x="540" y="22" font-size="15" text-anchor="middle" fill="#fff" font-weight="600">AFDM: chirp</text><line x1="420.0" y1="40.0" x2="420.0" y2="230.0" stroke="#8a8a8a" stroke-width="1.5" /><line x1="420.0" y1="230.0" x2="665.0" y2="230.0" stroke="#8a8a8a" stroke-width="1.5" /><text x="542" y="254" font-size="13" text-anchor="middle" fill="#d6d6d6" >시간</text><text transform="translate(406 135) rotate(-90)" font-size="13" text-anchor="middle" fill="#d6d6d6">주파수</text><line x1="70.0" y1="130.0" x2="290.0" y2="130.0" stroke="#5aa9f0" stroke-width="3" /><line x1="100.0" y1="138.0" x2="300.0" y2="138.0" stroke="#ff7585" stroke-width="2.5" stroke-dasharray="7 5"/><text x="180" y="116" font-size="13" text-anchor="middle" fill="#5aa9f0" >송신</text><text x="200" y="162" font-size="13" text-anchor="middle" fill="#ff7585" >지연된 신호: 같은 주파수</text><line x1="440.0" y1="205.0" x2="600.0" y2="65.0" stroke="#5aa9f0" stroke-width="3" /><line x1="484.0" y1="205.0" x2="644.0" y2="65.0" stroke="#ff7585" stroke-width="2.5" stroke-dasharray="7 5"/><line x1="556.0" y1="106.0" x2="556.0" y2="138.0" stroke="#d6d6d6" stroke-width="1.5" marker-start="url(#a1)" marker-end="url(#a1)"/><text x="478" y="110" font-size="13" text-anchor="middle" fill="#5aa9f0" >송신</text><text x="634" y="190" font-size="13" text-anchor="middle" fill="#ff7585" >지연된 신호:</text><text x="634" y="208" font-size="13" text-anchor="middle" fill="#ff7585" >주파수가 밀림</text>
+</svg></div>
+<figcaption>그림 1. 지연을 겪은 사인파는 주파수가 그대로지만, chirp는 지연에 비례해 주파수가 밀립니다. 그래서 지연과 도플러를 하나의 축에서 구분할 수 있습니다.</figcaption>
+</figure>
+<p>기울기를 정하는 \(c_1\)을 채널에 맞게 고르면, 지연이나 도플러가 다른 경로들이 서로 다른 위치에 나타납니다. 이것이 AFDM의 핵심입니다.</p>
+
+<h2 id="s2">2. AFT에서 DAFT로</h2>
+<p>AFDM의 변환은 affine Fourier transform(AFT)에서 출발합니다. 파라미터 \((a,b,c,d)\)를 갖는 AFT는 \(b\neq0\)일 때 다음과 같습니다.</p>
+$$S(f)=\int_{-\infty}^{\infty}s(t)\,\frac{e^{-j\left(\frac{d}{2b}t^2+\frac1b ft+\frac{a}{2b}f^2\right)}}{\sqrt{2\pi|b|}}\,\mathrm dt$$
+<p>\(k_1=\frac{d}{4\pi b},\ \beta=\frac{1}{2\pi b},\ k_2=\frac{a}{4\pi b}\)로 두면 kernel은 \(e^{-j2\pi(k_1t^2+\beta ft+k_2f^2)}\)이 됩니다. 여기서 \(t=nT,\ f=mF\)로 표본화하고 \(\beta TF=\frac1N\)이 되게 하면 이산 변환인 <strong>DAFT(discrete affine Fourier transform)</strong>의 kernel을 얻습니다.</p>
+$$e^{-j2\pi\left(c_1n^2+\frac{mn}{N}+c_2m^2\right)}$$
+<p>\(c_1=c_2=0\)이면 DFT, 즉 OFDM과 같습니다. \(c_1=c_2=\frac{1}{2N}\)이면 discrete Fresnel transform을 쓰는 OCDM이 됩니다.</p>
+
+<h2 id="s3">3. 송수신 구조</h2>
+<figure>
+<div class="scroll"><svg viewBox="0 0 710 292" role="img" aria-label="AFDM 송수신기 블록도. 송신은 람다 c2, IFFT, 람다 c1, CPP 순서이고 수신은 그 반대이다">
+<defs><marker id="a2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" fill="#d6d6d6"/></marker></defs>
+<text x="20" y="20" font-size="14" text-anchor="start" fill="#fff" >송신기</text><text x="20" y="172" font-size="14" text-anchor="start" fill="#fff" >수신기</text><rect x="66" y="32" width="336" height="80" rx="12" fill="none" stroke="#999" stroke-dasharray="6 5"/><text x="234" y="130" font-size="13" text-anchor="middle" fill="#5aa9f0" >IDAFT = AFDM 변조</text><rect x="66" y="184" width="336" height="80" rx="12" fill="none" stroke="#999" stroke-dasharray="6 5"/><text x="234" y="282" font-size="13" text-anchor="middle" fill="#ff7585" >DAFT = AFDM 복조</text><text x="24" y="77" font-size="16" text-anchor="middle" fill="#fff" font-weight="700">x</text><line x1="36.0" y1="72.0" x2="79.0" y2="72.0" stroke="#d6d6d6" stroke-width="1.5" marker-end="url(#a2)"/><rect x="80" y="45" width="84" height="54" rx="8" fill="#14304a" stroke="#5aa9f0" stroke-width="1.5"/><text x="122.0" y="77" font-size="15" text-anchor="middle" fill="#fff" >Λ<tspan dy="4" font-size="70%">c₂</tspan><tspan dy="-10" font-size="70%">H</tspan></text><rect x="192" y="45" width="84" height="54" rx="8" fill="#14304a" stroke="#5aa9f0" stroke-width="1.5"/><text x="234.0" y="77" font-size="15" text-anchor="middle" fill="#fff" >IFFT</text><rect x="304" y="45" width="84" height="54" rx="8" fill="#14304a" stroke="#5aa9f0" stroke-width="1.5"/><text x="346.0" y="77" font-size="15" text-anchor="middle" fill="#fff" >Λ<tspan dy="4" font-size="70%">c₁</tspan><tspan dy="-10" font-size="70%">H</tspan></text><rect x="430" y="45" width="84" height="54" rx="8" fill="#0f2f35" stroke="#4fc7d9" stroke-width="1.5"/><text x="472.0" y="77" font-size="15" text-anchor="middle" fill="#fff" >+ CPP</text><line x1="164.0" y1="72.0" x2="191.0" y2="72.0" stroke="#d6d6d6" stroke-width="1.5" marker-end="url(#a2)"/><line x1="276.0" y1="72.0" x2="303.0" y2="72.0" stroke="#d6d6d6" stroke-width="1.5" marker-end="url(#a2)"/><line x1="388.0" y1="72.0" x2="429.0" y2="72.0" stroke="#d6d6d6" stroke-width="1.5" marker-end="url(#a2)"/><rect x="590" y="45" width="100" height="206" rx="8" fill="#26243f" stroke="#a79cf5" stroke-width="1.5"/><text x="640" y="143" font-size="15" text-anchor="middle" fill="#fff" >채널</text><text x="640" y="164" font-size="15" text-anchor="middle" fill="#fff" font-weight="700">H</text><line x1="514.0" y1="72.0" x2="589.0" y2="72.0" stroke="#d6d6d6" stroke-width="1.5" marker-end="url(#a2)"/><text x="552" y="62" font-size="15" text-anchor="middle" fill="#fff" font-weight="700">s</text><rect x="80" y="197" width="84" height="54" rx="8" fill="#43202a" stroke="#ff7585" stroke-width="1.5"/><text x="122.0" y="229" font-size="15" text-anchor="middle" fill="#fff" >Λ<tspan dy="4" font-size="70%">c₂</tspan></text><rect x="192" y="197" width="84" height="54" rx="8" fill="#43202a" stroke="#ff7585" stroke-width="1.5"/><text x="234.0" y="229" font-size="15" text-anchor="middle" fill="#fff" >FFT</text><rect x="304" y="197" width="84" height="54" rx="8" fill="#43202a" stroke="#ff7585" stroke-width="1.5"/><text x="346.0" y="229" font-size="15" text-anchor="middle" fill="#fff" >Λ<tspan dy="4" font-size="70%">c₁</tspan></text><rect x="430" y="197" width="84" height="54" rx="8" fill="#0f2f35" stroke="#4fc7d9" stroke-width="1.5"/><text x="472.0" y="229" font-size="15" text-anchor="middle" fill="#fff" >− CPP</text><line x1="590.0" y1="224.0" x2="513.0" y2="224.0" stroke="#d6d6d6" stroke-width="1.5" marker-end="url(#a2)"/><text x="552" y="214" font-size="15" text-anchor="middle" fill="#fff" font-weight="700">r</text><line x1="430.0" y1="224.0" x2="387.0" y2="224.0" stroke="#d6d6d6" stroke-width="1.5" marker-end="url(#a2)"/><line x1="304.0" y1="224.0" x2="275.0" y2="224.0" stroke="#d6d6d6" stroke-width="1.5" marker-end="url(#a2)"/><line x1="192.0" y1="224.0" x2="163.0" y2="224.0" stroke="#d6d6d6" stroke-width="1.5" marker-end="url(#a2)"/><line x1="80.0" y1="224.0" x2="37.0" y2="224.0" stroke="#d6d6d6" stroke-width="1.5" marker-end="url(#a2)"/><text x="24" y="229" font-size="16" text-anchor="middle" fill="#fff" font-weight="700">y</text>
+</svg></div>
+<figcaption>그림 2. AFDM 송수신기. IFFT/FFT 앞뒤에 chirp를 곱하는 대각 행렬만 추가한 구조입니다.</figcaption>
+</figure>
+<h3>3.1 송신기</h3>
+<p>심볼 \(x[m]\)을 chirp 부반송파에 실어 더합니다.</p>
+$$s[n]=\sum_{m=0}^{N-1}x[m]\,\phi_n(m)=\frac{1}{\sqrt N}\,e^{j2\pi c_1n^2}\sum_{m=0}^{N-1}\left(x[m]\,e^{j2\pi c_2m^2}\right)e^{j2\pi\frac{nm}{N}}$$
+<p>오른쪽 식은 세 단계로 읽을 수 있습니다. 심볼에 \(c_2\) chirp를 곱하고, IDFT를 하고, 다시 \(c_1\) chirp를 곱합니다. \(\boldsymbol\Lambda_c=\mathrm{diag}\left(e^{-j2\pi cn^2}\right)\), \(\mathbf F\)를 정규화된 DFT 행렬이라 하면 다음과 같습니다.</p>
+$$\mathbf s=\underbrace{\boldsymbol\Lambda_{c_1}^H{\textcolor{#ff7585}{\mathbf F^H}}\boldsymbol\Lambda_{c_2}^H}_{\mathbf A^H}\,\mathbf x=\mathbf A^H\mathbf x$$
+<h3>3.2 수신기</h3>
+<p>수신기는 반대 순서로 DAFT를 합니다.</p>
+$$y[m]=\sum_{n=0}^{N-1}r[n]\,\phi_n^*(m)\quad\Longleftrightarrow\quad\mathbf y=\boldsymbol\Lambda_{c_2}{\textcolor{#ff7585}{\mathbf F}}\boldsymbol\Lambda_{c_1}\mathbf r=\mathbf A\mathbf r$$
+<p>대각 행렬과 FFT만 쓰므로 기존 OFDM 모뎀에 chirp 곱셈 두 번을 더한 것과 같습니다. 또 \(\mathbf A\)는 unitary라서 잡음의 통계적 성질을 바꾸지 않습니다.</p>
+
+<h2 id="s4">4. CPP와 채널</h2>
+<h3>4.1 왜 CP가 아니라 CPP인가</h3>
+<p>OFDM의 부반송파는 \(N\) 샘플마다 반복되므로 뒷부분을 그대로 복사하면 됩니다. AFDM의 부반송파는 \(N\) 샘플을 옮기면 위상이 더 붙습니다.</p>
+$$\phi_{n+N}(m)=\phi_n(m)\cdot\underbrace{e^{j2\pi m}}_{=1}\cdot\,{\textcolor{#ff7585}{e^{j2\pi c_1(N^2+2Nn)}}}$$
+<p>그래서 복사한 뒤 이 위상을 되돌려 줍니다. 이것이 <strong>CPP(chirp-periodic prefix)</strong>입니다.</p>
+$$s[n]=s[n+N]\,{\textcolor{#ff7585}{e^{-j2\pi c_1(N^2+2Nn)}}},\qquad n=-L,\dots,-1$$
+<figure>
+<div class="scroll"><svg viewBox="0 0 710 150" role="img" aria-label="심볼 뒷부분 L개 샘플을 복사하고 위상을 보정해 앞에 붙인다">
+<defs><marker id="a3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" fill="#4fc7d9"/></marker></defs>
+<rect x="20" y="70" width="150" height="50" fill="#0f2f35" stroke="#4fc7d9" stroke-width="1.5"/><rect x="170" y="70" width="520" height="50" fill="#1e1e2a" stroke="#8d8da3"/><rect x="540" y="70" width="150" height="50" fill="#0f2f35" stroke="#4fc7d9" stroke-width="1.5"/><text x="95" y="100" font-size="15" text-anchor="middle" fill="#fff" >CPP: s[n]</text><text x="355" y="100" font-size="15" text-anchor="middle" fill="#d6d6d6" >AFDM 심볼</text><text x="615" y="100" font-size="15" text-anchor="middle" fill="#fff" >s[n+N]</text><path d="M615 70V36H95V66" fill="none" stroke="#4fc7d9" stroke-width="1.5" marker-end="url(#a3)"/><text x="355" y="26" font-size="14" text-anchor="middle" fill="#4fc7d9" >복사한 뒤 샘플마다 위상 보정</text><text x="24" y="140" font-size="13" text-anchor="start" fill="#d6d6d6" >−L</text><text x="166" y="140" font-size="13" text-anchor="end" fill="#d6d6d6" >−1</text><text x="174" y="140" font-size="13" text-anchor="start" fill="#d6d6d6" >0</text><text x="686" y="140" font-size="13" text-anchor="end" fill="#d6d6d6" >N−1</text>
+</svg></div>
+<figcaption>그림 3. CPP. 뒷부분 \(L\)개 샘플을 복사하되, chirp 때문에 생기는 위상 차이를 샘플마다 보정합니다.</figcaption>
+</figure>
+<p>\(2Nc_1\)이 정수이고 \(N\)이 짝수이면 추가 위상이 1이 되어 CPP는 일반 CP와 같아집니다.</p>
+<h3>4.2 채널 모델</h3>
+<p>경로가 \(P\)개이고 \(i\)번째 경로의 이득, 지연, 도플러를 \(h_i,\ l_i,\ f_i\)라 하면 수신 신호는 다음과 같습니다.</p>
+$$r[n]=\sum_{i=1}^{P}h_i\,e^{-j2\pi f_in}\,s[n-l_i]+w[n]$$
+<p>CPP를 제거한 뒤 행렬로 쓰면</p>
+$$\mathbf r=\mathbf H\mathbf s+\mathbf w,\qquad\mathbf H=\sum_{i=1}^{P}h_i\,{\textcolor{#ff7585}{\boldsymbol\Gamma_{\mathrm{CPP}_i}}}\,{\textcolor{#ffa64d}{\boldsymbol\Delta_{f_i}}}\,{\textcolor{#4fc7d9}{\boldsymbol\Pi^{l_i}}}$$
+<ul>
+<li>\({\textcolor{#4fc7d9}{\boldsymbol\Pi^{l_i}}}\): 신호를 \(l_i\)만큼 순환 이동시키는 행렬 (지연)</li>
+<li>\({\textcolor{#ffa64d}{\boldsymbol\Delta_{f_i}}}=\mathrm{diag}\left(e^{-j2\pi f_in}\right)\): 도플러에 의한 위상 회전</li>
+<li>\({\textcolor{#ff7585}{\boldsymbol\Gamma_{\mathrm{CPP}_i}}}\): CPP의 위상 보정. \(n&lt;l_i\)인 원소는 \(e^{-j2\pi c_1\left(N^2-2N(l_i-n)\right)}\), 나머지는 1</li>
+</ul>
+
+<h2 id="s5">5. DAFT 영역 입출력 관계</h2>
+<h3>5.1 유효 채널</h3>
+$$\mathbf y=\mathbf A\mathbf r=\underbrace{\mathbf A\mathbf H\mathbf A^H}_{\mathbf H_{\mathrm{eff}}}\mathbf x+\tilde{\mathbf w}=\sum_{i=1}^{P}h_i\mathbf H_i\mathbf x+\tilde{\mathbf w}$$
+<p>\(\nu_i=Nf_i\)를 부반송파 간격으로 정규화한 도플러라 하면 \(\mathbf H_i\)의 원소는 다음과 같습니다.</p>
+$$H_i(p,q)=\frac1N\,e^{j\frac{2\pi}{N}\left(Nc_1l_i^2-ql_i+Nc_2(q^2-p^2)\right)}\sum_{n=0}^{N-1}e^{-j\frac{2\pi}{N}(p-q+\nu_i+2Nc_1l_i)n}$$
+<h3>5.2 정수 도플러: 행마다 원소 하나</h3>
+<p>도플러가 정수 \(\nu_i=\alpha_i\)이고 \(2Nc_1\)도 정수이면, 합은 지수가 0이 되는 한 곳에서만 \(N\)이고 나머지에서는 0입니다. 따라서</p>
+$$H_i(p,q)=\begin{cases}e^{j\frac{2\pi}{N}\left(Nc_1l_i^2-ql_i+Nc_2(q^2-p^2)\right)},&amp;q=(p+{\textcolor{#ff7585}{\mathrm{loc}_i}})_N\\0,&amp;\text{otherwise}\end{cases}$$
+<div class="key">$$\mathrm{loc}_i={\textcolor{#ffa64d}{\underbrace{\alpha_i}_{\text{도플러}}}}+{\textcolor{#4fc7d9}{\underbrace{2Nc_1l_i}_{\text{지연}}}}$$</div>
+<p>각 경로는 심볼을 \(\mathrm{loc}_i\)만큼 옮기고 위상만 돌립니다. 예를 들어 \(N=4\), \(\mathrm{loc}_i=1\)이면</p>
+$$\mathbf H_i=\begin{bmatrix}0&amp;{\textcolor{#ff7585}{H_i(0,1)}}&amp;0&amp;0\\0&amp;0&amp;{\textcolor{#ff7585}{H_i(1,2)}}&amp;0\\0&amp;0&amp;0&amp;{\textcolor{#ff7585}{H_i(2,3)}}\\{\textcolor{#ff7585}{H_i(3,0)}}&amp;0&amp;0&amp;0\end{bmatrix}$$
+<h3>5.3 지연이 왜 주파수 이동이 되는가</h3>
+<p>chirp를 \(l_i\)만큼 늦추면 제곱항에서 \(n\)에 비례하는 위상이 나옵니다.</p>
+$$e^{j2\pi c_1(n-l_i)^2}=\underbrace{e^{j2\pi c_1n^2}}_{\text{chirp}}\cdot{\textcolor{#4fc7d9}{\underbrace{e^{-j\frac{2\pi}{N}(2Nc_1l_i)n}}_{\text{주파수 이동}}}}\cdot\underbrace{e^{j2\pi c_1l_i^2}}_{\text{상수}}$$
+<p>이 주파수 이동이 도플러에 의한 이동 \(e^{-j\frac{2\pi}{N}\alpha_in}\)과 더해져 \(\mathrm{loc}_i\)가 됩니다.</p>
+
+<h2 id="s6">6. 파라미터 설계</h2>
+<h3>6.1 \(c_1\): 경로 분리</h3>
+<p>도플러 범위가 \(\alpha_i\in[-\alpha_{\max},\alpha_{\max}]\)이면 지연이 \(l_i\)인 경로는 \([\,2Nc_1l_i-\alpha_{\max},\ 2Nc_1l_i+\alpha_{\max}]\) 안에 놓입니다. 이웃한 지연과 겹치지 않으려면</p>
+$$2Nc_1l_i+\alpha_{\max}&lt;2Nc_1(l_i+1)-\alpha_{\max}\quad\Longrightarrow\quad2Nc_1&gt;2\alpha_{\max}$$
+<p>이를 만족하는 가장 작은 정수를 고르면</p>
+<div class="key">$${\textcolor{#ff7585}{c_1=\frac{2\alpha_{\max}+1}{2N}}}$$</div>
+<figure>
+<div class="scroll"><svg viewBox="0 0 740 232" role="img" aria-label="2Nc1이 1이면 서로 다른 지연의 경로 위치가 겹치고 3이면 겹치지 않는다">
+<defs><marker id="a4" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" fill="#d6d6d6"/></marker></defs>
+<text x="74" y="20" font-size="14" text-anchor="start" fill="#fff" >2Nc₁ = 1: 경로가 겹침</text><rect x="106" y="34" width="96" height="146" fill="#262626" stroke="#fff" stroke-width="1.5" stroke-dasharray="6 4"/><text x="90.0" y="200" font-size="13" text-anchor="middle" fill="#d6d6d6" >−1</text><text x="122.0" y="200" font-size="13" text-anchor="middle" fill="#d6d6d6" >0</text><text x="154.0" y="200" font-size="13" text-anchor="middle" fill="#d6d6d6" >1</text><text x="186.0" y="200" font-size="13" text-anchor="middle" fill="#d6d6d6" >2</text><text x="218.0" y="200" font-size="13" text-anchor="middle" fill="#d6d6d6" >3</text><text x="250.0" y="200" font-size="13" text-anchor="middle" fill="#d6d6d6" >4</text><text x="282.0" y="200" font-size="13" text-anchor="middle" fill="#d6d6d6" >5</text><text x="314.0" y="200" font-size="13" text-anchor="middle" fill="#d6d6d6" >6</text><text x="346.0" y="200" font-size="13" text-anchor="middle" fill="#d6d6d6" >7</text><line x1="74.0" y1="34.0" x2="74.0" y2="180.0" stroke="#3a3a3a" stroke-width="1" /><line x1="106.0" y1="34.0" x2="106.0" y2="180.0" stroke="#3a3a3a" stroke-width="1" /><line x1="138.0" y1="34.0" x2="138.0" y2="180.0" stroke="#3a3a3a" stroke-width="1" /><line x1="170.0" y1="34.0" x2="170.0" y2="180.0" stroke="#3a3a3a" stroke-width="1" /><line x1="202.0" y1="34.0" x2="202.0" y2="180.0" stroke="#3a3a3a" stroke-width="1" /><line x1="234.0" y1="34.0" x2="234.0" y2="180.0" stroke="#3a3a3a" stroke-width="1" /><line x1="266.0" y1="34.0" x2="266.0" y2="180.0" stroke="#3a3a3a" stroke-width="1" /><line x1="298.0" y1="34.0" x2="298.0" y2="180.0" stroke="#3a3a3a" stroke-width="1" /><line x1="330.0" y1="34.0" x2="330.0" y2="180.0" stroke="#3a3a3a" stroke-width="1" /><line x1="362.0" y1="34.0" x2="362.0" y2="180.0" stroke="#3a3a3a" stroke-width="1" /><text x="64" y="65" font-size="13" text-anchor="end" fill="#5aa9f0" >l = 0</text><rect x="76" y="44" width="28" height="32" rx="4" fill="#5aa9f0" fill-opacity="0.45"/><rect x="108" y="44" width="28" height="32" rx="4" fill="#5aa9f0" fill-opacity="1"/><rect x="140" y="44" width="28" height="32" rx="4" fill="#5aa9f0" fill-opacity="0.45"/><text x="64" y="111" font-size="13" text-anchor="end" fill="#ff7585" >l = 1</text><rect x="108" y="90" width="28" height="32" rx="4" fill="#ff7585" fill-opacity="0.45"/><rect x="140" y="90" width="28" height="32" rx="4" fill="#ff7585" fill-opacity="1"/><rect x="172" y="90" width="28" height="32" rx="4" fill="#ff7585" fill-opacity="0.45"/><text x="64" y="157" font-size="13" text-anchor="end" fill="#58c983" >l = 2</text><rect x="140" y="136" width="28" height="32" rx="4" fill="#58c983" fill-opacity="0.45"/><rect x="172" y="136" width="28" height="32" rx="4" fill="#58c983" fill-opacity="1"/><rect x="204" y="136" width="28" height="32" rx="4" fill="#58c983" fill-opacity="0.45"/><text x="218.0" y="222" font-size="13" text-anchor="middle" fill="#d6d6d6" >loc = α + 2Nc₁ l</text><text x="446" y="20" font-size="14" text-anchor="start" fill="#fff" >2Nc₁ = 2α<tspan dy="4" font-size="70%">max</tspan><tspan dy="-4"> + 1 = 3: 경로가 분리됨</tspan></text><text x="462.0" y="200" font-size="13" text-anchor="middle" fill="#d6d6d6" >−1</text><text x="494.0" y="200" font-size="13" text-anchor="middle" fill="#d6d6d6" >0</text><text x="526.0" y="200" font-size="13" text-anchor="middle" fill="#d6d6d6" >1</text><text x="558.0" y="200" font-size="13" text-anchor="middle" fill="#d6d6d6" >2</text><text x="590.0" y="200" font-size="13" text-anchor="middle" fill="#d6d6d6" >3</text><text x="622.0" y="200" font-size="13" text-anchor="middle" fill="#d6d6d6" >4</text><text x="654.0" y="200" font-size="13" text-anchor="middle" fill="#d6d6d6" >5</text><text x="686.0" y="200" font-size="13" text-anchor="middle" fill="#d6d6d6" >6</text><text x="718.0" y="200" font-size="13" text-anchor="middle" fill="#d6d6d6" >7</text><line x1="446.0" y1="34.0" x2="446.0" y2="180.0" stroke="#3a3a3a" stroke-width="1" /><line x1="478.0" y1="34.0" x2="478.0" y2="180.0" stroke="#3a3a3a" stroke-width="1" /><line x1="510.0" y1="34.0" x2="510.0" y2="180.0" stroke="#3a3a3a" stroke-width="1" /><line x1="542.0" y1="34.0" x2="542.0" y2="180.0" stroke="#3a3a3a" stroke-width="1" /><line x1="574.0" y1="34.0" x2="574.0" y2="180.0" stroke="#3a3a3a" stroke-width="1" /><line x1="606.0" y1="34.0" x2="606.0" y2="180.0" stroke="#3a3a3a" stroke-width="1" /><line x1="638.0" y1="34.0" x2="638.0" y2="180.0" stroke="#3a3a3a" stroke-width="1" /><line x1="670.0" y1="34.0" x2="670.0" y2="180.0" stroke="#3a3a3a" stroke-width="1" /><line x1="702.0" y1="34.0" x2="702.0" y2="180.0" stroke="#3a3a3a" stroke-width="1" /><line x1="734.0" y1="34.0" x2="734.0" y2="180.0" stroke="#3a3a3a" stroke-width="1" /><text x="436" y="65" font-size="13" text-anchor="end" fill="#5aa9f0" >l = 0</text><rect x="448" y="44" width="28" height="32" rx="4" fill="#5aa9f0" fill-opacity="0.45"/><rect x="480" y="44" width="28" height="32" rx="4" fill="#5aa9f0" fill-opacity="1"/><rect x="512" y="44" width="28" height="32" rx="4" fill="#5aa9f0" fill-opacity="0.45"/><text x="436" y="111" font-size="13" text-anchor="end" fill="#ff7585" >l = 1</text><rect x="544" y="90" width="28" height="32" rx="4" fill="#ff7585" fill-opacity="0.45"/><rect x="576" y="90" width="28" height="32" rx="4" fill="#ff7585" fill-opacity="1"/><rect x="608" y="90" width="28" height="32" rx="4" fill="#ff7585" fill-opacity="0.45"/><text x="436" y="157" font-size="13" text-anchor="end" fill="#58c983" >l = 2</text><rect x="640" y="136" width="28" height="32" rx="4" fill="#58c983" fill-opacity="0.45"/><rect x="672" y="136" width="28" height="32" rx="4" fill="#58c983" fill-opacity="1"/><rect x="704" y="136" width="28" height="32" rx="4" fill="#58c983" fill-opacity="0.45"/><text x="590.0" y="222" font-size="13" text-anchor="middle" fill="#d6d6d6" >loc = α + 2Nc₁ l</text>
+</svg></div>
+<figcaption>그림 4. 경로가 놓이는 위치 (\(\alpha_{\max}=1,\ l_{\max}=2\)). 색은 지연 \(l\)을 나타내고, 진한 칸은 도플러가 0, 흐린 칸은 \(\pm1\)인 경우입니다. 왼쪽의 점선 영역에서는 지연이 다른 경로들이 같은 위치에 겹칩니다.</figcaption>
+</figure>
+<p>모든 경로가 \(N\)개의 위치 안에 들어가려면 다음 조건도 필요합니다. 좌변은 필요한 위치의 개수입니다.</p>
+$$(l_{\max}+1)(2\alpha_{\max}+1)\le N\quad\Longleftrightarrow\quad2\alpha_{\max}+l_{\max}+2\alpha_{\max}l_{\max}&lt;N$$
+<h3>6.2 부반송파의 모습</h3>
+<p>이 값을 쓰면 \(m\)번째 부반송파의 순간 주파수는</p>
+$$f(n)=2c_1n+\frac mN=\frac{(2\alpha_{\max}+1)\,n}{N}+\frac mN$$
+<p>입니다. 주파수가 1에 닿으면 0으로 접혀 다시 올라갑니다.</p>
+<figure>
+<div class="scroll"><svg viewBox="0 0 740 266" role="img" aria-label="부반송파의 순간 주파수가 시간에 따라 올라가며 1에서 0으로 접힌다">
+<defs><marker id="a5" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" fill="#d6d6d6"/></marker></defs>
+<line x1="92.0" y1="32.0" x2="92.0" y2="220.0" stroke="#8a8a8a" stroke-width="1.5" /><line x1="92.0" y1="220.0" x2="632.0" y2="220.0" stroke="#8a8a8a" stroke-width="1.5" /><line x1="92.0" y1="40.0" x2="622.0" y2="40.0" stroke="#555" stroke-width="1" stroke-dasharray="4 4"/><line x1="92.0" y1="157.0" x2="206.8" y2="40.0" stroke="#5aa9f0" stroke-width="3" /><line x1="206.8" y1="220.0" x2="383.5" y2="40.0" stroke="#5aa9f0" stroke-width="3" /><line x1="383.5" y1="220.0" x2="560.2" y2="40.0" stroke="#5aa9f0" stroke-width="3" /><line x1="560.2" y1="220.0" x2="622.0" y2="157.0" stroke="#5aa9f0" stroke-width="3" /><line x1="92.0" y1="54.4" x2="106.1" y2="40.0" stroke="#ffa64d" stroke-width="3" /><line x1="106.1" y1="220.0" x2="282.8" y2="40.0" stroke="#ffa64d" stroke-width="3" /><line x1="282.8" y1="220.0" x2="459.5" y2="40.0" stroke="#ffa64d" stroke-width="3" /><line x1="459.5" y1="220.0" x2="622.0" y2="54.4" stroke="#ffa64d" stroke-width="3" /><line x1="92.0" y1="220.0" x2="268.7" y2="40.0" stroke="#fff" stroke-width="3" /><line x1="268.7" y1="220.0" x2="445.3" y2="40.0" stroke="#fff" stroke-width="3" /><line x1="445.3" y1="220.0" x2="622.0" y2="40.0" stroke="#fff" stroke-width="3" /><text x="82" y="224" font-size="13" text-anchor="end" fill="#d6d6d6" >0</text><text x="82" y="38" font-size="13" text-anchor="end" fill="#d6d6d6" >1</text><text x="82" y="162.0" font-size="13" text-anchor="end" fill="#5aa9f0" >m/N</text><text x="82" y="65.4" font-size="12" text-anchor="end" fill="#ffa64d" >(N−1)/N</text><text x="622" y="240" font-size="13" text-anchor="middle" fill="#d6d6d6" >N</text><text x="357.0" y="258" font-size="13" text-anchor="middle" fill="#d6d6d6" >샘플 n</text><text transform="translate(18 130.0) rotate(-90)" font-size="13" text-anchor="middle" fill="#d6d6d6">순간 주파수</text><line x1="645.0" y1="90.0" x2="675.0" y2="90.0" stroke="#fff" stroke-width="3" /><text x="684" y="95" font-size="13" text-anchor="start" fill="#d6d6d6" >m = 0</text><line x1="645.0" y1="118.0" x2="675.0" y2="118.0" stroke="#5aa9f0" stroke-width="3" /><text x="684" y="123" font-size="13" text-anchor="start" fill="#5aa9f0" >m</text><line x1="645.0" y1="146.0" x2="675.0" y2="146.0" stroke="#ffa64d" stroke-width="3" /><text x="684" y="151" font-size="13" text-anchor="start" fill="#ffa64d" >N−1</text>
+</svg></div>
+<figcaption>그림 5. \(\alpha_{\max}=1\)일 때 부반송파의 순간 주파수. 한 심볼 동안 전체 대역을 \(2\alpha_{\max}+1=3\)번 훑습니다.</figcaption>
+</figure>
+<h3>6.3 \(c_2\): 위상 조절</h3>
+<p>\(c_2\)는 경로의 위치를 바꾸지 않고 \(H_i(p,q)\)의 위상만 바꿉니다. 다음 장에서 보듯 full diversity를 보장하는 데 쓰입니다.</p>
+
+<h2 id="s7">7. Diversity 분석</h2>
+<h3>7.1 PEP와 rank</h3>
+<p>입출력 관계를 채널 이득 벡터 \(\mathbf h\)에 대해 다시 씁니다.</p>
+$$\mathbf y=\boldsymbol\Phi(\mathbf x)\mathbf h+\tilde{\mathbf w},\qquad\boldsymbol\Phi(\mathbf x)=\begin{bmatrix}\mathbf H_1\mathbf x&amp;\mathbf H_2\mathbf x&amp;\cdots&amp;\mathbf H_P\mathbf x\end{bmatrix}$$
+<p>\(\mathbf x_m\)을 보냈을 때 \(\mathbf x_n\)으로 잘못 판정할 확률(PEP)은 \(\boldsymbol\delta=\mathbf x_m-\mathbf x_n\)으로 정해집니다.</p>
+$$P(\mathbf x_m\to\mathbf x_n)=\mathbb E_{\mathbf h}\left[Q\left(\sqrt{\frac{\|\boldsymbol\Phi(\boldsymbol\delta)\mathbf h\|^2}{2N_0}}\right)\right]$$
+<p>상한은 네 단계로 구합니다.</p>
+<ol>
+<li>\(\boldsymbol\Phi(\boldsymbol\delta)=\mathbf U\boldsymbol\Sigma\mathbf V^H\)로 분해하고 \(\mathbf g=\mathbf V^H\mathbf h\)로 두면 \(\|\boldsymbol\Phi(\boldsymbol\delta)\mathbf h\|^2=\sum_{\ell=1}^{r}\lambda_\ell^2|g_\ell|^2\)입니다. \(r\)은 rank, \(\lambda_\ell\)은 특이값입니다.</li>
+<li>\(Q(t)\le e^{-t^2/2}\)를 적용합니다.</li>
+<li>\(h_i\sim\mathcal{CN}(0,\frac1P)\)가 i.i.d.이면 \(\mathbf V\)가 unitary이므로 \(g_\ell\)도 같은 분포를 따르고, \(|g_\ell|^2\)은 평균 \(\frac1P\)인 지수분포입니다.</li>
+<li>지수분포의 적률생성함수로 기댓값을 계산합니다.</li>
+</ol>
+$$P(\mathbf x_m\to\mathbf x_n)\le\prod_{\ell=1}^{r}\frac{1}{1+\frac{\lambda_\ell^2}{4PN_0}}\ \approx\ \left(\prod_{\ell=1}^{r}\frac{4P}{\lambda_\ell^2}\right)\mathrm{SNR}^{{\textcolor{#ff7585}{-r}}}\qquad\left(\mathrm{SNR}=\tfrac{1}{N_0}\gg1\right)$$
+<p>높은 SNR에서 오류율의 기울기는 \(r\)이 결정합니다. 가장 나쁜 심볼 쌍의 rank가 diversity order입니다.</p>
+<div class="key">$$\rho=\min_{\boldsymbol\delta\neq\mathbf 0}\operatorname{rank}\boldsymbol\Phi(\boldsymbol\delta)\le P,\qquad\rho=P\ \Rightarrow\ \text{full diversity}$$</div>
+<h3>7.2 정리: AFDM은 full diversity를 얻는다</h3>
+<p>\(c_1=\frac{2\alpha_{\max}+1}{2N}\)이고 \(2\alpha_{\max}+l_{\max}+2\alpha_{\max}l_{\max}&lt;N\)이면, \(\rho=P\)가 되는 \(c_2\)가 존재합니다.</p>
+<h3>7.3 증명 (\(P=2\))</h3>
+<p>\(\delta_z\neq0\)인 위치 \(z\)를 하나 고릅니다. 경로 \(i\)에서 \(\delta_z\)는 \(p=(z-\mathrm{loc}_i)_N\)행에 나타납니다. 경로가 분리되어 있으므로 두 행은 서로 다릅니다. \(\boldsymbol\Phi(\boldsymbol\delta)\)에서 이 두 행을 뽑고 \(\mathrm{loc}_d=\mathrm{loc}_2-\mathrm{loc}_1\)이라 하면</p>
+$$\mathbf M=\begin{bmatrix}A\,\delta_{(z-\mathrm{loc}_d)_N}&amp;{\textcolor{#ff7585}{B\,\delta_z}}\\{\textcolor{#ff7585}{C\,\delta_z}}&amp;D\,\delta_{(z+\mathrm{loc}_d)_N}\end{bmatrix}$$
+<p>\(A,B,C,D\)는 크기가 1인 \(H_i\)의 원소입니다. \(\det\mathbf M\neq0\)이면 rank가 2이고, 원소를 대입해 정리하면 조건은 다음과 같습니다.</p>
+$$\delta_z^2\ \neq\ \underbrace{e^{-j\frac{2\pi}{N}(l_2-l_1)\mathrm{loc}_d}\;e^{j4\pi {\textcolor{#ff7585}{c_2}}\mathrm{loc}_d^2}}_{AD/BC}\;\delta_{(z-\mathrm{loc}_d)_N}\,\delta_{(z+\mathrm{loc}_d)_N}$$
+<p>QAM 심볼의 차이인 \(\boldsymbol\delta\)의 원소는 (적절히 크기를 맞추면) 실수부와 허수부가 정수입니다. 그래서 \(c_2\)를 <strong>무리수</strong>나 \(\frac{1}{2N}\)보다 충분히 작은 유리수로 잡으면, 우변이 0이 아닌 한 좌변과 같아질 수 없습니다. 우변이 0이면 \(\delta_z\neq0\)이므로 역시 조건을 만족합니다. 따라서 rank는 항상 2입니다. \(\blacksquare\)</p>
+
+<h2 id="s8">8. 성능과 오버헤드</h2>
+<p>원 논문의 두 가지 모의실험을 요약하면 다음과 같습니다.</p>
+<div class="scroll"><table>
+<thead><tr><th></th><th>실험 1</th><th>실험 2</th></tr></thead>
+<tbody>
+<tr><td>경로 수</td><td>\(P=2\)</td><td>\(P=21\)</td></tr>
+<tr><td>블록 크기</td><td>\(N=8\)</td><td>\(N=64\)</td></tr>
+<tr><td>최대 지연, 도플러</td><td>\(l_{\max}=1,\ \alpha_{\max}=1\)</td><td>\(l_{\max}=2,\ \alpha_{\max}=3\)</td></tr>
+<tr><td>변조, 검출</td><td>BPSK, ML</td><td>QPSK, MMSE</td></tr>
+<tr><td>결과</td><td>DAFT-OFDM은 diversity 1. OCDM은 경로 위치에 따라 달라지고 full diversity에 이르지 못함. AFDM은 OTFS와 같은 BER</td><td>OCDM은 겹친 경로가 서로 상쇄되어 가장 나쁨. AFDM은 OTFS와 같은 BER</td></tr>
+</tbody></table></div>
+<p>차이는 <strong>pilot 오버헤드</strong>에서 납니다. pilot 하나를 보호하는 데 필요한 guard 심볼 수는 실험 2의 조건에서 다음과 같습니다.</p>
+$$\begin{aligned}G_{\mathrm{AFDM}}&amp;=(2l_{\max}+2)(2\alpha_{\max}+1)-2=40\\G_{\mathrm{OTFS}}&amp;=(2l_{\max}+1)(4\alpha_{\max}+1)-1=64\end{aligned}$$
+<p>같은 블록에서 AFDM이 더 많은 데이터를 실을 수 있습니다.</p>
+
+<h2 id="s9">9. 주의할 점</h2>
+<ul>
+<li><strong>최대 도플러와 지연을 알아야 합니다.</strong> \(c_1\)이 \(\alpha_{\max}\)에 따라 정해지므로, 실제 도플러가 설계값보다 크면 경로가 다시 겹칠 수 있습니다.</li>
+<li><strong>분수 도플러에서는 에너지가 퍼집니다.</strong> \(\nu_i\)가 정수가 아니면 행마다 원소가 하나가 아니라 주변으로 번지므로, 경로 사이에 여유 간격이 필요합니다.</li>
+<li><strong>등화가 단순하지 않습니다.</strong> 유효 채널이 대각 행렬이 아니라서 OFDM의 1-tap 등화 대신 MMSE 같은 검출기가 필요합니다.</li>
+<li><strong>결과의 조건을 함께 봐야 합니다.</strong> 8장의 결과는 정수 도플러 채널에서 얻은 것입니다.</li>
+</ul>
+
+<h2 id="s10">10. OFDM, OCDM, OTFS, AFDM 비교</h2>
+<div class="scroll"><table>
+<thead><tr><th></th><th>OFDM</th><th>OCDM</th><th>OTFS</th><th>AFDM</th></tr></thead>
+<tbody>
+<tr><td>변환</td><td>1-D DFT</td><td>1-D Fresnel</td><td>2-D SFFT + DFT</td><td>1-D DAFT</td></tr>
+<tr><td>\(c_1,\ c_2\)</td><td>\(0,\ 0\)</td><td>\(\frac{1}{2N},\ \frac{1}{2N}\)</td><td>해당 없음</td><td>채널에 맞게 조절</td></tr>
+<tr><td>LTV 채널 diversity</td><td>1</td><td>채널에 따라 다름</td><td>effective full</td><td>full</td></tr>
+<tr><td>Pilot guard</td><td>해당 없음</td><td>해당 없음</td><td>2-D, 큼</td><td>1-D, 작음</td></tr>
+</tbody></table></div>
+<p>부호화하지 않은 OTFS의 diversity order는 이론적으로 1이지만, 실제로 관심 있는 SNR 구간에서는 full diversity처럼 동작한다고 알려져 있어 effective full로 적었습니다 [4, 5].</p>
+
+<h2 id="s11">11. 정리</h2>
+<ul>
+<li>AFDM은 DFT 앞뒤에 chirp를 곱한 DAFT로 심볼을 변조합니다.</li>
+<li>지연과 도플러가 \(\mathrm{loc}_i=\alpha_i+2Nc_1l_i\)라는 하나의 이동량으로 합쳐집니다.</li>
+<li>\(c_1\)은 경로를 분리하고, \(c_2\)는 위상을 조절해 full diversity를 보장합니다.</li>
+<li>OTFS와 비슷한 성능을 1-D 변환과 더 적은 guard 심볼로 얻습니다.</li>
+</ul>
+
+<h2 id="s12">References</h2>
+<ol class="refs">
+<li>A. Bemani, N. Ksairi, and M. Kountouris, “AFDM: A full diversity next generation waveform for high mobility communications,” in <em>Proc. IEEE ICC Workshops</em>, 2021.</li>
+<li>A. Bemani, N. Ksairi, and M. Kountouris, “Affine frequency division multiplexing for next generation wireless communications,” <em>IEEE Trans. Wireless Commun.</em>, vol. 22, no. 11, pp. 8214–8229, Nov. 2023.</li>
+<li>X. Ouyang and J. Zhao, “Orthogonal chirp division multiplexing,” <em>IEEE Trans. Commun.</em>, vol. 64, no. 9, pp. 3946–3957, Sept. 2016.</li>
+<li>G. Surabhi, R. M. Augustine, and A. Chockalingam, “On the diversity of uncoded OTFS modulation in doubly-dispersive channels,” <em>IEEE Trans. Wireless Commun.</em>, vol. 18, no. 6, pp. 3049–3063, 2019.</li>
+<li>P. Raviteja, Y. Hong, E. Viterbo, and E. Biglieri, “Effective diversity of OTFS modulation,” <em>IEEE Wireless Commun. Lett.</em>, 2019.</li>
+<li>P. Raviteja, K. T. Phan, and Y. Hong, “Embedded pilot-aided channel estimation for OTFS in delay-Doppler channels,” <em>IEEE Trans. Veh. Technol.</em>, vol. 68, no. 5, pp. 4906–4917, May 2019.</li>
+<li>R. Hadani et al., “Orthogonal time frequency space modulation,” in <em>Proc. IEEE WCNC</em>, 2017.</li>
+</ol>
+
+<p class="back"><a href="../">← All HyperLinks</a></p>
+  </article>
+</main>
+<script src="../../stars.js?v=2"></script>
+</body>
+</html>

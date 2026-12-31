@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HyperLinks · Lee Gun-Goo</title>
+<meta name="description" content="Technical notes by Gun-Goo Lee.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../style.css?v=3">
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="bar">
+  <nav class="wrap" aria-label="Main">
+    <a class="home" href="../">Lee Gun-Goo</a>
+    <a href="../#education">Education</a>
+    <a href="../#papers">Papers</a>
+    <a href="../#skills">Skills</a>
+    <a href="../#experience">Experience</a>
+    <a href="../hyperlinks/" aria-current="page">HyperLinks</a>
+  </nav>
+</div>
+
+<header class="small wrap">
+  <h1>HyperLinks</h1>
+  <p>무선 통신 주제를 하나씩 깊이 공부하고 정리한 글입니다.</p>
+</header>
+
+<main class="wrap">
+  <!-- Copy one <a class="card item"> block for each new note, newest first. -->
+  <a class="card item" href="afdm/">
+    <h2>AFDM: Affine Frequency Division Multiplexing</h2>
+    <p>사인파 대신 chirp 부반송파에 심볼을 실어, 지연과 도플러가 함께 있는 고속 이동 채널에서도 경로를 분리하고 full diversity를 얻는 변조 방식. DAFT와 송수신 구조, CPP, 입출력 관계, 파라미터 설계와 diversity 증명까지 단계별로 유도합니다.</p>
+    <p class="tags"><span>Waveform</span><span>6G</span><span>Delay-Doppler</span><span>Doubly Dispersive Channel</span></p>
+    <p class="by">Gun-Goo Lee · Dec 2026</p>
+  </a>
+</main>
+<script src="../stars.js?v=2"></script>
+</body>
+</html>

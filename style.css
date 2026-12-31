@@ -1,37 +1,51 @@
 /* Change these colours to restyle the whole site. */
-:root { color-scheme: light; --blue: #566c80; --grey: #e6e8e7; --ink: #212121; }
+:root { color-scheme: dark; --bg: #050505; --card: rgb(18 18 18 / .86); --line: #2e2e2e; --ink: #f4f4f4; --soft: #b4b4b4; }
 
 * { box-sizing: border-box; min-width: 0; }
-html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--grey); color: var(--ink); font: 17px/1.6 "Open Sans", system-ui, sans-serif; overflow-wrap: break-word; }
+html { scroll-behavior: smooth; scroll-padding-top: 92px; background: var(--bg); }
+body { margin: 0; color: var(--ink); font: 16px/1.6 Inter, system-ui, sans-serif; overflow-wrap: break-word; }
 h1, h2, h3, p, ul { margin: 0; }
-:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
-header { display: flex; flex-direction: column; min-height: clamp(300px, 44vw, 460px); padding: 14px max(5vw, 20px); background: #b4c1d1 url("images/clouds.svg") center / cover; }
-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 24px; }
-nav a { padding-block: 9px; color: var(--ink); font-weight: 600; font-size: 16px; text-decoration: none; }
-nav a:hover { text-decoration: underline; text-underline-offset: .3em; }
-h1 { margin: auto; padding-bottom: 30px; font-size: clamp(42px, 10vw, 92px); font-weight: 700; line-height: 1.1; text-align: center; }
+#stars { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; }
+.wrap { width: 100%; max-width: 1140px; margin-inline: auto; padding-inline: max(4vw, 18px); }
 
-section { padding-block: clamp(44px, 6vw, 76px); }
-.blue { background: var(--blue); color: #fff; }
-.wrap { max-width: 1000px; margin-inline: auto; padding-inline: max(5vw, 20px); }
-.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px clamp(28px, 5vw, 60px); align-items: start; }
-.photo { display: block; width: 100%; height: auto; }
+.bar { position: fixed; inset: 0 0 auto; z-index: 1; background: rgb(5 5 5 / .88); border-bottom: 1px solid var(--line); }
+nav { display: flex; align-items: center; gap: 4px; min-height: 68px; }
+nav a { padding: 8px 14px; border: 1px solid transparent; border-radius: 99px; color: var(--soft); font-size: 15px; font-weight: 500; text-decoration: none; }
+nav a:hover { color: #fff; background: #1c1c1c; border-color: var(--line); }
+nav .home { margin-right: auto; margin-left: -14px; color: #fff; font-weight: 700; }
 
-h2 { margin-bottom: 18px; font-size: 36px; font-weight: 400; line-height: 1.2; }
-#education h2 { font-size: 42px; font-weight: 700; }
-h3 { font-size: 20px; line-height: 1.35; }
-ul { padding-left: 20px; list-style: square; }
+header { padding-block: clamp(150px, 19vw, 230px) clamp(60px, 9vw, 110px); }
+h1 { font-size: clamp(44px, 9vw, 88px); font-weight: 700; line-height: 1.05; letter-spacing: -.03em; }
+
+main { padding-bottom: clamp(48px, 7vw, 90px); }
+section + section { margin-top: 20px; }
+.card { padding: clamp(22px, 3vw, 36px); background: var(--card); border: 1px solid var(--line); border-radius: 18px; }
+.split { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: clamp(24px, 4vw, 44px); }
+.split > div { padding-left: clamp(24px, 4vw, 44px); border-left: 1px solid var(--line); }
+.photo { display: block; width: 100%; height: auto; border-radius: 12px; }
+
+h2 { margin-bottom: 18px; font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -.015em; }
+h3 { font-size: 18px; font-weight: 600; line-height: 1.35; }
+p, li { color: var(--soft); }
+h3, em { color: var(--ink); }
+ul { padding-left: 18px; list-style: square; }
 li + li { margin-top: 10px; }
-.papers li + li { margin-top: 22px; }
-.schools li + li { margin-top: 32px; }
-.schools h3 { font-size: 24px; }
-.schools p { margin-top: 8px; font-size: 18px; }
+.papers li + li { margin-top: 18px; }
+.schools { padding: 0; list-style: none; }
+.schools li + li { margin-top: 28px; }
+.schools h3 { font-size: 21px; }
+.schools p { margin-top: 4px; }
 #experience ul { margin-top: 14px; }
 
-@media (max-width: 600px) {
-  nav { justify-content: center; gap: 0 18px; }
+@media (max-width: 700px) {
+  html { scroll-padding-top: 112px; }
+  nav { flex-wrap: wrap; gap: 0; padding-block: 8px; }
+  nav a { padding: 7px 10px; font-size: 14px; }
+  nav .home { width: 100%; margin-left: 0; font-size: 16px; }
+  nav a:nth-child(2) { margin-left: 0; }
   .split { grid-template-columns: minmax(0, 1fr); }
+  .split > div { padding: 0; border: 0; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

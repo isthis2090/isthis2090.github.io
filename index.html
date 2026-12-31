@@ -7,23 +7,29 @@
 <meta name="description" content="Gun-Goo Lee, Ph.D. student in Electronics and Information Engineering at Soongsil University. Education, papers, skills, and experience.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <nav aria-label="Main">
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="bar">
+  <nav class="wrap" aria-label="Main">
+    <a class="home" href="#top">Lee Gun-Goo</a>
     <a href="#education">Education</a>
     <a href="#papers">Papers</a>
     <a href="#skills">Skills</a>
     <a href="#experience">Experience</a>
   </nav>
-  <h1>Lee Gun-Goo</h1>
+</div>
+
+<header id="top">
+  <h1 class="wrap">Lee Gun-Goo</h1>
 </header>
 
-<main>
-  <section id="education" class="blue">
-    <div class="wrap split">
+<main class="wrap">
+  <section id="education">
+    <div class="card split">
       <img class="photo" src="images/profile.jpg" width="960" height="1280" alt="Gun-Goo Lee standing on a street in front of a curved stone building">
       <div>
         <h2>Education</h2>
@@ -37,7 +43,7 @@
   </section>
 
   <section id="papers">
-    <div class="wrap">
+    <div class="card">
       <h2>Papers</h2>
       <!-- Copy one <li> line for each new paper, newest first. -->
       <ul class="papers">
@@ -48,8 +54,8 @@
     </div>
   </section>
 
-  <section id="skills" class="blue">
-    <div class="wrap">
+  <section id="skills">
+    <div class="card">
       <h2>Skills</h2>
       <ul>
         <li>Python, MATLAB, C++/C</li>
@@ -62,7 +68,7 @@
   </section>
 
   <section id="experience">
-    <div class="wrap">
+    <div class="card">
       <h2>Experience</h2>
       <h3>Post-M.S. Research Fellow, ETRI</h3>
       <p>Electronics and Telecommunications Research Institute, <em>2024 – 2026</em></p>
@@ -73,5 +79,6 @@
     </div>
   </section>
 </main>
+<script src="stars.js"></script>
 </body>
 </html>

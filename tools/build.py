@@ -215,7 +215,7 @@ index = head('HyperLinks · Lee Gun-Goo', 'Technical notes on wireless communica
 </header>
 
 <main class="wrap">
-  <section class="map"><h2>전체 지도</h2><p>글끼리 이어진 모습입니다. 이름에 마우스를 올리면 연결된 글이 밝아지고, 누르면 그 글로 갑니다.</p>
+  <section class="map"><h2>전체 지도</h2>
   <svg viewBox="0 0 {W} {H}" role="group" aria-label="글 사이의 연결">{svg}</svg></section>
   <div class="find"><label for="q">글 찾기</label><input id="q" type="search" placeholder="예: OFDM, delay spread, 도플러" autocomplete="off"><p id="none" hidden>찾는 글이 없습니다. 다른 낱말로 찾아보세요.</p></div>
   <div class="top2">

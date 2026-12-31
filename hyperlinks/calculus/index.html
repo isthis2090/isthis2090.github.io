@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>미분과 적분, Taylor series · HyperLinks</title>
-<meta name="description" content="뒤에 나오는 분포와 오류 확률 계산에 쓰는 도구. 미분, 적분, 적분 순서 바꾸기, Taylor series를 그림으로 정리합니다.">
+<title>미분과 적분 · HyperLinks</title>
+<meta name="description" content="뒤에 나오는 분포와 오류 확률 계산에 쓰는 도구. 미분, chain rule, 적분, 적분 순서 바꾸기를 그림으로 정리합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
-<link rel="stylesheet" href="../../style.css?v=5">
+<link rel="stylesheet" href="../../style.css?v=6">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
 </script>
@@ -30,44 +30,47 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$
 
 <header class="small wrap">
   <p><a href="../">HyperLinks</a> <span>›</span> <a href="../#1">수학 기초</a></p>
-  <h1>미분과 적분, Taylor series</h1>
+  <h1>미분과 적분</h1>
 </header>
 <p class="trail wrap" hidden></p>
 
 <main class="wrap note">
   <aside>
     <h2>Contents</h2>
-    <ul><li><a href="#s1">미분: 한순간의 변화</a></li><li><a href="#s2">적분: 잘게 잘라 모두 더하기</a></li><li><a href="#s3">적분 순서 바꾸기</a></li><li><a href="#s4">Taylor series: 복잡한 함수를 다항식으로</a></li></ul>
+    <ul><li><a href="#s1">미분: 한순간의 변화</a></li><li><a href="#s2">Chain rule: 함수 안의 함수</a></li><li><a href="#s3">적분: 잘게 잘라 모두 더하기</a></li><li><a href="#s4">적분 순서 바꾸기</a></li></ul>
     <h2>수학 기초</h2>
-    <ul><li><a href="../calculus/" aria-current=page>미분과 적분, Taylor series</a></li><li><a href="../random-variable/">Random variable과 expectation</a></li><li><a href="../gaussian/">Gaussian과 Q 함수</a></li><li><a href="../ergodicity/">Ergodicity</a></li></ul>
+    <ul><li><a href="../calculus/" aria-current=page>미분과 적분</a></li><li><a href="../random-variable/">Random variable과 expectation</a></li><li><a href="../gaussian/">Gaussian과 Q 함수</a></li><li><a href="../ergodicity/">Ergodicity</a></li></ul>
     <h2>Author</h2>
     <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
   </aside>
   <article data-note="calculus">
-<p class="lead">뒤에 나오는 분포와 오류 확률 계산에 쓰는 도구. 미분, 적분, 적분 순서 바꾸기, Taylor series를 그림으로 정리합니다.</p>
+<p class="lead">뒤에 나오는 분포와 오류 확률 계산에 쓰는 도구. 미분, chain rule, 적분, 적분 순서 바꾸기를 그림으로 정리합니다.</p>
 <h2 id="s1">미분: 한순간의 변화</h2>
 <p>미분은 아주 짧은 구간에서 값이 얼마나 변하는지를 잽니다. 두 점을 잇는 직선의 기울기에서 두 점을 한없이 가깝게 하면, 그 점에 닿는 접선의 기울기가 됩니다.</p>
-$$f'(x)=\lim_{\Delta\to0}\frac{f(x+\Delta)-f(x)}{\Delta}$$
+$$f'(a)=\lim_{h\to0}\frac{f(a+h)-f(a)}{h}$$
+<figure class="demo"><div data-demo="deriv"></div><figcaption>그림 1. 두 점 A와 B를 잇는 직선이 접선이 되어 가는 모습</figcaption></figure>
+<h2 id="s2">Chain rule: 함수 안의 함수</h2>
 <p>함수 안에 함수가 들어 있으면 <strong>바깥을 미분하고, 안쪽을 미분한 것을 곱합니다</strong>(chain rule).</p>
 $$\frac{d}{dx}f\big(g(x)\big)=f'\big(g(x)\big)\,g'(x)$$
+<p>예를 들어 \(e^{x^2}\)은 안쪽이 \(z=x^2\), 바깥이 \(e^z\)입니다. 바깥의 기울기 \(e^{x^2}\)에 안쪽의 기울기 \(2x\)를 곱하면 됩니다.</p>
+$$\frac{d}{dx}e^{x^2}=e^{x^2}\cdot 2x$$
+<figure class="demo"><div data-demo="chainrule"></div><figcaption>그림 2. x가 z를 움직이고, z가 y를 움직입니다. 두 기울기를 곱한 것이 전체 기울기입니다.</figcaption></figure>
 <div class="scroll"><table><thead><tr><th>함수</th><th>미분</th><th>자주 쓰는 곳</th></tr></thead><tbody><tr><td>\(e^{ax}\)</td><td>\(a\,e^{ax}\)</td><td><a class="w" href="../rayleigh/" data-n="rayleigh">지수분포</a>, <a class="w" href="../ber/" data-n="ber">오류 확률</a></td></tr><tr><td>\(\ln x\)</td><td>\(1/x\)</td><td><a class="w" href="../capacity/" data-n="capacity">Channel capacity</a></td></tr><tr><td>\(\sin ax\)</td><td>\(a\cos ax\)</td><td><a class="w" href="../fourier/" data-n="fourier">Fourier transform</a></td></tr></tbody></table></div>
-<h2 id="s2">적분: 잘게 잘라 모두 더하기</h2>
+<h2 id="s3">적분: 잘게 잘라 모두 더하기</h2>
 <p>적분은 아주 얇은 막대로 잘라 넓이를 더하는 일입니다. <a class="w" href="../random-variable/" data-n="random-variable">확률</a>에서는 probability density를 어떤 구간에서 적분하면 그 구간에 들어갈 확률이 됩니다.</p>
 $$\int_a^b f(x)\,dx=\lim_{dx\to0}\sum_n f(x_n)\,dx=F(b)-F(a)$$
-<h2 id="s3">적분 순서 바꾸기</h2>
+<p>\(F\)는 미분하면 \(f\)가 되는 함수입니다.</p>
+<figure class="demo"><div data-demo="riemann"></div><figcaption>그림 3. 막대를 얇게 할수록 실제 넓이에 가까워집니다.</figcaption></figure>
+<h2 id="s4">적분 순서 바꾸기</h2>
 <p>두 변수로 적분할 때는 같은 영역을 세로로 훑어도, 가로로 훑어도 결과가 같습니다. 어려운 쪽을 피해 갈 수 있어서 유용합니다. 예를 들어 \(0&lt;y&lt;x\)인 영역은 다음 두 가지로 쓸 수 있습니다.</p>
 $$\int_0^\infty\!\!\int_0^{x}f\,dy\,dx=\int_0^\infty\!\!\int_y^{\infty}f\,dx\,dy$$
+<figure class="demo"><div data-demo="order"></div><figcaption>그림 4. 같은 영역을 세로로 훑기와 가로로 훑기</figcaption></figure>
 <p>Fading이 있을 때의 <a class="w" href="../ber/" data-n="ber">오류 확률</a>과 <a class="w" href="../wolfpack/" data-n="wolfpack">위성 도청 논문</a>의 secrecy capacity가 이 방법으로 풀립니다.</p>
-<h2 id="s4">Taylor series: 복잡한 함수를 다항식으로</h2>
-<p>한 점에서의 값, 기울기, 휘어진 정도를 차례로 맞춰 가면 어떤 함수든 다항식으로 흉내 낼 수 있습니다.</p>
-$$e^x=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+\cdots$$
-<figure class="demo"><div data-demo="taylor"></div><figcaption>그림 1. Taylor series로 함수 흉내 내기. 막대로 항의 차수를 바꿔 보세요.</figcaption></figure>
-<p>\(x\)가 작으면 앞의 두 항만으로도 충분합니다. \(e^x\approx1+x\)라는 근사는 SNR이 높을 때의 오류율이 \(1/\mathrm{SNR}\)에 비례한다는 것을 보일 때 쓰입니다.</p>
 <!-- related -->
 <section class="related">
 <h2>이어서 읽기</h2>
 <h3>이 글에서 나온 주제</h3>
-<p class="chips"><a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh, Rician, Shadowed-Rician</a><a class="w" href="../ber/" data-n="ber">Bit error rate (BER)</a><a class="w" href="../capacity/" data-n="capacity">Mutual information과 channel capacity</a><a class="w" href="../fourier/" data-n="fourier">Fourier transform</a><a class="w" href="../random-variable/" data-n="random-variable">Random variable과 expectation</a><a class="w" href="../wolfpack/" data-n="wolfpack">Wolfpack in Orbit: 무리 지은 도청 위성</a></p>
+<p class="chips"><a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh, Rician, Shadowed-Rician</a><a class="w" href="../ber/" data-n="ber">Bit error rate (BER)</a><a class="w" href="../capacity/" data-n="capacity">Channel capacity</a><a class="w" href="../fourier/" data-n="fourier">Fourier transform</a><a class="w" href="../random-variable/" data-n="random-variable">Random variable과 expectation</a><a class="w" href="../wolfpack/" data-n="wolfpack">Wolfpack in Orbit: 무리 지은 도청 위성</a></p>
 <h3>이 글을 언급한 글</h3>
 <p class="chips"><a class="w" href="../detection/" data-n="detection">Detection: ML, MAP, ZF, LMMSE</a><a class="w" href="../wolfpack/" data-n="wolfpack">Wolfpack in Orbit: 무리 지은 도청 위성</a></p>
 <p class="pn"><a class="next" href="../random-variable/"><small>다음 글</small>Random variable과 expectation</a></p>
@@ -77,8 +80,8 @@ $$e^x=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+\cdots$$
   </article>
 </main>
 <script src="../../stars.js?v=2"></script>
-<script src="../notes.js?v=1"></script>
-<script src="../wiki.js?v=1"></script>
-<script src="../demos.js?v=1"></script>
+<script src="../notes.js?v=2"></script>
+<script src="../wiki.js?v=2"></script>
+<script src="../demos.js?v=2"></script>
 </body>
 </html>

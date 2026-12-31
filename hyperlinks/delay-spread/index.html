@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
-<link rel="stylesheet" href="../../style.css?v=5">
+<link rel="stylesheet" href="../../style.css?v=6">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
 </script>
@@ -54,7 +54,7 @@ $$|H(f)|=\left|1+e^{-j2\pi fT}\right|=2\,|\cos\pi fT|$$
 <h2 id="s3">Coherence bandwidth</h2>
 <p>채널이 거의 고르다고 볼 수 있는 주파수 폭입니다. Delay spread의 역수 정도입니다.</p>
 <p class="key">B_c ≈ 1 / T_d</p>
-<ul><li>신호 bandwidth가 \(B_c\)보다 훨씬 좁으면 <strong>flat</strong>: 채널이 숫자 하나로 보입니다.</li><li>더 넓으면 <strong>frequency selective</strong>: 주파수마다 채널이 다르고, 시간에서는 <a class="w" href="../isi/" data-n="isi">앞 symbol이 겹칩니다</a>.</li></ul>
+<ul><li>신호 <a class="w" href="../frequency/" data-n="frequency">bandwidth</a>가 \(B_c\)보다 훨씬 좁으면 <strong>flat</strong>: 채널이 숫자 하나로 보입니다.</li><li>더 넓으면 <strong>frequency selective</strong>: 주파수마다 채널이 다르고, 시간에서는 <a class="w" href="../isi/" data-n="isi">앞 symbol이 겹칩니다</a>.</li></ul>
 <p>같은 환경이라도 <strong>넓은 대역을 쓰면</strong> selective가 됩니다. 채널의 성질이면서 신호의 선택이기도 합니다.</p>
 <h2 id="s4">대책</h2>
 <p>넓은 대역을 좁은 조각으로 나누면 조각마다 flat이 됩니다. 이것이 <a class="w" href="../ofdm/" data-n="ofdm">OFDM</a>의 발상입니다. 거꾸로 떨어진 주파수가 독립적으로 흔들린다는 점은 <a class="w" href="../diversity/" data-n="diversity">주파수 diversity</a>로 쓸 수 있습니다. 시간 쪽의 짝은 <a class="w" href="../doppler/" data-n="doppler">Doppler spread</a>입니다.</p>
@@ -62,9 +62,9 @@ $$|H(f)|=\left|1+e^{-j2\pi fT}\right|=2\,|\cos\pi fT|$$
 <section class="related">
 <h2>이어서 읽기</h2>
 <h3>이 글에서 나온 주제</h3>
-<p class="chips"><a class="w" href="../isi/" data-n="isi">ISI와 Viterbi 알고리즘</a><a class="w" href="../fourier/" data-n="fourier">Fourier transform</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a><a class="w" href="../diversity/" data-n="diversity">Diversity</a><a class="w" href="../doppler/" data-n="doppler">Doppler와 Coherence time</a></p>
+<p class="chips"><a class="w" href="../isi/" data-n="isi">ISI와 Viterbi 알고리즘</a><a class="w" href="../fourier/" data-n="fourier">Fourier transform</a><a class="w" href="../frequency/" data-n="frequency">Frequency, bandwidth, band</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a><a class="w" href="../diversity/" data-n="diversity">Diversity</a><a class="w" href="../doppler/" data-n="doppler">Doppler와 Coherence time</a></p>
 <h3>이 글을 언급한 글</h3>
-<p class="chips"><a class="w" href="../fourier/" data-n="fourier">Fourier transform</a><a class="w" href="../digital-link/" data-n="digital-link">디지털 통신의 흐름</a><a class="w" href="../fading/" data-n="fading">Fading: 채널이 변하는 이유</a><a class="w" href="../doppler/" data-n="doppler">Doppler와 Coherence time</a><a class="w" href="../diversity/" data-n="diversity">Diversity</a><a class="w" href="../isi/" data-n="isi">ISI와 Viterbi 알고리즘</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a><a class="w" href="../afdm/" data-n="afdm">AFDM: 고속 이동을 위한 chirp modulation</a></p>
+<p class="chips"><a class="w" href="../frequency/" data-n="frequency">Frequency, bandwidth, band</a><a class="w" href="../fourier/" data-n="fourier">Fourier transform</a><a class="w" href="../digital-link/" data-n="digital-link">디지털 통신의 흐름</a><a class="w" href="../fading/" data-n="fading">Fading: 채널이 변하는 이유</a><a class="w" href="../doppler/" data-n="doppler">Doppler와 Coherence time</a><a class="w" href="../diversity/" data-n="diversity">Diversity</a><a class="w" href="../isi/" data-n="isi">ISI와 Viterbi 알고리즘</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a><a class="w" href="../afdm/" data-n="afdm">AFDM: 고속 이동을 위한 chirp modulation</a></p>
 <p class="pn"><a href="../fading/"><small>이전 글</small>Fading: 채널이 변하는 이유</a><a class="next" href="../doppler/"><small>다음 글</small>Doppler와 Coherence time</a></p>
 <p class="back"><a href="../">← All HyperLinks</a></p>
 </section>
@@ -72,8 +72,8 @@ $$|H(f)|=\left|1+e^{-j2\pi fT}\right|=2\,|\cos\pi fT|$$
   </article>
 </main>
 <script src="../../stars.js?v=2"></script>
-<script src="../notes.js?v=1"></script>
-<script src="../wiki.js?v=1"></script>
-<script src="../demos.js?v=1"></script>
+<script src="../notes.js?v=2"></script>
+<script src="../wiki.js?v=2"></script>
+<script src="../demos.js?v=2"></script>
 </body>
 </html>

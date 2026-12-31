@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
-<link rel="stylesheet" href="../../style.css?v=5">
+<link rel="stylesheet" href="../../style.css?v=6">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
 </script>
@@ -37,9 +37,9 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$
 <main class="wrap note">
   <aside>
     <h2>Contents</h2>
-    <ul><li><a href="#s1">모든 파형은 사인파의 합</a></li><li><a href="#s2">오일러 공식: cos과 sin을 하나로</a></li><li><a href="#s3">Fourier transform은 닮은 정도를 재는 일</a></li><li><a href="#s4">시간과 주파수는 반대로 움직인다</a></li></ul>
+    <ul><li><a href="#s1">모든 파형은 사인파의 합</a></li><li><a href="#s2">Euler 공식: cos과 sin을 하나로</a></li><li><a href="#s3">Fourier transform은 닮은 정도를 재는 일</a></li><li><a href="#s4">시간과 주파수는 반대로 움직인다</a></li></ul>
     <h2>신호와 Fourier</h2>
-    <ul><li><a href="../orthogonality/">Orthogonality</a></li><li><a href="../fourier/" aria-current=page>Fourier transform</a></li><li><a href="../dft/">DFT와 FFT</a></li></ul>
+    <ul><li><a href="../frequency/">Frequency, bandwidth, band</a></li><li><a href="../orthogonality/">Orthogonality</a></li><li><a href="../fourier/" aria-current=page>Fourier transform</a></li><li><a href="../dft/">DFT와 FFT</a></li></ul>
     <h2>Author</h2>
     <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
   </aside>
@@ -48,8 +48,8 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$
 <h2 id="s1">모든 파형은 사인파의 합</h2>
 <p>반복되는 신호는 아무리 각져 있어도 여러 사인파의 합으로 만들 수 있습니다. 네모난 파형도 사인파를 충분히 더하면 나옵니다.</p>
 <figure class="demo"><div data-demo="square"></div><figcaption>그림 1. 왼쪽은 시간에서 본 모습, 오른쪽은 어떤 주파수를 얼마나 넣었는지</figcaption></figure>
-<p>오른쪽 그림이 바로 <strong>주파수 영역</strong>입니다. 같은 신호를 다르게 적은 것일 뿐, 정보는 똑같습니다.</p>
-<h2 id="s2">오일러 공식: cos과 sin을 하나로</h2>
+<p>오른쪽 그림이 바로 <strong><a class="w" href="../frequency/" data-n="frequency">주파수</a> 영역</strong>입니다. 같은 신호를 다르게 적은 것일 뿐, 정보는 똑같습니다.</p>
+<h2 id="s2">Euler 공식: cos과 sin을 하나로</h2>
 $$e^{j\theta}=\cos\theta+j\sin\theta$$
 <p>원 위를 도는 점 하나로 생각하면 쉽습니다. 가로 그림자가 cos, 세로 높이가 sin입니다.</p>
 <figure class="demo"><div data-demo="euler"></div><figcaption>그림 2. 도는 화살표와 cos, sin의 관계</figcaption></figure>
@@ -60,16 +60,18 @@ $$x(t-T)\ \longleftrightarrow\ e^{-j\omega T}X(\omega)$$
 <p>어떤 주파수가 들어 있는지 알려면 그 주파수의 사인파와 <strong>곱해서 적분</strong>하면 됩니다. <a class="w" href="../orthogonality/" data-n="orthogonality">Orthogonality</a> 덕분에 다른 주파수는 0이 되고 찾는 주파수만 남습니다.</p>
 $$X(\omega)=\int_{-\infty}^{\infty}x(t)\,e^{-j\omega t}\,dt$$
 <h2 id="s4">시간과 주파수는 반대로 움직인다</h2>
-<p>시간에서 짧은 신호는 주파수에서 넓고, 시간에서 긴 신호는 주파수에서 좁습니다. 이 관계가 통신 곳곳에서 나옵니다.</p>
+<p>시간에서 짧은 신호는 주파수에서 넓고, 시간에서 긴 신호는 주파수에서 좁습니다.</p>
+<figure class="demo"><div data-demo="timefreq"></div><figcaption>그림 3. 같은 신호를 시간과 주파수에서 나란히 본 모습. 높이는 비교하기 쉽게 1로 맞췄습니다.</figcaption></figure>
+<p>이 관계가 통신 곳곳에서 나옵니다.</p>
 <div class="scroll"><table><thead><tr><th>시간에서</th><th>주파수에서</th><th>다시 나오는 곳</th></tr></thead><tbody><tr><td>짧은 펄스</td><td>넓은 대역</td><td><a class="w" href="../spread-spectrum/" data-n="spread-spectrum">Spread spectrum</a></td></tr><tr><td>긴 symbol</td><td>좁은 subcarrier</td><td><a class="w" href="../ofdm/" data-n="ofdm">OFDM</a></td></tr><tr><td>긴 delay spread</td><td>좁은 coherence bandwidth</td><td><a class="w" href="../delay-spread/" data-n="delay-spread">Delay spread</a></td></tr><tr><td>빠른 변화</td><td>넓은 Doppler spread</td><td><a class="w" href="../doppler/" data-n="doppler">Doppler</a></td></tr></tbody></table></div>
 <p>컴퓨터로 계산할 때는 샘플만 쓰는 <a class="w" href="../dft/" data-n="dft">DFT</a>를 씁니다.</p>
 <!-- related -->
 <section class="related">
 <h2>이어서 읽기</h2>
 <h3>이 글에서 나온 주제</h3>
-<p class="chips"><a class="w" href="../delay-spread/" data-n="delay-spread">Delay spread와 frequency selectivity</a><a class="w" href="../orthogonality/" data-n="orthogonality">Orthogonality</a><a class="w" href="../spread-spectrum/" data-n="spread-spectrum">Spread spectrum과 CDMA</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a><a class="w" href="../doppler/" data-n="doppler">Doppler와 Coherence time</a><a class="w" href="../dft/" data-n="dft">DFT와 FFT</a></p>
+<p class="chips"><a class="w" href="../frequency/" data-n="frequency">Frequency, bandwidth, band</a><a class="w" href="../delay-spread/" data-n="delay-spread">Delay spread와 frequency selectivity</a><a class="w" href="../orthogonality/" data-n="orthogonality">Orthogonality</a><a class="w" href="../spread-spectrum/" data-n="spread-spectrum">Spread spectrum과 CDMA</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a><a class="w" href="../doppler/" data-n="doppler">Doppler와 Coherence time</a><a class="w" href="../dft/" data-n="dft">DFT와 FFT</a></p>
 <h3>이 글을 언급한 글</h3>
-<p class="chips"><a class="w" href="../calculus/" data-n="calculus">미분과 적분, Taylor series</a><a class="w" href="../random-variable/" data-n="random-variable">Random variable과 expectation</a><a class="w" href="../dft/" data-n="dft">DFT와 FFT</a><a class="w" href="../delay-spread/" data-n="delay-spread">Delay spread와 frequency selectivity</a><a class="w" href="../spread-spectrum/" data-n="spread-spectrum">Spread spectrum과 CDMA</a></p>
+<p class="chips"><a class="w" href="../calculus/" data-n="calculus">미분과 적분</a><a class="w" href="../random-variable/" data-n="random-variable">Random variable과 expectation</a><a class="w" href="../frequency/" data-n="frequency">Frequency, bandwidth, band</a><a class="w" href="../dft/" data-n="dft">DFT와 FFT</a><a class="w" href="../delay-spread/" data-n="delay-spread">Delay spread와 frequency selectivity</a><a class="w" href="../spread-spectrum/" data-n="spread-spectrum">Spread spectrum과 CDMA</a></p>
 <p class="pn"><a href="../orthogonality/"><small>이전 글</small>Orthogonality</a><a class="next" href="../dft/"><small>다음 글</small>DFT와 FFT</a></p>
 <p class="back"><a href="../">← All HyperLinks</a></p>
 </section>
@@ -77,8 +79,8 @@ $$X(\omega)=\int_{-\infty}^{\infty}x(t)\,e^{-j\omega t}\,dt$$
   </article>
 </main>
 <script src="../../stars.js?v=2"></script>
-<script src="../notes.js?v=1"></script>
-<script src="../wiki.js?v=1"></script>
-<script src="../demos.js?v=1"></script>
+<script src="../notes.js?v=2"></script>
+<script src="../wiki.js?v=2"></script>
+<script src="../demos.js?v=2"></script>
 </body>
 </html>

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mutual information과 channel capacity · HyperLinks</title>
+<title>Channel capacity · HyperLinks</title>
 <meta name="description" content="오류 없이 보낼 수 있는 속도의 한계. log₂(1+SNR)이 무엇을 말하는지, bandwidth와 전력 중 무엇이 효과적인지 봅니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
-<link rel="stylesheet" href="../../style.css?v=5">
+<link rel="stylesheet" href="../../style.css?v=6">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
 </script>
@@ -30,7 +30,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$
 
 <header class="small wrap">
   <p><a href="../">HyperLinks</a> <span>›</span> <a href="../#7">Capacity와 보안</a></p>
-  <h1>Mutual information과 channel capacity</h1>
+  <h1>Channel capacity</h1>
 </header>
 <p class="trail wrap" hidden></p>
 
@@ -39,7 +39,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$
     <h2>Contents</h2>
     <ul><li><a href="#s1">받은 것이 얼마나 알려 주나</a></li><li><a href="#s2">Shannon의 공식</a></li></ul>
     <h2>Capacity와 보안</h2>
-    <ul><li><a href="../relay/">Relay: AF와 DF</a></li><li><a href="../entropy/">Entropy</a></li><li><a href="../capacity/" aria-current=page>Mutual information과 channel capacity</a></li><li><a href="../secrecy/">Physical layer security와 secrecy capacity</a></li></ul>
+    <ul><li><a href="../entropy/">Entropy</a></li><li><a href="../capacity/" aria-current=page>Channel capacity</a></li><li><a href="../secrecy/">Physical layer security와 secrecy capacity</a></li></ul>
     <h2>Author</h2>
     <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
   </aside>
@@ -53,7 +53,7 @@ $$I(X;Y)=H(X)-H(X\mid Y)$$
 <p><a class="w" href="../noise/" data-n="noise">AWGN</a> 채널에서는 다음과 같습니다.</p>
 $$C=W\log_2(1+\mathrm{SNR})\ \text{[bit/s]}$$
 <figure class="demo"><div data-demo="capacity"></div><figcaption>그림 1. SNR과 bandwidth에 따른 capacity</figcaption></figure>
-<ul><li>Bandwidth를 늘리면 거의 비례해서 늘어납니다. 다만 <a class="w" href="../noise/" data-n="noise">noise도 함께 늘어</a> SNR이 낮아집니다.</li><li>SNR이 이미 높으면 전력을 두 배로 해도 1 Hz마다 1 bit밖에 늘지 않습니다.</li></ul>
+<ul><li><a class="w" href="../frequency/" data-n="frequency">Bandwidth</a>를 늘리면 거의 비례해서 늘어납니다. 다만 <a class="w" href="../noise/" data-n="noise">noise도 함께 늘어</a> SNR이 낮아집니다.</li><li>SNR이 이미 높으면 전력을 두 배로 해도 1 Hz마다 1 bit밖에 늘지 않습니다.</li></ul>
 <p>그래서 높은 속도를 원하면 넓은 대역을 쓰거나, <a class="w" href="../mimo/" data-n="mimo">MIMO</a>로 통로를 여러 개 만듭니다.</p>
 <p>채널이 변할 때 capacity를 <a class="w" href="../ergodicity/" data-n="ergodicity">시간 평균</a>한 것이 ergodic capacity입니다. Eavesdropper의 capacity를 빼면 <a class="w" href="../secrecy/" data-n="secrecy">secrecy capacity</a>입니다.</p>
 <h2 id="refs">References</h2>
@@ -62,9 +62,9 @@ $$C=W\log_2(1+\mathrm{SNR})\ \text{[bit/s]}$$
 <section class="related">
 <h2>이어서 읽기</h2>
 <h3>이 글에서 나온 주제</h3>
-<p class="chips"><a class="w" href="../entropy/" data-n="entropy">Entropy</a><a class="w" href="../channel-coding/" data-n="channel-coding">Channel coding과 반복</a><a class="w" href="../noise/" data-n="noise">Noise와 SNR</a><a class="w" href="../mimo/" data-n="mimo">MIMO와 SVD</a><a class="w" href="../ergodicity/" data-n="ergodicity">Ergodicity</a><a class="w" href="../secrecy/" data-n="secrecy">Physical layer security와 secrecy capacity</a></p>
+<p class="chips"><a class="w" href="../entropy/" data-n="entropy">Entropy</a><a class="w" href="../channel-coding/" data-n="channel-coding">Channel coding</a><a class="w" href="../noise/" data-n="noise">Noise와 SNR</a><a class="w" href="../frequency/" data-n="frequency">Frequency, bandwidth, band</a><a class="w" href="../mimo/" data-n="mimo">MIMO와 SVD</a><a class="w" href="../ergodicity/" data-n="ergodicity">Ergodicity</a><a class="w" href="../secrecy/" data-n="secrecy">Physical layer security와 secrecy capacity</a></p>
 <h3>이 글을 언급한 글</h3>
-<p class="chips"><a class="w" href="../calculus/" data-n="calculus">미분과 적분, Taylor series</a><a class="w" href="../ergodicity/" data-n="ergodicity">Ergodicity</a><a class="w" href="../channel-coding/" data-n="channel-coding">Channel coding과 반복</a><a class="w" href="../mimo/" data-n="mimo">MIMO와 SVD</a><a class="w" href="../relay/" data-n="relay">Relay: AF와 DF</a><a class="w" href="../entropy/" data-n="entropy">Entropy</a><a class="w" href="../secrecy/" data-n="secrecy">Physical layer security와 secrecy capacity</a></p>
+<p class="chips"><a class="w" href="../calculus/" data-n="calculus">미분과 적분</a><a class="w" href="../frequency/" data-n="frequency">Frequency, bandwidth, band</a><a class="w" href="../channel-coding/" data-n="channel-coding">Channel coding</a><a class="w" href="../mimo/" data-n="mimo">MIMO와 SVD</a><a class="w" href="../entropy/" data-n="entropy">Entropy</a><a class="w" href="../secrecy/" data-n="secrecy">Physical layer security와 secrecy capacity</a></p>
 <p class="pn"><a href="../entropy/"><small>이전 글</small>Entropy</a><a class="next" href="../secrecy/"><small>다음 글</small>Physical layer security와 secrecy capacity</a></p>
 <p class="back"><a href="../">← All HyperLinks</a></p>
 </section>
@@ -72,8 +72,8 @@ $$C=W\log_2(1+\mathrm{SNR})\ \text{[bit/s]}$$
   </article>
 </main>
 <script src="../../stars.js?v=2"></script>
-<script src="../notes.js?v=1"></script>
-<script src="../wiki.js?v=1"></script>
-<script src="../demos.js?v=1"></script>
+<script src="../notes.js?v=2"></script>
+<script src="../wiki.js?v=2"></script>
+<script src="../demos.js?v=2"></script>
 </body>
 </html>

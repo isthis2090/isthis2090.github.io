@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
-<link rel="stylesheet" href="../../style.css?v=5">
+<link rel="stylesheet" href="../../style.css?v=6">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
 </script>
@@ -39,7 +39,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$
     <h2>Contents</h2>
     <ul><li><a href="#s1">어디에나 있는 noise</a></li><li><a href="#s2">Variance가 왜 전력인가</a></li><li><a href="#s3">왜 N₀/2인가</a></li><li><a href="#s4">시뮬레이션에서 σ 정하기</a></li></ul>
     <h2>디지털 통신</h2>
-    <ul><li><a href="../digital-link/">디지털 통신의 흐름</a></li><li><a href="../modulation/">Modulation: BPSK, QPSK, QAM</a></li><li><a href="../noise/" aria-current=page>Noise와 SNR</a></li><li><a href="../ber/">Bit error rate (BER)</a></li><li><a href="../detection/">Detection: ML, MAP, ZF, LMMSE</a></li><li><a href="../crc/">CRC: 틀렸는지 확인하는 꼬리표</a></li><li><a href="../channel-coding/">Channel coding과 반복</a></li><li><a href="../throughput/">Data rate와 Throughput</a></li></ul>
+    <ul><li><a href="../digital-link/">디지털 통신의 흐름</a></li><li><a href="../modulation/">Modulation: BPSK, QPSK, QAM</a></li><li><a href="../noise/" aria-current=page>Noise와 SNR</a></li><li><a href="../ber/">Bit error rate (BER)</a></li><li><a href="../detection/">Detection: ML, MAP, ZF, LMMSE</a></li><li><a href="../channel-coding/">Channel coding</a></li><li><a href="../throughput/">Data rate와 Throughput</a></li></ul>
     <h2>Author</h2>
     <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
   </aside>
@@ -53,7 +53,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$
 <p>전력은 제곱의 평균입니다. Noise는 평균이 0이므로 <a class="w" href="../random-variable/" data-n="random-variable">variance</a> \(\mathbb E[n^2]-0^2\)이 곧 전력입니다.</p>
 <h2 id="s3">왜 N₀/2인가</h2>
 <p>PSD는 1 Hz마다 전력이 얼마나 있는지를 나타냅니다. 백색 noise의 PSD는 모든 주파수에서 \(N_0/2\)로 평평합니다. 양의 주파수와 음의 주파수에 반씩 나눠 적기 때문에 2로 나눕니다.</p>
-<p>Bandwidth \(W\)만 통과시키면 \(-W\)부터 \(W\)까지 폭이 \(2W\)이므로 noise 전력은 다음과 같습니다.</p>
+<p><a class="w" href="../frequency/" data-n="frequency">Bandwidth</a> \(W\)만 통과시키면 \(-W\)부터 \(W\)까지 폭이 \(2W\)이므로 noise 전력은 다음과 같습니다.</p>
 $$\sigma^2=\frac{N_0}{2}\cdot2W=N_0W$$
 <p><strong>Bandwidth를 넓히면 noise도 같이 늘어납니다.</strong> symbol 하나를 실수 축 하나로 볼 때(\(W=1/2\)로 정규화) noise variance는 \(N_0/2\)가 됩니다.</p>
 <h2 id="s4">시뮬레이션에서 σ 정하기</h2>
@@ -66,9 +66,9 @@ $$\sigma=\sqrt{\frac{1}{2\,E_b/N_0}}$$
 <section class="related">
 <h2>이어서 읽기</h2>
 <h3>이 글에서 나온 주제</h3>
-<p class="chips"><a class="w" href="../gaussian/" data-n="gaussian">Gaussian과 Q 함수</a><a class="w" href="../random-variable/" data-n="random-variable">Random variable과 expectation</a><a class="w" href="../ber/" data-n="ber">Bit error rate (BER)</a></p>
+<p class="chips"><a class="w" href="../gaussian/" data-n="gaussian">Gaussian과 Q 함수</a><a class="w" href="../random-variable/" data-n="random-variable">Random variable과 expectation</a><a class="w" href="../frequency/" data-n="frequency">Frequency, bandwidth, band</a><a class="w" href="../ber/" data-n="ber">Bit error rate (BER)</a></p>
 <h3>이 글을 언급한 글</h3>
-<p class="chips"><a class="w" href="../random-variable/" data-n="random-variable">Random variable과 expectation</a><a class="w" href="../gaussian/" data-n="gaussian">Gaussian과 Q 함수</a><a class="w" href="../digital-link/" data-n="digital-link">디지털 통신의 흐름</a><a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh, Rician, Shadowed-Rician</a><a class="w" href="../afdm/" data-n="afdm">AFDM: 고속 이동을 위한 chirp modulation</a><a class="w" href="../relay/" data-n="relay">Relay: AF와 DF</a><a class="w" href="../capacity/" data-n="capacity">Mutual information과 channel capacity</a><a class="w" href="../wolfpack/" data-n="wolfpack">Wolfpack in Orbit: 무리 지은 도청 위성</a></p>
+<p class="chips"><a class="w" href="../random-variable/" data-n="random-variable">Random variable과 expectation</a><a class="w" href="../gaussian/" data-n="gaussian">Gaussian과 Q 함수</a><a class="w" href="../ergodicity/" data-n="ergodicity">Ergodicity</a><a class="w" href="../frequency/" data-n="frequency">Frequency, bandwidth, band</a><a class="w" href="../digital-link/" data-n="digital-link">디지털 통신의 흐름</a><a class="w" href="../channel-coding/" data-n="channel-coding">Channel coding</a><a class="w" href="../fading/" data-n="fading">Fading: 채널이 변하는 이유</a><a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh, Rician, Shadowed-Rician</a><a class="w" href="../afdm/" data-n="afdm">AFDM: 고속 이동을 위한 chirp modulation</a><a class="w" href="../capacity/" data-n="capacity">Channel capacity</a><a class="w" href="../wolfpack/" data-n="wolfpack">Wolfpack in Orbit: 무리 지은 도청 위성</a></p>
 <p class="pn"><a href="../modulation/"><small>이전 글</small>Modulation: BPSK, QPSK, QAM</a><a class="next" href="../ber/"><small>다음 글</small>Bit error rate (BER)</a></p>
 <p class="back"><a href="../">← All HyperLinks</a></p>
 </section>
@@ -76,8 +76,8 @@ $$\sigma=\sqrt{\frac{1}{2\,E_b/N_0}}$$
   </article>
 </main>
 <script src="../../stars.js?v=2"></script>
-<script src="../notes.js?v=1"></script>
-<script src="../wiki.js?v=1"></script>
-<script src="../demos.js?v=1"></script>
+<script src="../notes.js?v=2"></script>
+<script src="../wiki.js?v=2"></script>
+<script src="../demos.js?v=2"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
-<link rel="stylesheet" href="../../style.css?v=5">
+<link rel="stylesheet" href="../../style.css?v=6">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
 </script>
@@ -49,7 +49,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$
 <p>다가오는 구급차의 사이렌은 높게, 멀어질 때는 낮게 들립니다. 파동의 간격이 앞은 촘촘해지고 뒤는 벌어지기 때문입니다.</p>
 $$f_D=\frac{v}{\lambda}\cos\theta=\frac{v f_c}{c}\cos\theta$$
 <figure class="demo"><div data-demo="doppler"></div><figcaption>그림 1. 움직이는 송신기와 Doppler shift</figcaption></figure>
-<p>정면으로 다가오면 가장 크고, 옆으로 지나가는 순간에는 0입니다. <strong>빠를수록, 주파수가 높을수록</strong> 커집니다.</p>
+<p>정면으로 다가오면 가장 크고, 옆으로 지나가는 순간에는 0입니다. <strong>빠를수록, <a class="w" href="../frequency/" data-n="frequency">주파수</a>가 높을수록</strong> 커집니다.</p>
 <h2 id="s2">Doppler spread</h2>
 <p><a class="w" href="../fading/" data-n="fading">Multipath</a>에서는 신호가 사방에서 오므로 각도가 제각각입니다. \(-f_m\)부터 \(f_m\)까지 이동량이 퍼지고, 그 폭 \(B_D=2f_m\)이 Doppler spread입니다.</p>
 <p>주파수가 조금씩 다른 파동이 더해지면 맥놀이처럼 커졌다 작아졌다 합니다. 그래서 채널이 시간에 따라 변합니다.</p>
@@ -66,9 +66,9 @@ $$f_D=\frac{v}{\lambda}\cos\theta=\frac{v f_c}{c}\cos\theta$$
 <section class="related">
 <h2>이어서 읽기</h2>
 <h3>이 글에서 나온 주제</h3>
-<p class="chips"><a class="w" href="../fading/" data-n="fading">Fading: 채널이 변하는 이유</a><a class="w" href="../delay-spread/" data-n="delay-spread">Delay spread와 frequency selectivity</a><a class="w" href="../isi/" data-n="isi">ISI와 Viterbi 알고리즘</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a><a class="w" href="../afdm/" data-n="afdm">AFDM: 고속 이동을 위한 chirp modulation</a><a class="w" href="../tmtc/" data-n="tmtc">TM/TC: 위성과 주고받는 말</a></p>
+<p class="chips"><a class="w" href="../frequency/" data-n="frequency">Frequency, bandwidth, band</a><a class="w" href="../fading/" data-n="fading">Fading: 채널이 변하는 이유</a><a class="w" href="../delay-spread/" data-n="delay-spread">Delay spread와 frequency selectivity</a><a class="w" href="../isi/" data-n="isi">ISI와 Viterbi 알고리즘</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a><a class="w" href="../afdm/" data-n="afdm">AFDM: 고속 이동을 위한 chirp modulation</a><a class="w" href="../tmtc/" data-n="tmtc">TM/TC: 위성과 주고받는 말</a></p>
 <h3>이 글을 언급한 글</h3>
-<p class="chips"><a class="w" href="../fourier/" data-n="fourier">Fourier transform</a><a class="w" href="../digital-link/" data-n="digital-link">디지털 통신의 흐름</a><a class="w" href="../fading/" data-n="fading">Fading: 채널이 변하는 이유</a><a class="w" href="../delay-spread/" data-n="delay-spread">Delay spread와 frequency selectivity</a><a class="w" href="../diversity/" data-n="diversity">Diversity</a><a class="w" href="../mrc-mrt-alamouti/" data-n="mrc-mrt-alamouti">MRC, MRT, Alamouti 한눈에 비교</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a><a class="w" href="../afdm/" data-n="afdm">AFDM: 고속 이동을 위한 chirp modulation</a><a class="w" href="../tmtc/" data-n="tmtc">TM/TC: 위성과 주고받는 말</a><a class="w" href="../sso/" data-n="sso">SSO: 태양을 따라 도는 궤도</a></p>
+<p class="chips"><a class="w" href="../ergodicity/" data-n="ergodicity">Ergodicity</a><a class="w" href="../frequency/" data-n="frequency">Frequency, bandwidth, band</a><a class="w" href="../fourier/" data-n="fourier">Fourier transform</a><a class="w" href="../digital-link/" data-n="digital-link">디지털 통신의 흐름</a><a class="w" href="../fading/" data-n="fading">Fading: 채널이 변하는 이유</a><a class="w" href="../delay-spread/" data-n="delay-spread">Delay spread와 frequency selectivity</a><a class="w" href="../diversity/" data-n="diversity">Diversity</a><a class="w" href="../mrc-mrt-alamouti/" data-n="mrc-mrt-alamouti">MRC, MRT, Alamouti 한눈에 비교</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a><a class="w" href="../afdm/" data-n="afdm">AFDM: 고속 이동을 위한 chirp modulation</a><a class="w" href="../tmtc/" data-n="tmtc">TM/TC: 위성과 주고받는 말</a><a class="w" href="../sso/" data-n="sso">SSO: 태양을 따라 도는 궤도</a></p>
 <p class="pn"><a href="../delay-spread/"><small>이전 글</small>Delay spread와 frequency selectivity</a><a class="next" href="../rayleigh/"><small>다음 글</small>Rayleigh, Rician, Shadowed-Rician</a></p>
 <p class="back"><a href="../">← All HyperLinks</a></p>
 </section>
@@ -76,8 +76,8 @@ $$f_D=\frac{v}{\lambda}\cos\theta=\frac{v f_c}{c}\cos\theta$$
   </article>
 </main>
 <script src="../../stars.js?v=2"></script>
-<script src="../notes.js?v=1"></script>
-<script src="../wiki.js?v=1"></script>
-<script src="../demos.js?v=1"></script>
+<script src="../notes.js?v=2"></script>
+<script src="../wiki.js?v=2"></script>
+<script src="../demos.js?v=2"></script>
 </body>
 </html>

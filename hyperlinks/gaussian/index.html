@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
-<link rel="stylesheet" href="../../style.css?v=5">
+<link rel="stylesheet" href="../../style.css?v=6">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
 </script>
@@ -39,15 +39,15 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$
     <h2>Contents</h2>
     <ul><li><a href="#s1">왜 Gaussian이 자주 나오나</a></li><li><a href="#s2">Gaussian 적분</a></li><li><a href="#s3">Q 함수: 오른쪽 꼬리의 넓이</a></li></ul>
     <h2>수학 기초</h2>
-    <ul><li><a href="../calculus/">미분과 적분, Taylor series</a></li><li><a href="../random-variable/">Random variable과 expectation</a></li><li><a href="../gaussian/" aria-current=page>Gaussian과 Q 함수</a></li><li><a href="../ergodicity/">Ergodicity</a></li></ul>
+    <ul><li><a href="../calculus/">미분과 적분</a></li><li><a href="../random-variable/">Random variable과 expectation</a></li><li><a href="../gaussian/" aria-current=page>Gaussian과 Q 함수</a></li><li><a href="../ergodicity/">Ergodicity</a></li></ul>
     <h2>Author</h2>
     <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
   </aside>
   <article data-note="gaussian">
 <p class="lead">왜 noise는 종 모양 분포를 따르는지, 그리고 그 꼬리 넓이인 Q 함수가 왜 오류 확률이 되는지 설명합니다.</p>
 <h2 id="s1">왜 Gaussian이 자주 나오나</h2>
-<p>작고 무작위인 것을 <strong>많이 더하면</strong> 원래 분포가 무엇이든 종 모양에 가까워집니다. 이것이 central limit theorem(CLT)입니다. <a class="w" href="../noise/" data-n="noise">열noise</a>는 수많은 전자의 움직임이 더해진 것이고, <a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh 채널</a>은 수많은 반사파가 더해진 것이라 둘 다 Gaussian에서 출발합니다.</p>
-<figure class="demo"><div data-demo="clt"></div><figcaption>그림 1. 네모난 균일분포를 여러 개 더한 결과. 2~3개만 더해도 종 모양이 됩니다.</figcaption></figure>
+<p>작고 무작위인 것을 <strong>많이 더하면</strong> 원래 분포가 무엇이든 종 모양에 가까워집니다. 이것이 central limit theorem(CLT)입니다. <a class="w" href="../noise/" data-n="noise">Thermal noise</a>는 수많은 전자의 움직임이 더해진 것이고, <a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh 채널</a>은 수많은 반사파가 더해진 것이라 둘 다 Gaussian에서 출발합니다.</p>
+<figure class="demo"><div data-demo="clt"></div><figcaption>그림 1. 왼쪽은 하나만 뽑았을 때, 오른쪽은 n개를 더했을 때의 분포. 원래 모양을 바꿔도 n이 크면 모두 종 모양이 됩니다.</figcaption></figure>
 $$f(x)=\frac{1}{\sqrt{2\pi\sigma^2}}\exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)$$
 <p>\(\mu\)는 가운데 위치, \(\sigma\)는 퍼진 정도입니다.</p>
 <h2 id="s2">Gaussian 적분</h2>
@@ -75,8 +75,8 @@ $$Q(x)=\int_x^\infty\frac{1}{\sqrt{2\pi}}e^{-t^2/2}\,dt$$
   </article>
 </main>
 <script src="../../stars.js?v=2"></script>
-<script src="../notes.js?v=1"></script>
-<script src="../wiki.js?v=1"></script>
-<script src="../demos.js?v=1"></script>
+<script src="../notes.js?v=2"></script>
+<script src="../wiki.js?v=2"></script>
+<script src="../demos.js?v=2"></script>
 </body>
 </html>

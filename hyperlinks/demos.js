@@ -74,6 +74,8 @@ const sunDir=d=>{const l=2*PI*d/YR;return[cos(l),cos(OBL)*sin(l),sin(OBL)*sin(l)
 const eclipse=(d,h,lt)=>{const o=sso(h),Om=2*PI*d/YR+(lt-12)*PI/12,q=orbit(Om,o.i),s=sunDir(d),b=Math.asin(dot3(cross(q(0),q(PI/2)),s)),c=Math.asin(RE/o.a);return{...o,Om,q,s,b,min:abs(b)<c?o.T/PI*Math.acos(min(1,cos(c)/cos(b))):0}};
 const dayName=d=>{const t=new Date(Date.UTC(2026,2,20+round(d)));return`${t.getUTCMonth()+1}월 ${t.getUTCDate()}일`};
 
+const BANDS=[['L',1,2],['S',2,4],['C',4,8],['X',8,12],['Ku',12,18],['K',18,27],['Ka',27,40],['V',40,75]];
+const ergC=S=>{let t=0;for(let i=0;i<600;i++)t+=log2(1-S*Math.log(1-(i+.5)/600)+0);return t/600};
 const CRCG=[[1,0,1,1],[1,0,0,1,1],[1,1,0,0,0,0,1]];
 const crcDiv=(a,g)=>{const r=[...a],L=g.length-1,steps=[];for(let k=0;k+L<r.length;k++)if(r[k]){g.forEach((x,i)=>r[k+i]^=x);steps.push([k,[...r]])}return{steps,rem:r.slice(-L)}};
 // Toy transmission chain: CRC, code, QPSK at 4 dB symbol SNR, hard decision, decoding, CRC check
@@ -81,21 +83,57 @@ const HAM=[[1,1,0],[1,0,1],[0,1,1],[1,1,1],[1,0,0],[0,1,0],[0,0,1]];
 const linkSim=v=>{
   const g=[null,CRCG[0],CRCG[2]][v.g],L=g?g.length-1:0,crc=g?crcDiv([...v.m,...Array(L).fill(0)],g).rem:[],a=[...v.m,...crc],par=d=>[0,1,2].map(j=>d.reduce((t,b,i)=>t^(b&HAM[i][j]),0));
   let tx=a,pad=0;if(v.k==1)tx=[...a,...a,...a];if(v.k==2){pad=(4-a.length%4)%4;const b=[...a,...Array(pad).fill(0)];tx=[];for(let i=0;i<b.length;i+=4){const d=b.slice(i,i+4);tx.push(...d,...par(d))}}
-  const N=gauss(rng(11+v.again*7)),z=range(0,59,59).map(N),sg=10**(-4/20)/sqrt(2),lv=tx.map((b,i)=>(1-2*b)/sqrt(2)+z[i]*sg),rx=lv.map(x=>x<0?1:0),y=[];
+  const N=gauss(rng(11+v.again*7)),z=range(0,59,59).map(N),sg=sqrt(v.n/2),lv=tx.map((b,i)=>(1-2*b)/sqrt(2)+z[i]*sg),rx=lv.map(x=>x<0?1:0),y=[];
   for(let i=0;i<tx.length;i+=2)y.push([lv[i],i+1<tx.length?lv[i+1]:1/sqrt(2),rx[i]!=tx[i]||(i+1<tx.length&&rx[i+1]!=tx[i+1])]);
   let de=rx;if(v.k==1)de=a.map((_,i)=>rx[i]+rx[i+a.length]+rx[i+2*a.length]>1?1:0);
   if(v.k==2){de=[];for(let i=0;i<rx.length;i+=7){const c=rx.slice(i,i+7),s=par(c),k=s.some(b=>b)?HAM.findIndex(h=>h.every((b,j)=>b==s[j])):-1;if(k>=0)c[k]^=1;de.push(...c.slice(0,4))}de=de.slice(0,a.length)}
-  return{a,tx,rx,y,de,crc,out:de.slice(0,8),left:de.some((b,i)=>b!=a[i]),ok:g?!crcDiv(de,g).rem.some(b=>b):null,k:v.k,g:v.g}};
+  return{a,tx,rx,y,de,crc,out:de.slice(0,8),left:de.some((b,i)=>b!=a[i]),ok:g?!crcDiv(de,g).rem.some(b=>b):null,rem:g?crcDiv(de,g).rem:[],k:v.k,g:v.g}};
 const linkRows=(r,n)=>{const kind=i=>i<8?B:G,code=i=>{if(r.k==0)return kind(i);if(r.k==1)return i<r.a.length?kind(i):O;const q=floor(i/7)*4+i%7;return i%7>3?O:q<r.a.length?kind(q):M};
-  const L=[['1. 보낼 bit',r.a.slice(0,8).map(b=>[b,B])]];if(r.g)L.push(['2. CRC를 붙인 bit',r.a.map((b,i)=>[b,kind(i)])]);
-  L.push([`${r.g?3:2}. ${r.k?'Channel coding을 한 bit':'Channel coding 없이 보내는 bit'}`,r.tx.map((b,i)=>[b,code(i)])],[`${r.g?4:3}. QPSK로 보내고 받은 bit`,r.rx.map((b,i)=>[b,b!=r.tx[i]?R:M])],[`${r.g?5:4}. ${r.k?'Decoding한 bit':'최종 bit'}${r.g?(r.ok?' (CRC 통과)':' (CRC 불일치)'):''}`,r.de.map((b,i)=>[b,b!=r.a[i]?R:kind(i)])]);
+  const L=[['송신기 · 보낼 bit',r.a.slice(0,8).map(b=>[b,B])]];if(r.g)L.push(['송신기 · CRC를 붙인 bit',r.a.map((b,i)=>[b,kind(i)])]);
+  L.push([`송신기 · ${r.k?'Channel coding을 한 bit':'Channel coding 없이 보내는 bit'}`,r.tx.map((b,i)=>[b,code(i)])],['수신기 · 채널을 지난 뒤 판정한 bit',r.rx.map((b,i)=>[b,b!=r.tx[i]?R:M])]);
+  if(r.k)L.push(['수신기 · Decoding한 bit',r.de.map((b,i)=>[b,b!=r.a[i]?R:kind(i)])]);
+  if(r.g)L.push([`수신기 · CRC로 나눈 나머지: ${r.ok?'0이라 통과':'오류 발견'}`,r.rem.map(b=>[b,r.ok?G:R])]);
+  L.push(['수신기 · 최종으로 받은 bit'+(r.g?' (CRC를 떼어 냄)':''),r.out.map((b,i)=>[b,b!=r.a[i]?R:B])]);L.forEach((o,i)=>o[0]=i+1+'. '+o[0]);
   let y=0;const rows=L.map(([t,a])=>{const o={t,a,y};y+=1.35+1.1*Math.ceil(a.length/n);return o});return{rows,h:y+.2}};
 const D={
 /* ---- 수학 ---- */
-taylor:{c:[['n','항의 차수',0,9,1,2],['g','함수',['eˣ','sin x']]],p:[{x:[-3.5,3.5],y:[-3,8],xl:'x'}],draw(v,p){
-  const e=v.g==0,F=e?exp:sin,t=x=>{let s=0;for(let k=0;k<=v.n;k++)s+=e?x**k/fact(k):(k%2?(k%4==1?1:-1)*x**k/fact(k):0);return s};
-  p.fn(F,W,3).fn(t,O,2.4).dot(0,F(0),G,5).leg(['원래 함수',W],[v.n+'차까지 더한 근사',O]);
-  return `x = 1에서 원래 값은 ${f(F(1),4)}, 근사값은 ${f(t(1),4)}입니다. 차수를 올리면 맞는 구간이 0에서부터 넓어집니다.`}},
+deriv:{c:[['h','두 점의 거리 h',.02,2.4,.02,1.8],['a','점 A의 위치 a',.4,2,.1,1.2]],p:[{x:[0,5],y:[-.6,6.4],xl:'x',h:320}],draw(v,p){
+  const F=x=>.3*x*x+.4,a=v.a,b=a+v.h,m=.6*a,s=(F(b)-F(a))/v.h,w=1;
+  p.fn(F,B,2.8).ln(a-w,F(a)-m*w,a+2.4,F(a)+m*2.4,R,2.2).ln(a,F(a),b,F(b),O,2.6,'7 5');
+  p.ln(a,F(a),b,F(a),M,1.4).ln(b,F(a),b,F(b),M,1.4);
+  if(v.h>.5)p.txt((a+b)/2,F(a),'h','#ddd','middle',18).txt(b>3?b-.1:b+.1,b>3?F(a)+.35:(F(a)+F(b))/2,'f(a+h) − f(a)','#ddd',b>3?'end':'start',4);
+  p.dot(b,F(b),O,5.5).dot(a,F(a),R,5.5).txt(a-.08,F(a),'A',R,'end',-10).txt(b-.08,F(b),'B',O,'end',-10).leg(['f(x)',B],['A와 B를 잇는 직선',O],['A에서의 접선',R]);
+  return `두 점을 이은 기울기 ${f(s,3)}, 접선의 기울기 f′(a) = ${f(m,3)}. ${v.h<.15?'거의 같아졌습니다. 이 값이 미분입니다.':'h를 0에 가깝게 줄이면 주황 점선이 빨간 접선에 겹칩니다.'}`}},
+chainrule:{c:[['x','x',.1,1.3,.05,.8]],p:[{x:[0,1.5],y:[0,2.2],xl:'x',yl:'z = x²',h:250},{x:[0,2.2],y:[0,8],xl:'z',yl:'y = e^z',h:250}],draw(v,p,q){
+  const x=v.x,z=x*x,y=exp(z),t=(P,F,a,m,c,w)=>P.fn(F,B,2.6).ln(a-w,F(a)-m*w,a+w,F(a)+m*w,c,2.4).dot(a,F(a),c,5.5);
+  t(p,k=>k*k,x,2*x,O,.3);t(q,exp,z,y,G,.4);p.ln(x,0,x,z,M,1.2,'4 4').ln(x,z,1.5,z,M,1.2,'4 4');q.ln(z,0,z,y,M,1.2,'4 4');
+  p.leg(['안쪽의 기울기 2x',O]);q.leg(['바깥의 기울기 e^z',G]);
+  return `x = ${f(x,2)}이면 z = ${f(z,2)}. 안쪽 기울기 ${f(2*x,2)} × 바깥 기울기 ${f(y,2)} = ${f(2*x*y,2)}. 이것이 e^(x²)의 미분입니다.`}},
+riemann:{c:[['N','막대 개수 N',2,80,1,6],['b','끝 위치 b',1.5,6,.1,6]],p:[{x:[0,6.6],y:[0,4.2],xl:'x',yl:'f(x)',h:300}],draw(v,p){
+  const F=x=>1.9+1.5*sin(1.15*x)+.18*x,I=x=>1.9*x-1.5/1.15*cos(1.15*x)+.09*x*x,a=.4,b=v.b,d=(b-a)/v.N;let s=0;
+  for(let i=0;i<v.N;i++){const y=F(a+i*d);s+=y*d;p.box(a+i*d,0,a+(i+1)*d,y,B,.38,v.N<50?B:'')}
+  const T=I(b)-I(a);p.fn(F,W,2.6).vl(a,O).vl(b,O).leg(['f(x)',W],['막대 (넓이 f(x)·dx)',B]);
+  return `막대 ${v.N}개를 더한 넓이 ${f(s,3)}, 정확한 넓이 F(b) − F(a) = ${f(T,3)}, 차이 ${f(abs(s-T),3)}. ${v.N<12?'막대를 늘려 dx를 얇게 해 보세요.':'dx가 얇아질수록 차이가 0에 가까워집니다.'}`}},
+order:{c:[['t','훑은 정도',0,100,1,60,'%']],p:[{x:[0,4.4],y:[0,4.4],xl:'x',yl:'y',h:280},{x:[0,4.4],y:[0,4.4],xl:'x',yl:'y',h:280}],draw(v,p,q){
+  const t=v.t/100*4,tri=(P,c)=>P.fill(x=>x,0,4,c,.14).fn(x=>x,W,2.4);tri(p,T);tri(q,R);
+  if(t>0){p.fill(x=>x,0,t,T,.4);q.add(`<path d="M${q.X(0)} ${q.Y(0)}L${q.X(4)} ${q.Y(0)}L${q.X(4)} ${q.Y(t)}L${q.X(t)} ${q.Y(t)}z" fill="${R}" opacity=".4"/>`)}
+  for(let k=.5;k<=4;k+=.5){if(k<=t+.01){p.ar(k,0,k,k,T,2);if(k<4)q.ar(k,k,4,k,R,2)}}
+  p.txt(1.6,4.1,'① dy 먼저 (세로)','#fff','middle',4).txt(3.1,3.1,'y = x','#ddd','end',-6);q.txt(1.6,4.1,'② dx 먼저 (가로)','#fff','middle',4).txt(3.1,3.1,'y = x','#ddd','end',-6);
+  return v.t==100?'두 방법 모두 같은 삼각형을 빠짐없이 덮었습니다. 그래서 결과가 같습니다.':'왼쪽은 x를 하나 정하고 y를 0부터 x까지, 오른쪽은 y를 하나 정하고 x를 y부터 끝까지 훑습니다. 그림은 x = 4까지만 그렸습니다.'}},
+meanvar:{c:[['m','Mean μ',-4,4,.1,1.5],['s','Variance σ²',.2,6,.1,2],['k','분포',['Gaussian','Uniform (고른 분포)']]],p:[{x:[-8,8],y:[-.2,1],noy:1,xl:'값 x',h:310}],draw(v,p){
+  const d=sqrt(v.s),w=sqrt(3)*d,g=v.k?x=>abs(x-v.m)<=w?1/(2*w):0:x=>pdf(x,v.m,d),g0=v.k?x=>abs(x)<=sqrt(3)?1/(2*sqrt(3)):0:x=>pdf(x),r=rng(12),z=gauss(rng(12)),xs=[];
+  for(let i=0;i<60;i++)xs.push(v.m+(v.k?(2*r()-1)*w:z()*d));
+  p.fill(g,max(-8,v.m-d),min(8,v.m+d),O,.35).fn(g0,M,1.8,'5 4',800).fn(g,B,2.8,'',800).ln(v.m,0,v.m,1,O,2,'5 4').ln(-8,0,8,0,'#666',1.2);
+  p.ar(v.m,-.03,min(8,v.m+d),-.03,O,2).ar(v.m,-.03,max(-8,v.m-d),-.03,O,2).txt(v.m,.94,'μ = '+f(v.m,1),O,v.m>2?'end':'start',4);
+  const j=rng(5);xs.forEach(x=>{const y=-.08-.1*j();if(abs(x)<8)p.dot(x,y,B,2.6,.75)});
+  p.leg(['지금 분포',B],['비교: μ = 0, σ² = 1',M],['μ ± σ',O]);
+  return `Mean은 분포의 가운데 위치 ${f(v.m,1)}, 표준편차 σ = √${f(v.s,1)} = ${f(d,2)}입니다. ${v.s>1.05?'Variance가 1보다 커서 점선보다 넓고 낮게 퍼집니다.':v.s<.95?'Variance가 1보다 작아 점선보다 좁고 높게 모입니다.':'Variance가 1이라 점선과 모양이 같습니다.'} 평균 전력 E[X²] = μ² + σ² = ${f(v.m**2+v.s,2)}.`}},
+timefreq:{c:[['T','시간에서의 길이 T',.4,4,.1,1,' μs'],['k','신호 모양',['네모 펄스','Gaussian 펄스']]],p:[{x:[-3,3],y:[-.3,1.15],xl:'시간 (μs)',h:270},{x:[-4,4],y:[-.3,1.15],xl:'주파수 (MHz)',h:270}],draw(v,p,q){
+  const T=v.T,g=v.k?t=>exp(-PI*t*t/T/T):t=>abs(t)<=T/2?1:0,G2=v.k?x=>exp(-PI*(x*T)**2):x=>abs(x*T)<1e-6?1:sin(PI*x*T)/(PI*x*T),a=v.k?T*.47:T/2,b=v.k?.47/T:1/T;
+  p.fill(g,-3,3,B,.3).fn(g,B,2.6,'',900).ln(-3,0,3,0,'#666',1).ar(0,-.13,a,-.13,W,2).ar(0,-.13,-a,-.13,W,2).txt(0,-.24,f(2*a,2)+' μs','#fff','middle',4);
+  q.fill(x=>max(0,G2(x)),-4,4,O,.3).fn(G2,O,2.6,'',900).ln(-4,0,4,0,'#666',1).ar(0,-.13,min(b,4),-.13,W,2).ar(0,-.13,-min(b,4),-.13,W,2).txt(0,-.24,f(2*b,2)+' MHz','#fff','middle',-1);
+  p.leg(['시간에서 본 신호',B]);q.leg(['주파수에서 본 신호',O]);
+  return `시간 폭 ${f(2*a,2)} μs × 주파수 폭 ${f(2*b,2)} MHz = ${f(4*a*b,2)}. T를 바꿔도 이 곱은 그대로라서, 한쪽이 줄면 다른 쪽이 그만큼 늘어납니다. ${v.k?'폭은 높이가 절반인 곳에서 쟀습니다.':'주파수 폭은 가운데 봉우리가 처음 0이 되는 곳까지입니다.'}`}},
 scale:{c:[['a','배율 a',.5,4,.1,2]],p:[{x:[0,4],y:[0,6.2],xl:'값',yl:'Probability density'}],draw(v,p){
   const g=x=>x>=0&&x<=1?3*x*x:0,h=x=>g(x/v.a)/v.a;p.fill(g,0,1,B,.25).fill(h,0,v.a,O,.3).fn(g,B,2,'',600).fn(h,O,2.6,'',600).leg(['X의 분포 3x²',B],['aX의 분포',O]);
   return `가로로 ${f(v.a,1)}배 늘어나고 높이는 1/${f(v.a,1)}이 됩니다. 넓이는 둘 다 1이고, variance는 ${f(v.a**2,2)}배가 됩니다.`}},
@@ -104,14 +142,32 @@ maxmin:{c:[['N','Random variable 개수 N',1,10,1,3],['k','기준값 k',.1,4,.1,
   return `k = ${f(v.k,1)}일 때 하나가 k보다 작을 확률은 ${pct(F(v.k))}입니다. 가장 큰 값까지 작을 확률은 ${pct(a(v.k))}, 가장 작은 값이 작을 확률은 ${pct(b(v.k))}입니다.`}},
 qfunc:{c:[['x','기준 x',-2,4,.1,1]],p:[{x:[-4,4],y:[0,.45],xl:'표준정규분포 값',yl:'Probability density'}],draw(v,p){
   p.fill(x=>pdf(x),v.x,4,R,.55).fn(x=>pdf(x),W).vl(v.x,R);return `Q(${f(v.x,1)}) = ${pct(Q(v.x))}. 기준을 오른쪽으로 옮길수록 꼬리 넓이가 아주 빠르게 줄어듭니다.`}},
-clt:{c:[['n','더하는 개수 n',1,12,1,2]],p:[{x:[-4,4],y:[0,.6],xl:'표준화한 합',yl:'Probability density'}],draw(v,p){
-  const n=v.n,s=sqrt(n/12),g=z=>{const x=z*s+n/2;if(x<0||x>n)return 0;let t=0;for(let k=0;k<=x;k++)t+=(k%2?-1:1)*comb(n,k)*(x-k)**(n-1);return n==1?s:s*t/fact(n-1)};
-  p.fn(g,O,2.6,'',500).fn(x=>pdf(x),W,1.8,'5 4').leg(['균일분포 '+n+'개의 합',O],['Gaussian',W]);
-  return n==1?'하나일 때는 네모난 균일분포입니다. 개수를 늘려 보세요.':n<4?'벌써 가운데가 볼록해졌습니다.':'원래 모양은 네모인데도 합은 Gaussian과 거의 겹칩니다.'}},
+clt:{c:[['n','더하는 개수 n',1,200,1,30],['k','하나하나의 분포',['주사위 눈 (고른 분포)','동전 (0 또는 1)','지수분포 (한쪽으로 치우침)']]],p:v=>[{x:v.k==2?[0,6]:v.k?[-1,2]:[0,7],y:[0,v.k==2?1.05:v.k?.7:.25],xl:'하나만 뽑은 값',yl:'확률',h:250},{x:[-4,4],y:[0,v.n<3?.75:.5],xl:'표준화한 합',yl:'Probability density',h:250}],draw(v,p,q){
+  const n=v.n,bars=(P,a,w)=>a.forEach(([x,y])=>P.box(x-w/2,0,x+w/2,y,O,.75)),z=q.x1;
+  if(v.k==2){p.fill(x=>exp(-x),0,6,O,.45).fn(x=>exp(-x),O,2.4);let lg=0;for(let i=2;i<n;i++)lg+=Math.log(i);const r=sqrt(n),g=t=>{const x=t*r+n;return x<=0?0:r*exp((n-1)*Math.log(x)-x-lg)};q.fill(g,-4,4,O,.45).fn(g,O,2.4,'',500)}
+  else{const b=v.k?[[0,.5],[1,.5]]:range(1,6,5).map(x=>[x,1/6]);bars(p,b,v.k?.7:.8);let d=[1];for(let i=0;i<n;i++){const e=Array(d.length+b.length-1).fill(0);d.forEach((x,j)=>b.forEach((_,k)=>e[j+k]+=x/b.length));d=e}const sd=sqrt(n*(v.k?.25:35/12)),m=(d.length-1)/2;bars(q,d.map((y,j)=>[(j-m)/sd,y*sd]).filter(a=>abs(a[0])<=z),n<25?.86/sd:1/sd)}
+  q.fn(x=>pdf(x),W,2,'5 4').leg([n+'개를 더한 합',O],['Gaussian',W]);
+  return n==1?'하나일 때는 원래 분포 그대로입니다. n을 늘려 보세요.':n<10?`${n}개만 더해도 가운데가 볼록해지기 시작합니다. 아직은 Gaussian과 차이가 보입니다.`:v.k==2&&n<60?`${n}개를 더하니 종 모양에 가깝지만, 원래 분포가 치우쳐 있어 봉우리가 아직 왼쪽으로 쏠려 있습니다. n을 더 올려 보세요.`:`${n}개를 더하니 Gaussian과 거의 겹칩니다. 원래 분포가 무엇이었는지는 이제 알아볼 수 없습니다.`}},
+ergcap:{c:[['L','겪은 coherence time 개수 L',1,300,1,12],['s','평균 SNR',0,30,1,10,' dB'],['again','채널 새로 뽑기']],p:v=>{const m=Math.ceil(log2(1+lin(v.s)*5));return[{x:[0,30],y:[0,m],xl:'시간 (coherence time)',yl:'순간 rate (bit/s/Hz)',h:260},{x:[1,300],y:[0,m],logx:1,xl:'평균 낸 개수 L',yl:'지금까지의 평균 rate',h:260}]},draw(v,p,q){
+  const S=lin(v.s),C=ergC(S),col=[B,R,G,V,T],end=[],r=rng(31+v.again*17);
+  col.forEach((c,i)=>{let t=0;const a=[],b=[];for(let l=1;l<=300;l++){const x=log2(1+S*-Math.log(1-r()));if(i==0&&l<=30)b.push([l-1,x],[l,x]);t+=x;if(l<=v.L)a.push([l,t/l])}if(i==0)p.pts(b,B,2.2);q.pts(a,c,2);const e=a[a.length-1];q.dot(e[0],e[1],c,4);end.push(e[1])});
+  p.hl(C,O);q.hl(C,O);if(v.L<30)p.vl(v.L,'#888');p.leg(['단말 1의 순간 rate',B],['Ergodic capacity',O]);q.leg(['단말 5개의 시간 평균',B],['Ergodic capacity',O]);
+  const d=Math.max(...end)-Math.min(...end);return `채널을 ${v.L}번 겪은 뒤 다섯 단말의 평균 rate는 ${f(Math.min(...end),2)}~${f(Math.max(...end),2)} bit/s/Hz입니다. ${v.L<20?'아직 단말마다 운이 달라 서로 다릅니다.':d<.35?'다섯 단말이 거의 같은 값에 모였습니다.':'점점 한 값으로 모이고 있습니다.'} Ergodic capacity는 ${f(C,2)}입니다.`}},
+ergjensen:{c:[['s','평균 SNR',-10,30,1,15,' dB']],p:[{x:[-10,30],y:[0,10],xl:'평균 SNR (dB)',yl:'Capacity (bit/s/Hz)',h:290}],draw(v,p){
+  const a=x=>log2(1+lin(x)),b=x=>ergC(lin(x));p.fn(a,W,2.4,'',80).fn(b,O,2.6,'',80).vl(v.s,'#777').dot(v.s,a(v.s),W,5).dot(v.s,b(v.s),O,5).leg(['AWGN: 채널이 변하지 않음',W],['Rayleigh의 ergodic capacity',O]);
+  return `평균 SNR ${v.s} dB에서 AWGN은 ${f(a(v.s),2)}, fading은 ${f(b(v.s),2)} bit/s/Hz로 ${f(a(v.s)-b(v.s),2)}만큼 낮습니다. 평균 SNR이 같아도 채널이 출렁이면 손해입니다.`}},
 ergodic:{c:[['t','평균을 낸 시간',10,400,10,60],['k','과정',['Ergodic','Ergodic이 아님']]],p:[{x:[0,400],y:[-2,2],xl:'시간',yl:'지금까지의 시간 평균'}],draw(v,p){
   [B,R,G,O].forEach((c,i)=>{const g=gauss(rng(i*71+5)),m=v.k?[-1.1,-.3,.6,1.2][i]:0;let s=0;const a=[];for(let t=1;t<=400;t++){s+=m+g();if(t<=v.t)a.push([t,s/t])}p.pts(a,c)});
   p.hl(0,W);return v.k?'표본마다 다른 값으로 모입니다. 한 표본을 오래 봐도 전체 평균(0)을 알 수 없습니다.':'네 표본이 모두 전체 평균(0)으로 모입니다. 하나만 오래 봐도 전체 평균을 알 수 있습니다.'}},
 /* ---- 신호 ---- */
+freqwave:{c:[['f','Frequency f',1,20,1,3,' Hz'],['g','비교할 frequency',1,20,1,6,' Hz']],p:[{x:[0,1],y:[-1.3,1.3],xl:'시간 (초)',h:200},{x:[0,1],y:[-1.3,1.3],xl:'시간 (초)',h:200}],draw(v,p,q){
+  [[p,v.f,B],[q,v.g,O]].forEach(([P,k,c])=>{P.fn(t=>sin(2*PI*k*t),c,2.4,'',900).fill(t=>1.15,0,1/k,c,.12).ar(0,1.16,1/k,1.16,W,1.8);P.leg([`1초에 ${k}번, 한 번에 ${f(1/k,3)}초`,c])});
+  return `파란 파동은 1초에 ${v.f}번, 주황 파동은 ${v.g}번 흔들립니다. ${v.f==v.g?'두 frequency가 같습니다.':`${v.f>v.g?'파란':'주황'} 쪽이 ${f(max(v.f,v.g)/min(v.f,v.g),1)}배 빨라 한 번 흔들리는 시간은 그만큼 짧습니다.`}`}},
+bandview:{c:[['b','Band',BANDS.map(b=>`${b[0]} band (${b[1]}~${b[2]} GHz)`),1],['c','Carrier의 위치',0,100,1,40,'%'],['w','Bandwidth',5,500,5,100,' MHz']],p:v=>[{x:[1,75],y:[0,1],logx:1,noy:1,xl:'Frequency (GHz)',h:150,xt:[1,2,4,8,12,18,27,40,75].map(x=>[x,x])},{x:[BANDS[v.b][1],BANDS[v.b][2]],y:[0,1.3],noy:1,xl:`${BANDS[v.b][0]} band 안을 확대 (GHz)`,h:230}],draw(v,p,q){
+  const col=[T,B,G,O,R,V,'#d98ad0','#c9c34f'],[n,a,b]=BANDS[v.b],w=v.w/1000,c=a+w/2+(b-a-w)*v.c/100;
+  BANDS.forEach(([t,x,y],i)=>{p.box(x,.12,y,.78,col[i],i==v.b?.95:.28).txt(sqrt(x*y),.45,t,'#fff','middle',4)});
+  q.box(a,0,b,1,col[v.b],.14).box(c-w/2,0,c+w/2,1,col[v.b],.85).ln(c,0,c,1.08,W,2,'4 3').txt(c,1.16,`fc = ${f(c,2)} GHz`,W,v.c<20?'start':v.c>80?'end':'middle',4);
+  return `${n} band(${a}~${b} GHz) 안에서 ${f(c,2)} GHz를 중심으로 ${v.w} MHz를 씁니다. 실제로 쓰는 구간은 ${f(c-w/2,3)}~${f(c+w/2,3)} GHz이고, ${n} band 전체의 ${f(w/(b-a)*100,1)}%입니다. 파장은 ${f(29.979/c,1)} cm입니다.`}},
 square:{c:[['n','더하는 사인파 개수',1,25,1,3]],p:[{x:[0,2],y:[-1.5,1.5],xl:'시간 (주기)'},{x:[0,50],y:[0,1.4],xl:'주파수 (몇 배)',yl:'크기'}],draw(v,p,q){
   const k=range(0,v.n-1,max(1,v.n-1)).map(i=>2*round(i)+1).slice(0,v.n);p.pts([[0,0],[0,1],[.5,1],[.5,-1],[1,-1],[1,1],[1.5,1],[1.5,-1],[2,-1],[2,0]],M,1.5,'5 4');
   p.fn(t=>sum(k.map(m=>4/PI/m*sin(2*PI*m*t))),B,2.4,'',700);k.forEach(m=>q.stem(m,4/PI/m,B));p.leg(['목표 사각파',M],['사인파를 더한 결과',B]);
@@ -128,6 +184,15 @@ dft:{c:[['f0','신호 주파수',0,8,.25,3],['N','샘플 개수 N',8,32,8,16]],p
   const x=range(0,v.N-1,v.N-1).map(n=>cos(2*PI*v.f0*round(n)/v.N));p.fn(n=>cos(2*PI*v.f0*n/v.N),'#666',1.5);x.forEach((y,n)=>p.stem(n,y,B));
   for(let k=0;k<v.N;k++){let a=0,b=0;x.forEach((y,n)=>{a+=y*cos(2*PI*k*n/v.N);b-=y*sin(2*PI*k*n/v.N)});q.stem(k,hypot(a,b)/v.N,k<=v.N/2?O:'#8a6a45')}
   return v.f0%1?'주파수가 정수가 아니면 한 칸에 딱 맞지 않아 옆 칸으로 번집니다(leakage).':`k = ${v.f0}${v.f0&&v.f0*2!=v.N?`과 그 거울 위치 k = ${v.N-v.f0}`:''}에만 값이 나타납니다. 실수 신호는 양쪽에 대칭으로 나옵니다.`}},
+fftfly:{c:[['s','계산한 단계',0,3,1,3],['k','따라가 볼 출력 X[k]의 k',0,7,1,1]],p:()=>[{x:[0,innerWidth<700?320:700],y:[-318,0],bare:1,h:330}],draw(v,p){
+  const N=innerWidth<700,C=N?[52,120,188,268]:[80,250,420,610],Y=i=>-40-i*36,rev=[0,4,2,6,1,5,3,7],sup='⁰¹²³',on=[];on[3]=new Set([v.k]);
+  for(let s=3;s>0;s--){const h=2**(s-1);on[s-1]=new Set();on[s].forEach(i=>{on[s-1].add(i);on[s-1].add(i^h)})}
+  ['입력','1단계','2단계','3단계'].forEach((t,i)=>p.txt(C[i],-10,t,i<=v.s?'#fff':'#777','middle',4));
+  for(const pass of[0,1])for(let s=1;s<=3;s++){const h=2**(s-1);for(let i=0;i<8;i++)for(const j of[i,i^h]){const hot=s<=v.s&&on[s].has(i);if(+hot==pass)p.ln(C[s-1]+4,Y(j),C[s]-4,Y(i),hot?O:s<=v.s?B:'#3d3d3d',hot?2.4:1.3)}}
+  for(let s=1;s<=3;s++){const h=2**(s-1);for(let i=0;i<8;i++)if(i&h)p.txt(C[s-1]+(N?8:12),Y(i)-12,'W₈'+sup[(i%h)*(4/h)],s<=v.s?G:'#666','start',4)}
+  for(let c=0;c<4;c++)for(let i=0;i<8;i++)p.dot(C[c],Y(i),c>v.s?'#555':on[c].has(i)?O:B,4);
+  rev.forEach((n,i)=>{p.txt(C[0]-9,Y(i),`x[${n}]`,n%2?R:T,'end',4);p.txt(C[3]+9,Y(i),`X[${i}]`,v.s==3?i==v.k?O:'#fff':'#666','start',4)});
+  return ['먼저 순서를 바꿉니다. 짝수 번째와 홀수 번째로 나누기를 끝까지 반복하면 0, 4, 2, 6, 1, 5, 3, 7 순서가 됩니다.','두 개씩 묶어 크기 2인 DFT를 네 번 합니다.','크기 2인 결과를 둘씩 합쳐 크기 4인 DFT 두 개를 만듭니다. 위쪽 네 줄이 짝수 샘플의 E, 아래쪽 네 줄이 홀수 샘플의 O입니다.',`마지막으로 E와 O를 합칩니다. X[${v.k%4}] = E[${v.k%4}] + W₈${sup[v.k%4]}·O[${v.k%4}], X[${v.k%4+4}] = E[${v.k%4}] − W₈${sup[v.k%4]}·O[${v.k%4}]. 같은 두 값을 한 번 더 쓰므로 출력 두 개가 한꺼번에 나옵니다.`][v.s]}},
 fftcount:{c:[['m','크기 N = 2의',3,12,1,6,'제곱']],p:[{x:[8,4096],y:[10,3e7],logx:1,logy:1,xl:'N',yl:'곱셈 횟수'}],draw(v,p){
   const N=2**v.m;p.fn(x=>x*x,R).fn(x=>x/2*log2(x),G).dot(N,N*N,R,5).dot(N,N/2*v.m,G,5).leg(['DFT를 그대로',R],['FFT',G]);
   return `N = ${N}이면 DFT는 ${(N*N).toLocaleString()}번, FFT는 ${(N/2*v.m).toLocaleString()}번 곱합니다. 약 ${round(N*N/(N/2*v.m))}배 차이입니다.`}},
@@ -151,12 +216,12 @@ ber:{c:[['s','평균 SNR',0,30,1,10,' dB'],['L','Diversity 가지 수 L',1,4,1,1
   const a=s=>Q(sqrt(2*lin(s))),r=L=>s=>rayBer(lin(s),L);p.fn(a,W,2,'5 4').fn(r(1),R);if(v.L>1)p.fn(r(v.L),G,2.6);p.vl(v.s,'#777').dot(v.s,max(1e-6,a(v.s)),W,4).dot(v.s,r(v.L)(v.s),v.L>1?G:R,5);
   p.leg(['Noise만 있을 때 (AWGN)',W],['Rayleigh fading',R],...(v.L>1?[['Rayleigh + MRC '+v.L+'개',G]]:[]));
   return `SNR ${v.s} dB에서 AWGN은 ${pct(a(v.s))}, Rayleigh는 ${pct(r(1)(v.s))}입니다.`+(v.L>1?` 안테나 ${v.L}개를 MRC로 합치면 ${pct(r(v.L)(v.s))}까지 줄어듭니다.`:' L을 늘려 보세요.')}},
-chain:{c:[['m','보낼 bit (눌러서 바꾸기)','bits',v=>v.m.map(b=>[b,''])],['g','CRC',['없음','CRC 3 bit (D³ + D + 1)','CRC 6 bit (D⁶ + D⁵ + 1, 5G)'],1],['k','Channel coding',['없음','3번 반복','Hamming (7,4)'],2],['again','다시 보내기 (noise 새로 뽑기)']],
+chain:{c:[['m','보낼 bit (눌러서 바꾸기)','bits',v=>v.m.map(b=>[b,''])],['g','CRC',['없음','CRC 3 bit (D³ + D + 1)','CRC 6 bit (D⁶ + D⁵ + 1, 5G)'],1],['k','Channel coding',['없음','3번 반복','Hamming (7,4)'],2],['n','Noise variance σ²',0,2,.05,.4],['again','다시 보내기 (noise 새로 뽑기)']],
  init:{m:[1,0,1,1,0,0,1,0]},p:v=>{const r=linkSim(v),n=innerWidth<700?14:21;return[{x:[-.6,n-.4],y:[-linkRows(r,n).h,0],bare:1,h:linkRows(r,n).h*21},{x:[-2,2],y:[-2,2],eq:1,xl:'I',yl:'Q',h:innerWidth<700?250:300}]},draw(v,p,q){
   const r=linkSim(v),n=innerWidth<700?14:21,cw=(p.X(1)-p.X(0))*.44;
   for(const o of linkRows(r,n).rows){p.txt(-.5,-o.y-.6,o.t,'#e6e6e6','start',4);o.a.forEach(([b,c],i)=>{const x=p.X(i%n),y=p.Y(-o.y-1.55-1.1*floor(i/n)),w=min(cw,11);p.add(`<rect x="${f(x-w,1)}" y="${f(y-10,1)}" width="${f(2*w,1)}" height="20" rx="3" fill="${c}" fill-opacity=".28" stroke="${c}"/><text x="${f(x,1)}" y="${f(y+4.5,1)}" text-anchor="middle" class="t" fill="#fff">${b}</text>`)})}
   q.ln(0,-2,0,2,'#666').ln(-2,0,2,0,'#666');r.y.forEach(([a,b,bad])=>q.dot(a,b,bad?R:B,4.5,.9));for(const a of[-1,1])for(const b of[-1,1])q.dot(a/sqrt(2),b/sqrt(2),W,4);q.leg(['보낸 위치',W],['도착한 위치',B],['잘못 판정',R]);
-  const e=r.rx.filter((b,i)=>b!=r.tx[i]).length,z=r.out.filter((b,i)=>b!=v.m[i]).length,A=`보낸 ${r.tx.length} bit 중 ${e}개가 noise 때문에 뒤집혔습니다. `,K=v.k?(z||r.left?'Channel coding으로도 다 고치지 못했습니다. ':e?'Channel coding이 모두 고쳤습니다. ':''):'';
+  const e=r.rx.filter((b,i)=>b!=r.tx[i]).length,z=r.out.filter((b,i)=>b!=v.m[i]).length,A=(v.n?`σ² = ${f(v.n,2)}이면 SNR은 ${f(-dB(v.n),1)} dB입니다. `:'Noise가 없어 보낸 위치에 그대로 도착합니다. ')+`보낸 ${r.tx.length} bit 중 ${e}개가 뒤집혔습니다. `,K=v.k?(z||r.left?'Channel coding으로도 다 고치지 못했습니다. ':e?'Channel coding이 모두 고쳤습니다. ':''):'';
   return A+K+(v.g?(r.ok?(z?'그런데 CRC가 통과해서 틀린 줄 모릅니다!':'CRC도 통과했습니다. 받은 bit가 보낸 bit와 같습니다.'):'CRC가 맞지 않아 오류를 알아챘습니다. 다시 보내 달라고 요청합니다.'):z?`받은 bit ${z}개가 틀렸지만, CRC가 없어 틀린 줄 모릅니다.`:'받은 bit가 맞지만, CRC가 없어 맞는지 확인할 수는 없습니다.')}},
 crc:{c:[['g','Generator polynomial',['D³ + D + 1  (1011)','D⁴ + D + 1  (10011)','D⁶ + D⁵ + 1  (1100001, 5G)']],['m','보낼 bit (눌러서 바꾸기)','bits',v=>v.m.map(b=>[b,''])],['e','받은 bit (눌러서 틀리게 만들기)','bits',v=>{const L=CRCG[v.g].length-1,t=[...v.m,...crcDiv([...v.m,...Array(L).fill(0)],CRCG[v.g]).rem];return t.map((b,i)=>[b^(v.e[i]||0),(v.e[i]?'bad':'')+(i>=8?' tail':'')])}]],
  init:{m:[1,1,0,1,0,0,1,1],e:Array(14).fill(0)},p:v=>{const L=CRCG[v.g].length-1,z=Array(L).fill(0),a=crcDiv([...v.m,...z],CRCG[v.g]),t=[...v.m,...a.rem].map((b,i)=>b^v.e[i]),n=8+L;return[a,crcDiv(t,CRCG[v.g])].map(d=>({x:[-.7,n-.3],y:[-(d.steps.length*2+2.1),.6],bare:1,h:30+(d.steps.length*2+2.4)*18}))},draw(v,p,q){
@@ -172,12 +237,50 @@ mapml:{c:[['p','+1을 보낼 확률',.05,.95,.05,.7],['s','Noise 표준편차',.
 lmmse:{c:[['h','채널 h',.1,1.5,.05,.5],['n','Noise 전력 σ²',.02,1,.02,.3]],p:v=>[{x:[0,min(10,2.2/v.h)],y:[0,2.2],xl:'곱하는 값 w',yl:'오차 전력'}],draw(v,p){
   const a=w=>(w*v.h-1)**2,b=w=>w*w*v.n,m=v.h/(v.h**2+v.n),z=1/v.h;p.fn(a,B,1.8).fn(b,R,1.8).fn(w=>a(w)+b(w),W,2.8).vl(z,O).vl(m,G).dot(m,a(m)+b(m),G,5).dot(z,b(z),O,5);
   p.leg(['신호 왜곡',B],['커진 noise',R],['둘의 합',W],['ZF',O],['LMMSE',G]);return `ZF는 w = ${f(z)}이고 오차 ${f(b(z),3)}, LMMSE는 w = ${f(m)}이고 오차 ${f(a(m)+b(m),3)}입니다. h가 작을수록 차이가 커집니다.`}},
+repvote:{c:[['p','한 번 보낼 때 틀릴 확률',1,40,1,15,'%'],['n','반복 횟수 n',1,15,2,3]],p:[{x:[0,16],y:[0,.42],xl:'반복 횟수 n',yl:'다수결 후 틀릴 확률',h:270}],draw(v,p){
+  const P=v.p/100,e=n=>{let t=0;for(let k=(n+1)/2;k<=n;k++)t+=comb(n,k)*P**k*(1-P)**(n-k);return t};
+  p.hl(P,'#888');for(let n=1;n<=15;n+=2)p.box(n-.6,0,n+.6,e(n),n==v.n?O:B,n==v.n?1:.5);
+  p.txt(v.n,e(v.n),pct(e(v.n)),O,'middle',-9);
+  return v.n==1?`반복하지 않으면 틀릴 확률은 그대로 ${pct(P)}입니다.`:`${v.n}번 가운데 ${(v.n+1)/2}번 이상 틀려야 다수결이 틀립니다. 틀릴 확률이 ${pct(P)}에서 ${pct(e(v.n))}로 줄지만, 속도는 1/${v.n}이 됩니다.`}},
+interleave:{c:[['k','보내는 순서',['Interleaving 없음','Interleaving 사용'],1],['q','골의 위치',0,22,1,8],['w','골에 빠진 subcarrier 수',1,12,1,4]],p:()=>[{x:[0,24],y:[0,1.5],bare:1,h:210},{x:[0,24],y:[-.2,4.6],bare:1,h:210}],draw(v,p,q){
+  const col=[B,G,V,T,O,'#d98ad0','#c9c34f','#9aa7b5'],a=min(v.q,24-v.w),b=a+v.w,m=(a+b)/2,H=x=>1.12-.9*exp(-(((x-m)/(v.w/2*1.12))**6)),src=i=>v.k?[i%8,floor(i/8)]:[floor(i/3),i%3],bad=i=>i>=a&&i<b,err=Array(8).fill(0);
+  p.box(a,.12,b,1.42,R,.16);
+  for(let i=0;i<24;i++){const[c]=src(i);p.box(i+.08,.12,i+.92,.12+H(i+.5)*.8,col[c],bad(i)?.45:.75).txt(i+.5,.2,c+1,'#fff','middle',2)}
+  p.fn(x=>.12+H(x),W,2,'',400).txt(m,1.34,'골','#ff9aa6','middle',4).txt(12,0,'주파수 (subcarrier 24개)','#bbb','middle',-1);
+  for(let i=0;i<24;i++){const[c,j]=src(i),x=4+c*2.45,y=3.2-j*.95,e=bad(i);err[c]+=e;q.box(x+.12,y-.38,x+2.3,y+.38,e?R:col[c],e?.9:.55);q.txt(x+1.21,y,e?'✕':'○','#fff','middle',4)}
+  ['첫째','둘째','셋째'].forEach((t,j)=>q.txt(3.7,3.2-j*.95,t,'#ccc','end',4));q.txt(3.7,4.15,'Bit','#ccc','end',4);q.txt(3.7,.25,'다수결','#ccc','end',4);
+  err.forEach((e,c)=>{const x=5.21+c*2.45;q.txt(x,4.15,c+1,col[c],'middle',4);q.txt(x,.25,e>1?'✕':'○',e>1?'#ff9aa6':'#7fdc9f','middle',4)});
+  const n=err.filter(e=>e>1).length;
+  return (v.k?'같은 bit 세 개를 8칸씩 떨어뜨려 실었습니다. ':'같은 bit 세 개를 나란히 실었습니다. ')+(n?`Bit ${n}개는 셋 중 둘 이상이 틀려 다수결로도 고치지 못합니다.`:'셋 중 하나만 틀린 bit는 다수결로 모두 고칩니다.')+(v.k&&n?' 골이 떨어뜨린 간격 8칸보다 넓으면 interleaving을 해도 부족합니다.':'')}},
 repeat:{c:[['n','같은 신호를 더한 횟수',1,8,1,2]],p:[{x:[0,3],y:[0,66],yl:'한 번 보낸 신호 전력 = 1',xt:[[.5,'신호 전력'],[1.5,'Noise 전력'],[2.5,'SNR']]}],draw(v,p){
   [[v.n**2,B],[v.n,R],[v.n,G]].forEach(([y,c],i)=>p.box(i+.25,0,i+.75,y,c).txt(i+.5,y,'×'+y,c,'middle',-6));return `신호는 방향이 같아 크기가 ${v.n}배, 전력이 ${v.n**2}배가 됩니다. Noise는 제각각이라 전력이 ${v.n}배만 됩니다. SNR은 ${v.n}배(${f(dB(v.n),1)} dB) 좋아집니다.`}},
-rate:{c:[['m','Modulation',['BPSK','QPSK','16-QAM','64-QAM'],3],['r','Code rate',['1/2','2/3','3/4'],2],['cp','CP 길이',.4,1.6,.4,.8,' μs'],['o','헤더와 재전송으로 잃는 비율',0,80,5,60,'%']],p:[{x:[0,75],y:[0,3],noy:1,h:190,xl:'Mbps'}],draw(v,p){
-  const b=[1,2,4,6][v.m],c=[1/2,2/3,3/4][v.r],s=48*b/(3.2+v.cp),d=s*c,t=d*(1-v.o/100);[[s,B,'부호화된 bit'],[d,O,'Data rate'],[t,G,'Throughput']].forEach(([x,k,n],i)=>p.box(0,2.15-i,x,2.75-i,k).txt(.8,2.45-i,`${n} ${f(x,1)}`,x>28?'#000':'#fff','start',4));
-  return `데이터 subcarrier 48개 × ${b} bit × code rate ${['1/2','2/3','3/4'][v.r]} ÷ ${f(3.2+v.cp,1)} μs = ${f(d,1)} Mbps. 실제로 쓸 수 있는 속도는 ${f(t,1)} Mbps입니다.`}},
+stack:{c:[],p:()=>innerWidth<700?[{x:[0,300],y:[-452,0],bare:1,h:460}]:[{x:[0,700],y:[-318,0],bare:1,h:330}],draw(v,p){
+  const N=innerWidth<700,k=(p.X(1)-p.X(0)),cx=N?[52,248]:[52,648],bw=N?92:84,bh=34,A='#8fb8d8',box=(x,y,t,c=B,w=bw)=>{p.add(`<rect x="${f(p.X(x-w/2),1)}" y="${f(p.Y(y)-bh/2,1)}" width="${f(w*k,1)}" height="${bh}" rx="7" fill="${c}" fill-opacity=".2" stroke="${c}"/>`);p.txt(x,y,t,'#fff','middle',4)};
+  const note=(x,y,t,c,a='start')=>t.forEach((s,i)=>p.txt(x,y-i*17,s,c,a,4));
+  const up=['TCP','IP','Link layer ARQ','MAC'],L=N?104:104;
+  up.forEach((t,i)=>{for(const s of[0,1]){box(cx[s],-22-i*54,t,V,L);if(i<3)s?p.ar(cx[s],-22-(i+1)*54+18,cx[s],-22-i*54-20,A,1.6):p.ar(cx[s],-22-i*54-18,cx[s],-22-(i+1)*54+20,A,1.6)}});
+  if(N){const y=[-250,-304,-358,-425];['FEC','OFDM','CP 추가'].forEach((t,i)=>{box(cx[0],y[i],t,[O,B,B][i],L);p.ar(cx[0],(i?y[i-1]:-184)-18,cx[0],y[i]+20,A,1.6)});['Decode','Demodulation','CP 제거'].forEach((t,i)=>{box(cx[1],y[i],t,[O,B,B][i],L);p.ar(cx[1],y[i]+18,cx[1],(i?y[i-1]:-184)-20,A,1.6)});box(150,y[3],'Channel',R,92);p.ln(cx[0],y[2]-18,cx[0],y[3],A,1.6).ar(cx[0],y[3],101,y[3],A,1.6).ln(199,y[3],cx[1],y[3],A,1.6).ar(cx[1],y[3],cx[1],y[2]-20,A,1.6);
+    [[-217,O,'Data rate'],[-277,V,'Coded bit rate'],[-388,G,'Symbol rate']].forEach(([y,c,t])=>{p.dot(cx[0],y,c,5);p.ln(cx[0]+6,y,cx[0]+46,y,c,1.4,'3 3');p.txt(cx[0]+50,y,t,c,'start',4)})}
+  else{const y=-250,xs=[52,152,252,352,452,556,648],w=[84,74,74,84,80,104,78];['FEC','OFDM','CP 추가','Channel','CP 제거','Demodulation','Decode'].forEach((t,i)=>{box(xs[i],y,t,i==3?R:i==0||i==6?O:B,w[i]);if(i)p.ar(xs[i-1]+w[i-1]/2+1,y,xs[i]-w[i]/2-2,y,A,1.6)});p.ar(52,-202,52,-230,A,1.6).ar(648,-232,648,-204,A,1.6);
+    p.dot(52,-216,O,5).ln(58,-216,112,-216,O,1.4,'3 3');note(118,-216,['Data rate'],O);
+    p.dot(104,y,V,5).ln(104,y-6,104,-284,V,1.4,'3 3');note(104,-296,['Coded bit rate'],V,'middle');
+    p.dot(299,y,G,5).ln(299,y-6,299,-284,G,1.4,'3 3');note(299,-296,['Symbol rate'],G,'middle');
+    note(116,-24,['계층마다 header가 붙는다'],'#c9bfff');note(584,-130,['틀린 packet은 다시 보낸다'],'#c9bfff','end');note(584,-184,['Header를 확인한다'],'#c9bfff','end')}
+  return '왼쪽이 송신기, 오른쪽이 수신기입니다. Data rate는 FEC에 들어가기 전, coded bit rate는 FEC가 여분을 붙인 뒤, symbol rate는 CP까지 붙여 내보낼 때의 속도입니다. Throughput은 맨 위 TCP에서 본 속도입니다.'}},
+rate:{c:[['m','Modulation',['BPSK','QPSK','16-QAM','64-QAM'],3],['r','Code rate',['1/2','2/3','3/4'],2],['cp','CP 길이',.4,1.6,.4,.8,' μs']],p:[{x:[0,75],y:[0,2],noy:1,h:150,xl:'Mbps'}],draw(v,p){
+  const b=[1,2,4,6][v.m],c=[1/2,2/3,3/4][v.r],s=48*b/(3.2+v.cp),d=s*c;[[s,V,'Coded bit rate'],[d,O,'Data rate']].forEach(([x,k,n],i)=>p.box(0,1.15-i,x,1.75-i,k).txt(.8,1.45-i,`${n} ${f(x,1)}`,x>28?'#000':'#fff','start',4));
+  return `Symbol rate는 ${f(3.2+v.cp,1)} μs마다 1개, 곧 초당 ${round(1e6/(3.2+v.cp)).toLocaleString()}개입니다. 데이터 subcarrier 48개 × ${b} bit × code rate ${['1/2','2/3','3/4'][v.r]} ÷ ${f(3.2+v.cp,1)} μs = ${f(d,1)} Mbps.`}},
+tput:{c:[['h','Header가 차지하는 비율',0,60,1,25,'%'],['m','MAC contention (충돌)',0,60,1,35,'%'],['a','ARQ 재전송',0,60,1,20,'%'],['t','TCP 재전송',0,30,1,5,'%']],p:[{x:[0,58],y:[0,5],noy:1,h:270,xl:'Mbps'}],draw(v,p){
+  let x=54;const L=[['Data rate',x,O]];for(const[k,n]of[['h','Header를 빼면'],['m','Contention을 빼면'],['a','ARQ 재전송을 빼면'],['t','TCP 재전송을 빼면 = Throughput']]){x*=1-v[k]/100;L.push([n,x,k=='t'?G:B])}
+  L.forEach(([n,y,c],i)=>p.box(0,4.12-i,y,4.88-i,c,i==0||i==4?1:.55).txt(.7,4.5-i,n,'#fff','start',4).txt(57.5,4.5-i,f(y,1),'#fff','end',4));
+  return `54 Mbps × ${f(1-v.h/100)} × ${f(1-v.m/100)} × ${f(1-v.a/100)} × ${f(1-v.t/100)} = ${f(x,1)} Mbps. 최대 속도의 ${f(x/.54,0)}%만 사용자에게 전달됩니다.`}},
 /* ---- 채널 ---- */
+fspl:{c:[['d','거리 d',100,36000,100,600,' km'],['q','Carrier frequency f',.5,40,.5,2,' GHz']],p:[{x:[100,40000],y:[120,220],logx:1,xl:'거리 (km)',yl:'Free space path loss (dB)',h:290}],draw(v,p){
+  const L=(d,q)=>20*log10(d)+20*log10(q)+92.45,l=L(v.d,v.q);
+  p.fn(d=>L(d,2),M,1.8,'5 4').fn(d=>L(d,v.q),B,2.8).vl(v.d,'#777').dot(v.d,l,O,6);
+  if(v.d*2<=40000)p.dot(v.d*2,l+20*log10(2),G,5);
+  p.leg([`${v.q} GHz`,B],['비교: 2 GHz',M],['지금 거리',O],['거리 2배 (+6 dB)',G]);
+  return `파장은 ${f(29.9792/v.q,1)} cm이고, ${v.d.toLocaleString()} km에서 손실은 ${f(l,1)} dB입니다. 거리나 주파수가 2배가 될 때마다 6 dB씩 커집니다.`}},
 pathloss:{c:[['n','Path loss 지수',2,5,.1,3],['s','Shadowing 표준편차',0,12,1,6,' dB']],p:[{x:[10,1000],y:[-160,-20],logx:1,xl:'거리 (m)',yl:'수신 전력 (dB)'}],draw(v,p){
   const g=gauss(rng(3)),a=d=>-20-10*v.n*log10(d/10)-10;let s=0;const q=range(1,3,220).map(k=>{s=.93*s+sqrt(1-.93**2)*g();return[10**k,a(10**k)+v.s*s]}),r=range(1,3,700).map((k,i)=>{const u=q[min(220,floor(i/700*220))];return[10**k,u[1]+dB(-Math.log(1-rng(i+50)())+.01)*.8]});
   p.pts(r,'#5b5b5b',1).pts(q,O,2).fn(a,W,2.4,'6 4').leg(['거리만 (path loss)',W],['+ shadowing',O],['+ multipath',M]);return `거리가 10배가 되면 평균 ${f(10*v.n,0)} dB 줄어듭니다. 자유공간은 지수가 2, 건물이 많은 곳은 4 정도입니다.`}},
@@ -249,8 +352,6 @@ papr:{c:[['N','Subcarrier 개수',4,128,4,32],['m','방식',['OFDM','DFT-s-OFDM'
   const M1=min(1024,N*8),z=range(0,1,M1).map(t=>{let x=0,y=0;a.forEach(([c,d],k)=>{const w=2*PI*k*t;x+=c*cos(w)-d*sin(w);y+=c*sin(w)+d*cos(w)});return[t,(x*x+y*y)/(2*N)]}),P=max(...z.map(q=>q[1]))/(sum(z.map(q=>q[1]))/z.length);p.fill(t=>z[round(t*M1)][1],0,1,B,.3).pts(z,B,1.6).hl(1,W).hl(P,R);
   return `PAPR = ${f(P,1)}배 (${f(dB(P),1)} dB). ${v.m?'먼저 DFT로 퍼뜨리면 봉우리가 낮아집니다.':'Subcarrier의 phase가 우연히 맞는 순간 봉우리가 생깁니다. DFT-s-OFDM으로 바꿔 보세요.'}`}},
 /* ---- 정보이론 ---- */
-relay:{c:[['a','첫째 구간 SNR',0,30,1,20,' dB'],['b','둘째 구간 SNR',0,30,1,10,' dB']],p:[{x:[0,4],y:[0,32],yl:'SNR (dB)',xt:[[.5,'S→R'],[1.5,'R→D'],[2.5,'AF'],[3.5,'DF']]}],draw(v,p){
-  const a=lin(v.a),b=lin(v.b),A=a*b/(a+b+1),F=min(a,b);[[v.a,M],[v.b,M],[max(0,dB(A)),O],[dB(F),B]].forEach(([y,c],i)=>p.box(i+.2,0,i+.8,y,c).txt(i+.5,y,f(y,1),'#fff','middle',-6));return `전체 성능은 나쁜 구간(${v.a<v.b?'첫째':v.a>v.b?'둘째':'같음'})에 묶입니다. AF는 noise까지 함께 키우므로 DF보다 ${f(dB(F/A),1)} dB 낮습니다.`}},
 entropy:{c:[['p','앞면이 나올 확률',0,1,.01,.5]],p:[{x:[0,1],y:[0,1.08],xl:'앞면이 나올 확률 p',yl:'Entropy (bit)'}],draw(v,p){
   const H=x=>x<=0||x>=1?0:-x*log2(x)-(1-x)*log2(1-x);p.fn(H,B).vl(v.p,'#777').dot(v.p,H(v.p),O,6);return `H = ${f(H(v.p),3)} bit. ${v.p==.5?'가장 예측하기 어려울 때 1 bit로 최대입니다.':v.p==0||v.p==1?'결과를 이미 알기 때문에 정보가 없습니다.':'한쪽으로 쏠릴수록 예측이 쉬워 정보가 줄어듭니다.'}`}},
 capacity:{c:[['s','SNR',-10,40,1,10,' dB'],['w','Bandwidth',1,100,1,20,' MHz']],p:[{x:[-10,40],y:[0,14],xl:'SNR (dB)',yl:'bit/s/Hz'}],draw(v,p){

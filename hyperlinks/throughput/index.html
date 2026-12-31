@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
-<link rel="stylesheet" href="../../style.css?v=5">
+<link rel="stylesheet" href="../../style.css?v=6">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
 </script>
@@ -37,39 +37,48 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$
 <main class="wrap note">
   <aside>
     <h2>Contents</h2>
-    <ul><li><a href="#s1">세 가지 속도</a></li><li><a href="#s2">계산해 보기</a></li></ul>
+    <ul><li><a href="#s1">세 가지 속도</a></li><li><a href="#s2">데이터가 지나가는 길</a></li><li><a href="#s3">Data rate 계산하기</a></li><li><a href="#s4">Throughput 계산하기</a></li></ul>
     <h2>디지털 통신</h2>
-    <ul><li><a href="../digital-link/">디지털 통신의 흐름</a></li><li><a href="../modulation/">Modulation: BPSK, QPSK, QAM</a></li><li><a href="../noise/">Noise와 SNR</a></li><li><a href="../ber/">Bit error rate (BER)</a></li><li><a href="../detection/">Detection: ML, MAP, ZF, LMMSE</a></li><li><a href="../crc/">CRC: 틀렸는지 확인하는 꼬리표</a></li><li><a href="../channel-coding/">Channel coding과 반복</a></li><li><a href="../throughput/" aria-current=page>Data rate와 Throughput</a></li></ul>
+    <ul><li><a href="../digital-link/">디지털 통신의 흐름</a></li><li><a href="../modulation/">Modulation: BPSK, QPSK, QAM</a></li><li><a href="../noise/">Noise와 SNR</a></li><li><a href="../ber/">Bit error rate (BER)</a></li><li><a href="../detection/">Detection: ML, MAP, ZF, LMMSE</a></li><li><a href="../channel-coding/">Channel coding</a></li><li><a href="../throughput/" aria-current=page>Data rate와 Throughput</a></li></ul>
     <h2>Author</h2>
     <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
   </aside>
   <article data-note="throughput">
 <p class="lead">광고에 적힌 속도와 실제 속도가 다른 이유. 20 MHz OFDM에서 54 Mbps가 나오는 계산을 막대로 바꿔 봅니다.</p>
 <h2 id="s1">세 가지 속도</h2>
-<ul><li><strong>Bandwidth</strong>: 쓰는 주파수의 폭 (Hz). 길의 너비입니다.</li><li><strong>Data rate</strong>: 물리계층이 보내는 정보 bit의 속도. 길에서 차가 달리는 속도입니다.</li><li><strong>Throughput</strong>: 헤더와 재전송을 뺀, 사용자가 실제로 받는 속도입니다.</li></ul>
-<figure><ol class="flow"><li>앱 데이터</li><li>TCP 헤더</li><li>IP 헤더</li><li>MAC 헤더</li><li><a class="w" href="../channel-coding/" data-n="channel-coding">Channel coding</a></li><li><a class="w" href="../ofdm/" data-n="ofdm">OFDM</a></li></ol><figcaption>그림 1. 계층을 지날 때마다 제어 정보가 붙어 실제 데이터의 비율이 줄어듭니다.</figcaption></figure>
-<h2 id="s2">계산해 보기</h2>
+<ul><li><strong><a class="w" href="../frequency/" data-n="frequency">Bandwidth</a></strong>: 쓰는 주파수의 폭 (Hz). 길의 너비입니다.</li><li><strong>Data rate</strong>: 물리계층이 보내는 정보 bit의 속도. Header는 빼지 않은 값입니다.</li><li><strong>Throughput</strong>: Header와 재전송을 뺀, 사용자가 실제로 받는 속도입니다.</li></ul>
+<h2 id="s2">데이터가 지나가는 길</h2>
+<p>데이터는 TCP에서 아래로 내려가 <a class="w" href="../fading/" data-n="fading">채널</a>을 지나고, 받는 쪽에서 다시 TCP로 올라갑니다. <strong>어디에서 재느냐</strong>에 따라 속도의 이름이 달라집니다.</p>
+<figure class="demo"><div data-demo="stack"></div><figcaption>그림 1. 송신기에서 수신기까지의 길과 세 가지 rate를 재는 곳.</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>이름</th><th>재는 곳</th><th>뜻</th></tr></thead><tbody><tr><td>Data rate</td><td>FEC 앞</td><td>정보 bit의 속도</td></tr><tr><td>Coded bit rate</td><td>FEC 뒤</td><td><a class="w" href="../channel-coding/" data-n="channel-coding">Redundancy</a>까지 더한 bit의 속도</td></tr><tr><td>Symbol rate</td><td><a class="w" href="../ofdm/#cp" data-n="ofdm">CP</a>를 붙인 뒤</td><td><a class="w" href="../ofdm/" data-n="ofdm">OFDM</a> symbol을 내보내는 속도</td></tr></tbody></table></div>
+<p>FEC(forward error correction)는 <a class="w" href="../channel-coding/" data-n="channel-coding">channel coding</a>의 다른 이름입니다. MAC과 link layer는 <a class="w" href="../channel-coding/#crc" data-n="channel-coding">틀린 packet을 찾아 다시 보냅니다</a>(ARQ).</p>
+<h2 id="s3">Data rate 계산하기</h2>
 <p>Bandwidth 20 MHz를 subcarrier 64개로 나눈 OFDM을 봅니다. 데이터에는 48개를 씁니다.</p>
 <ul><li>Subcarrier 간격은 20 MHz ÷ 64 = 312.5 kHz</li><li>Symbol 길이는 1 ÷ 312.5 kHz = 3.2 μs, 여기에 <a class="w" href="../ofdm/#cp" data-n="ofdm">CP</a> 0.8 μs를 더해 4 μs</li><li>Symbol 하나에 48 × 6 bit(<a class="w" href="../modulation/" data-n="modulation">64-QAM</a>) × 3/4 = 216 bit</li></ul>
 $$\frac{216\ \text{bit}}{4\ \mu s}=54\ \text{Mbps}$$
-<figure class="demo"><div data-demo="rate"></div><figcaption>그림 2. 조건을 바꿔 가며 계산하는 전송 속도</figcaption></figure>
-<p>최대 54 Mbps여도 실제로는 20 Mbps 정도만 나오는 일이 흔합니다. 헤더, 채널이 나빠 생기는 <a class="w" href="../crc/" data-n="crc">재전송</a>, 다른 사용자와의 충돌 때문입니다.</p>
+<figure class="demo"><div data-demo="rate"></div><figcaption>그림 2. 조건을 바꿔 가며 계산하는 coded bit rate와 data rate</figcaption></figure>
+<h2 id="s4">Throughput 계산하기</h2>
+<p>54 Mbps에서 새어 나가는 것을 하나씩 뺍니다.</p>
+$$\text{Throughput}=(1-p_{TCP})(1-p_{ARQ})(1-p_{MAC})\,\frac{N_{data}}{N_{header}+N_{data}}\times\text{Data rate}$$
+<div class="scroll"><table><thead><tr><th>항</th><th>줄어드는 까닭</th></tr></thead><tbody><tr><td>\(p_{TCP}\)</td><td>TCP가 다시 보내는 비율</td></tr><tr><td>\(p_{ARQ}\)</td><td>채널이 나빠 <a class="w" href="../channel-coding/#crc" data-n="channel-coding">다시 보내는</a> 비율</td></tr><tr><td>\(p_{MAC}\)</td><td>다른 사용자와 부딪혀(contention) 못 쓰는 비율</td></tr><tr><td>\(N_{data}/(N_{header}+N_{data})\)</td><td>보낸 것 가운데 header를 뺀 진짜 데이터의 비율</td></tr></tbody></table></div>
+<figure class="demo"><div data-demo="tput"></div><figcaption>그림 3. 하나씩 뺄 때마다 줄어드는 속도. 비율은 20 Mbps가 나오도록 고른 예시입니다.</figcaption></figure>
+<p>최대 54 Mbps여도 실제로는 20 Mbps 정도만 나오는 일이 흔합니다.</p>
 <!-- related -->
 <section class="related">
 <h2>이어서 읽기</h2>
 <h3>이 글에서 나온 주제</h3>
-<p class="chips"><a class="w" href="../channel-coding/" data-n="channel-coding">Channel coding과 반복</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a><a class="w" href="../modulation/" data-n="modulation">Modulation: BPSK, QPSK, QAM</a><a class="w" href="../crc/" data-n="crc">CRC: 틀렸는지 확인하는 꼬리표</a></p>
+<p class="chips"><a class="w" href="../frequency/" data-n="frequency">Frequency, bandwidth, band</a><a class="w" href="../fading/" data-n="fading">Fading: 채널이 변하는 이유</a><a class="w" href="../channel-coding/" data-n="channel-coding">Channel coding</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a><a class="w" href="../modulation/" data-n="modulation">Modulation: BPSK, QPSK, QAM</a></p>
 <h3>이 글을 언급한 글</h3>
-<p class="chips"><a class="w" href="../digital-link/" data-n="digital-link">디지털 통신의 흐름</a><a class="w" href="../crc/" data-n="crc">CRC: 틀렸는지 확인하는 꼬리표</a><a class="w" href="../channel-coding/" data-n="channel-coding">Channel coding과 반복</a><a class="w" href="../tmtc/" data-n="tmtc">TM/TC: 위성과 주고받는 말</a></p>
-<p class="pn"><a href="../channel-coding/"><small>이전 글</small>Channel coding과 반복</a><a class="next" href="../fading/"><small>다음 글</small>Fading: 채널이 변하는 이유</a></p>
+<p class="chips"><a class="w" href="../digital-link/" data-n="digital-link">디지털 통신의 흐름</a><a class="w" href="../channel-coding/" data-n="channel-coding">Channel coding</a><a class="w" href="../tmtc/" data-n="tmtc">TM/TC: 위성과 주고받는 말</a></p>
+<p class="pn"><a href="../channel-coding/"><small>이전 글</small>Channel coding</a><a class="next" href="../fading/"><small>다음 글</small>Fading: 채널이 변하는 이유</a></p>
 <p class="back"><a href="../">← All HyperLinks</a></p>
 </section>
 <!-- /related -->
   </article>
 </main>
 <script src="../../stars.js?v=2"></script>
-<script src="../notes.js?v=1"></script>
-<script src="../wiki.js?v=1"></script>
-<script src="../demos.js?v=1"></script>
+<script src="../notes.js?v=2"></script>
+<script src="../wiki.js?v=2"></script>
+<script src="../demos.js?v=2"></script>
 </body>
 </html>

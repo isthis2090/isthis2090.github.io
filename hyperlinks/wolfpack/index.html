@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
-<link rel="stylesheet" href="../../style.css?v=5">
+<link rel="stylesheet" href="../../style.css?v=6">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
 </script>
@@ -59,7 +59,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$
 <div class="scroll"><table><thead><tr><th>기호</th><th>뜻</th></tr></thead><tbody><tr><td>\(\Omega\)</td><td><a class="w" href="../sso/" data-n="sso">RAAN</a>. Vernal point 방향에서 ascending node까지 적도면을 따라 잰 각도</td></tr><tr><td>\(\psi\)</td><td>Inclination. 적도면과 궤도면이 벌어진 각도</td></tr><tr><td>\(u\)</td><td>Ascending node에서 위성까지 궤도를 따라 잰 각도</td></tr><tr><td>\(r_E+a\)</td><td>지구 중심에서 위성까지의 거리. 지구 반지름에 고도를 더한 값</td></tr><tr><td>\(\theta_c\)</td><td>무리의 크기. 지구 중심에서 본, leader와 가장자리 사이의 각도</td></tr></tbody></table></div>
 <p>Ascending node는 위성이 적도를 남쪽에서 북쪽으로 지나는 점입니다. 위성의 위치는 이 값들로 세 번 돌려서 구합니다.</p>
 $$\boldsymbol\Phi_i=\mathbf R_z(\Omega_i)\,\mathbf R_x(\psi_i)\,\mathbf R_z(u_i)\begin{bmatrix}r_E+a_i\\0\\0\end{bmatrix}$$
-<p>위치를 알면 단말까지의 거리가 나오고, 거리에서 <a class="w" href="../fading/" data-n="fading">path loss</a>와 <a class="w" href="../noise/" data-n="noise">SNR</a>이 나옵니다. 시간이 흐르며 위성이 움직이는 상황도 \(u\)만 바꾸면 됩니다. \(\Omega\)를 태양에 맞춰 천천히 돌리면 <a class="w" href="../sso/" data-n="sso">SSO</a>가 됩니다.</p>
+<p>위치를 알면 단말까지의 거리가 나오고, 거리에서 <a class="w" href="../fading/#fspl" data-n="fading">path loss</a>와 <a class="w" href="../noise/" data-n="noise">SNR</a>이 나옵니다. 시간이 흐르며 위성이 움직이는 상황도 \(u\)만 바꾸면 됩니다. \(\Omega\)를 태양에 맞춰 천천히 돌리면 <a class="w" href="../sso/" data-n="sso">SSO</a>가 됩니다.</p>
 <h3>두 가지 대형</h3>
 <p>무리는 가운데의 <strong>leader</strong>와 주위의 <strong>follower</strong>로 이루어집니다. 위 그림에서 대형을 하나씩 골라 비교해 보세요.</p>
 <ul><li><strong>일렬(linear)</strong>: 같은 궤도를 앞뒤로 줄지어 납니다. 기차와 같습니다. 이웃한 위성의 간격은 \(\Delta u=2\theta_c/(N-1)\)입니다.</li><li><strong>원형(circular)</strong>: 조금씩 다른 궤도를 돌며, 지구에서 보면 leader를 둘러싼 원처럼 보입니다. Follower와 leader의 거리가 모두 같습니다.</li></ul>
@@ -90,9 +90,9 @@ $$F_{\gamma_{e^*}}(x)=1-\sum_{j=1}^{N}A_je^{-\mu_jx},\qquad A_j=\prod_{p\neq j}\
 <section class="related">
 <h2>이어서 읽기</h2>
 <h3>이 글에서 나온 주제</h3>
-<p class="chips"><a class="w" href="../secrecy/" data-n="secrecy">Physical layer security와 secrecy capacity</a><a class="w" href="../beamforming/" data-n="beamforming">Beamforming</a><a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh, Rician, Shadowed-Rician</a><a class="w" href="../sso/" data-n="sso">SSO: 태양을 따라 도는 궤도</a><a class="w" href="../fading/" data-n="fading">Fading: 채널이 변하는 이유</a><a class="w" href="../noise/" data-n="noise">Noise와 SNR</a><a class="w" href="../mrc-mrt-alamouti/" data-n="mrc-mrt-alamouti">MRC, MRT, Alamouti 한눈에 비교</a><a class="w" href="../ergodicity/" data-n="ergodicity">Ergodicity</a><a class="w" href="../calculus/" data-n="calculus">미분과 적분, Taylor series</a></p>
+<p class="chips"><a class="w" href="../secrecy/" data-n="secrecy">Physical layer security와 secrecy capacity</a><a class="w" href="../beamforming/" data-n="beamforming">Beamforming</a><a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh, Rician, Shadowed-Rician</a><a class="w" href="../sso/" data-n="sso">SSO: 태양을 따라 도는 궤도</a><a class="w" href="../fading/" data-n="fading">Fading: 채널이 변하는 이유</a><a class="w" href="../noise/" data-n="noise">Noise와 SNR</a><a class="w" href="../mrc-mrt-alamouti/" data-n="mrc-mrt-alamouti">MRC, MRT, Alamouti 한눈에 비교</a><a class="w" href="../ergodicity/" data-n="ergodicity">Ergodicity</a><a class="w" href="../calculus/" data-n="calculus">미분과 적분</a></p>
 <h3>이 글을 언급한 글</h3>
-<p class="chips"><a class="w" href="../calculus/" data-n="calculus">미분과 적분, Taylor series</a><a class="w" href="../ergodicity/" data-n="ergodicity">Ergodicity</a><a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh, Rician, Shadowed-Rician</a><a class="w" href="../beamforming/" data-n="beamforming">Beamforming</a><a class="w" href="../secrecy/" data-n="secrecy">Physical layer security와 secrecy capacity</a><a class="w" href="../tmtc/" data-n="tmtc">TM/TC: 위성과 주고받는 말</a><a class="w" href="../sso/" data-n="sso">SSO: 태양을 따라 도는 궤도</a></p>
+<p class="chips"><a class="w" href="../calculus/" data-n="calculus">미분과 적분</a><a class="w" href="../ergodicity/" data-n="ergodicity">Ergodicity</a><a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh, Rician, Shadowed-Rician</a><a class="w" href="../beamforming/" data-n="beamforming">Beamforming</a><a class="w" href="../secrecy/" data-n="secrecy">Physical layer security와 secrecy capacity</a><a class="w" href="../tmtc/" data-n="tmtc">TM/TC: 위성과 주고받는 말</a><a class="w" href="../sso/" data-n="sso">SSO: 태양을 따라 도는 궤도</a></p>
 <p class="pn"><a href="../sso/"><small>이전 글</small>SSO: 태양을 따라 도는 궤도</a></p>
 <p class="back"><a href="../">← All HyperLinks</a></p>
 </section>
@@ -100,8 +100,8 @@ $$F_{\gamma_{e^*}}(x)=1-\sum_{j=1}^{N}A_je^{-\mu_jx},\qquad A_j=\prod_{p\neq j}\
   </article>
 </main>
 <script src="../../stars.js?v=2"></script>
-<script src="../notes.js?v=1"></script>
-<script src="../wiki.js?v=1"></script>
-<script src="../demos.js?v=1"></script>
+<script src="../notes.js?v=2"></script>
+<script src="../wiki.js?v=2"></script>
+<script src="../demos.js?v=2"></script>
 </body>
 </html>

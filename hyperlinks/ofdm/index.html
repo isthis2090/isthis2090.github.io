@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
-<link rel="stylesheet" href="../../style.css?v=5">
+<link rel="stylesheet" href="../../style.css?v=6">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
 </script>
@@ -47,7 +47,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$
 <p class="lead">빠른 데이터를 느린 여러 줄로 나눠, 겹쳐도 섞이지 않는 subcarrier에 나란히 싣는 방식. 왜 섞이지 않는지부터 CP, PAPR, DFT-s-OFDM까지 한 글에 모았습니다.</p>
 <h2 id="s1">한 줄로 빨리, 아니면 여러 줄로 천천히</h2>
 <p><a class="w" href="../digital-link/" data-n="digital-link">디지털 통신의 흐름</a>에서 modulation 다음에 오는 단계입니다. 빠르게 한 줄로 보내면 symbol이 짧아 <a class="w" href="../isi/" data-n="isi">메아리가 다음 symbol을 덮칩니다</a>. 트럭 한 대가 과속하는 대신 <strong>여러 대가 천천히 나란히</strong> 가면 됩니다. Symbol이 길어져 메아리가 앞부분만 스칩니다.</p>
-<p>주파수로 보면 넓은 대역을 좁은 조각으로 나누는 것입니다. 조각 하나 안에서는 <a class="w" href="../delay-spread/" data-n="delay-spread">채널이 고르기</a> 때문에(flat) 숫자 하나로 채널을 보상할 수 있습니다.</p>
+<p>주파수로 보면 넓은 <a class="w" href="../frequency/" data-n="frequency">대역</a>을 좁은 조각으로 나누는 것입니다. 조각 하나 안에서는 <a class="w" href="../delay-spread/" data-n="delay-spread">채널이 고르기</a> 때문에(flat) 숫자 하나로 채널을 보상할 수 있습니다.</p>
 <h2 id="s2">겹쳐도 섞이지 않는 까닭</h2>
 <p>예전의 FDM은 조각 사이를 띄웠습니다. OFDM은 겹쳐 놓습니다. 길이 \(T\)인 symbol의 스펙트럼은 \(1/T\)마다 0이 되므로, <strong>subcarrier 간격을 정확히 \(1/T\)로</strong> 두면 한 subcarrier의 꼭대기에서 나머지는 모두 0입니다. <a class="w" href="../orthogonality/" data-n="orthogonality">Orthogonality</a>를 주파수에서 본 모습입니다.</p>
 <p class="key">Δf = 1 / T</p>
@@ -90,16 +90,16 @@ $$\mathrm{PAPR}=\frac{\max|x(t)|^2}{\mathbb E\big[|x(t)|^2\big]}$$
 <p>예를 들어 200 bit를 64-QAM으로 보내려면 symbol이 \(200/6\)이라 34개가 필요합니다. FFT 크기는 2의 거듭제곱인 64로 잡고 나머지는 0으로 채웁니다.</p>
 <p>OFDM은 한 사용자가 subcarrier를 모두 쓰는 것이고, 여러 사용자가 나눠 쓰면 <strong>OFDMA</strong>입니다.</p>
 <h2 id="s9">약점과 그다음</h2>
-<ul><li>PAPR이 커서 증폭기에 부담이 됩니다. DFT-s-OFDM이 한 가지 해결책입니다.</li><li>일부 subcarrier가 골에 빠지면 <a class="w" href="../channel-coding/" data-n="channel-coding">channel coding과 섞기</a>로 살려야 합니다.</li><li>빠르게 움직이면 orthogonality가 깨집니다. 이를 풀려는 시도가 <a class="w" href="../afdm/" data-n="afdm">AFDM</a>과 <a href="https://hyperx.ssu.ac.kr/hyperlinks/otfs/">OTFS</a>입니다.</li></ul>
+<ul><li>PAPR이 커서 증폭기에 부담이 됩니다. DFT-s-OFDM이 한 가지 해결책입니다.</li><li>일부 subcarrier가 골에 빠지면 <a class="w" href="../channel-coding/#interleaving" data-n="channel-coding">interleaving</a>과 <a class="w" href="../channel-coding/" data-n="channel-coding">channel coding</a>으로 살려야 합니다.</li><li>빠르게 움직이면 orthogonality가 깨집니다. 이를 풀려는 시도가 <a class="w" href="../afdm/" data-n="afdm">AFDM</a>과 <a href="https://hyperx.ssu.ac.kr/hyperlinks/otfs/">OTFS</a>입니다.</li></ul>
 <h2 id="refs">References</h2>
 <ol class="refs"><li>D. Tse and P. Viswanath, <em>Fundamentals of Wireless Communication</em>. Cambridge Univ. Press, 2005, ch. 3.4.</li></ol>
 <!-- related -->
 <section class="related">
 <h2>이어서 읽기</h2>
 <h3>이 글에서 나온 주제</h3>
-<p class="chips"><a class="w" href="../digital-link/" data-n="digital-link">디지털 통신의 흐름</a><a class="w" href="../isi/" data-n="isi">ISI와 Viterbi 알고리즘</a><a class="w" href="../delay-spread/" data-n="delay-spread">Delay spread와 frequency selectivity</a><a class="w" href="../orthogonality/" data-n="orthogonality">Orthogonality</a><a class="w" href="../doppler/" data-n="doppler">Doppler와 Coherence time</a><a class="w" href="../dft/" data-n="dft">DFT와 FFT</a><a class="w" href="../modulation/" data-n="modulation">Modulation: BPSK, QPSK, QAM</a><a class="w" href="../detection/" data-n="detection">Detection: ML, MAP, ZF, LMMSE</a><a class="w" href="../afdm/" data-n="afdm">AFDM: 고속 이동을 위한 chirp modulation</a><a class="w" href="../channel-coding/" data-n="channel-coding">Channel coding과 반복</a></p>
+<p class="chips"><a class="w" href="../digital-link/" data-n="digital-link">디지털 통신의 흐름</a><a class="w" href="../isi/" data-n="isi">ISI와 Viterbi 알고리즘</a><a class="w" href="../frequency/" data-n="frequency">Frequency, bandwidth, band</a><a class="w" href="../delay-spread/" data-n="delay-spread">Delay spread와 frequency selectivity</a><a class="w" href="../orthogonality/" data-n="orthogonality">Orthogonality</a><a class="w" href="../doppler/" data-n="doppler">Doppler와 Coherence time</a><a class="w" href="../dft/" data-n="dft">DFT와 FFT</a><a class="w" href="../modulation/" data-n="modulation">Modulation: BPSK, QPSK, QAM</a><a class="w" href="../detection/" data-n="detection">Detection: ML, MAP, ZF, LMMSE</a><a class="w" href="../afdm/" data-n="afdm">AFDM: 고속 이동을 위한 chirp modulation</a><a class="w" href="../channel-coding/" data-n="channel-coding">Channel coding</a></p>
 <h3>이 글을 언급한 글</h3>
-<p class="chips"><a class="w" href="../orthogonality/" data-n="orthogonality">Orthogonality</a><a class="w" href="../fourier/" data-n="fourier">Fourier transform</a><a class="w" href="../dft/" data-n="dft">DFT와 FFT</a><a class="w" href="../digital-link/" data-n="digital-link">디지털 통신의 흐름</a><a class="w" href="../modulation/" data-n="modulation">Modulation: BPSK, QPSK, QAM</a><a class="w" href="../detection/" data-n="detection">Detection: ML, MAP, ZF, LMMSE</a><a class="w" href="../channel-coding/" data-n="channel-coding">Channel coding과 반복</a><a class="w" href="../throughput/" data-n="throughput">Data rate와 Throughput</a><a class="w" href="../fading/" data-n="fading">Fading: 채널이 변하는 이유</a><a class="w" href="../delay-spread/" data-n="delay-spread">Delay spread와 frequency selectivity</a><a class="w" href="../doppler/" data-n="doppler">Doppler와 Coherence time</a><a class="w" href="../isi/" data-n="isi">ISI와 Viterbi 알고리즘</a><a class="w" href="../spread-spectrum/" data-n="spread-spectrum">Spread spectrum과 CDMA</a><a class="w" href="../afdm/" data-n="afdm">AFDM: 고속 이동을 위한 chirp modulation</a></p>
+<p class="chips"><a class="w" href="../frequency/" data-n="frequency">Frequency, bandwidth, band</a><a class="w" href="../orthogonality/" data-n="orthogonality">Orthogonality</a><a class="w" href="../fourier/" data-n="fourier">Fourier transform</a><a class="w" href="../dft/" data-n="dft">DFT와 FFT</a><a class="w" href="../digital-link/" data-n="digital-link">디지털 통신의 흐름</a><a class="w" href="../modulation/" data-n="modulation">Modulation: BPSK, QPSK, QAM</a><a class="w" href="../detection/" data-n="detection">Detection: ML, MAP, ZF, LMMSE</a><a class="w" href="../channel-coding/" data-n="channel-coding">Channel coding</a><a class="w" href="../throughput/" data-n="throughput">Data rate와 Throughput</a><a class="w" href="../fading/" data-n="fading">Fading: 채널이 변하는 이유</a><a class="w" href="../delay-spread/" data-n="delay-spread">Delay spread와 frequency selectivity</a><a class="w" href="../doppler/" data-n="doppler">Doppler와 Coherence time</a><a class="w" href="../isi/" data-n="isi">ISI와 Viterbi 알고리즘</a><a class="w" href="../spread-spectrum/" data-n="spread-spectrum">Spread spectrum과 CDMA</a><a class="w" href="../afdm/" data-n="afdm">AFDM: 고속 이동을 위한 chirp modulation</a></p>
 <p class="pn"><a href="../spread-spectrum/"><small>이전 글</small>Spread spectrum과 CDMA</a><a class="next" href="../afdm/"><small>다음 글</small>AFDM: 고속 이동을 위한 chirp modulation</a></p>
 <p class="back"><a href="../">← All HyperLinks</a></p>
 </section>
@@ -107,8 +107,8 @@ $$\mathrm{PAPR}=\frac{\max|x(t)|^2}{\mathbb E\big[|x(t)|^2\big]}$$
   </article>
 </main>
 <script src="../../stars.js?v=2"></script>
-<script src="../notes.js?v=1"></script>
-<script src="../wiki.js?v=1"></script>
-<script src="../demos.js?v=1"></script>
+<script src="../notes.js?v=2"></script>
+<script src="../wiki.js?v=2"></script>
+<script src="../demos.js?v=2"></script>
 </body>
 </html>

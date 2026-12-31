@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DFT와 FFT · HyperLinks</title>
-<meta name="description" content="샘플 N개를 주파수 N개로 바꾸는 DFT와, 같은 계산을 훨씬 빨리 끝내는 FFT. OFDM 송수신기의 핵심 부품입니다.">
+<meta name="description" content="샘플 N개를 주파수 N개로 바꾸는 DFT와, 같은 계산을 훨씬 빨리 끝내는 Cooley–Tukey FFT. OFDM 송수신기의 핵심 부품입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
-<link rel="stylesheet" href="../../style.css?v=5">
+<link rel="stylesheet" href="../../style.css?v=6">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
 </script>
@@ -37,25 +37,38 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$
 <main class="wrap note">
   <aside>
     <h2>Contents</h2>
-    <ul><li><a href="#s1">DFT: 샘플로 하는 Fourier transform</a></li><li><a href="#s2">FFT: 겹치는 계산을 한 번만</a></li><li><a href="#s3">예: 839개를 2048개로</a></li></ul>
+    <ul><li><a href="#s1">DFT: 샘플로 하는 Fourier transform</a></li><li><a href="#s2">FFT: Cooley–Tukey algorithm</a></li><li><a href="#s3">예: 839개를 2048개로</a></li></ul>
     <h2>신호와 Fourier</h2>
-    <ul><li><a href="../orthogonality/">Orthogonality</a></li><li><a href="../fourier/">Fourier transform</a></li><li><a href="../dft/" aria-current=page>DFT와 FFT</a></li></ul>
+    <ul><li><a href="../frequency/">Frequency, bandwidth, band</a></li><li><a href="../orthogonality/">Orthogonality</a></li><li><a href="../fourier/">Fourier transform</a></li><li><a href="../dft/" aria-current=page>DFT와 FFT</a></li></ul>
     <h2>Author</h2>
     <p><strong>Gun-Goo Lee</strong><br>Last updated December 31, 2026</p>
   </aside>
   <article data-note="dft">
-<p class="lead">샘플 N개를 주파수 N개로 바꾸는 DFT와, 같은 계산을 훨씬 빨리 끝내는 FFT. OFDM 송수신기의 핵심 부품입니다.</p>
+<p class="lead">샘플 N개를 주파수 N개로 바꾸는 DFT와, 같은 계산을 훨씬 빨리 끝내는 Cooley–Tukey FFT. OFDM 송수신기의 핵심 부품입니다.</p>
 <h2 id="s1">DFT: 샘플로 하는 Fourier transform</h2>
 <p><a class="w" href="../fourier/" data-n="fourier">Fourier transform</a>의 적분을 샘플의 합으로 바꾼 것이 DFT입니다. 샘플 \(N\)개를 넣으면 주파수 값 \(N\)개가 나옵니다.</p>
 $$X[k]=\sum_{n=0}^{N-1}x[n]\,W_N^{kn},\qquad W_N=e^{-j2\pi/N}$$
 <figure class="demo"><div data-demo="dft"></div><figcaption>그림 1. 왼쪽은 샘플, 오른쪽은 주파수마다의 크기</figcaption></figure>
 <p>\(k\)번 값은 "\(N\)개 샘플 동안 \(k\)바퀴 도는 사인파가 얼마나 들어 있나"입니다. 거꾸로 돌리는 것이 IDFT이고, <a class="w" href="../ofdm/" data-n="ofdm">OFDM 송신기</a>가 바로 이것입니다.</p>
-<h2 id="s2">FFT: 겹치는 계산을 한 번만</h2>
-<p>DFT를 식 그대로 하면 곱셈이 \(N^2\)번 필요합니다. 그런데 \(W_N\)에는 규칙이 있어 같은 계산이 여러 번 나옵니다.</p>
-<ul><li>한 바퀴 돌면 제자리: \(W_N^{k+N}=W_N^k\)</li><li>반 바퀴 돌면 부호만 바뀜: \(W_N^{k+N/2}=-W_N^k\)</li><li>두 칸씩 가면 절반 크기와 같음: \(W_N^2=W_{N/2}\)</li></ul>
-<p>그래서 짝수 번째와 홀수 번째로 나누면 크기가 절반인 DFT 두 개 \(E_k,O_k\)로 쪼개집니다. 한 번 계산한 두 값으로 출력 두 개를 얻습니다. 모양이 나비 같아 <strong>버터플라이</strong>라고 부릅니다.</p>
-$$X[k]=E_k+W_N^kO_k,\qquad X[k+\tfrac N2]=E_k-W_N^kO_k$$
-<figure><ol class="flow"><li>샘플 N개</li><li>짝수와 홀수로 나누기</li><li class=on>N/2 크기 DFT 두 번</li><li>버터플라이로 합치기</li><li>주파수 N개</li></ol><figcaption>그림 2. 나눈 것을 다시 나누기를 반복하면 FFT가 됩니다.</figcaption></figure>
+<h2 id="s2"><span id="fft"></span>FFT: Cooley–Tukey algorithm</h2>
+<p>DFT를 식 그대로 하면 곱셈이 \(N^2\)번 필요합니다. <strong>Cooley–Tukey algorithm</strong>은 큰 DFT를 절반 크기로 계속 쪼개 겹치는 계산을 한 번만 합니다. 새로운 변환이 아니라, DFT와 <strong>똑같은 답을 빨리 얻는 방법</strong>입니다.</p>
+<h3>1. Twiddle factor의 규칙</h3>
+<p>\(W_N=e^{-j2\pi/N}\)을 twiddle factor라고 합니다. 원을 \(N\)등분해 한 칸 도는 회전이라, 같은 값이 여러 번 나옵니다.</p>
+<div class="scroll"><table><thead><tr><th>규칙</th><th>뜻</th></tr></thead><tbody><tr><td>\(W_N^{k+N}=W_N^k\)</td><td>한 바퀴 돌면 제자리</td></tr><tr><td>\(W_N^{k+N/2}=-W_N^k\)</td><td>반 바퀴 돌면 부호만 바뀜</td></tr><tr><td>\(W_N^{2}=W_{N/2}\)</td><td>두 칸씩 가면 절반 크기의 한 칸과 같음</td></tr></tbody></table></div>
+<h3>2. Decimation: 짝수와 홀수로 나누기</h3>
+<p>샘플을 짝수 번째 \(x[0],x[2],\dots\)와 홀수 번째 \(x[1],x[3],\dots\)로 나눕니다. 홀수 쪽에서는 \(W_N^k\)를 앞으로 묶어 냅니다.</p>
+$$X[k]=\sum_{n=0}^{N/2-1}x[2n]\,W_N^{2kn}+W_N^k\sum_{n=0}^{N/2-1}x[2n+1]\,W_N^{2kn}$$
+<p>세 번째 규칙으로 \(W_N^{2kn}\)을 \(W_{N/2}^{kn}\)으로 바꾸면, 두 합이 모두 <strong>크기가 \(N/2\)인 DFT</strong>가 됩니다. 이것을 \(E_k\)(짝수)와 \(O_k\)(홀수)라고 부릅니다.</p>
+$$X[k]=E_k+W_N^kO_k,\qquad k=0,\dots,\tfrac N2-1$$
+<h3>3. 나머지 절반은 공짜</h3>
+<p>\(E_k\)와 \(O_k\)는 크기가 \(N/2\)라서 위 식으로는 출력의 앞쪽 절반만 나옵니다. 뒤쪽 절반을 얻으려고 \(k\) 대신 \(k+N/2\)를 넣어 봅니다.</p>
+<ul><li>\(E\)와 \(O\)는 \(N/2\)마다 되풀이되므로 값이 그대로입니다: \(E_{k+N/2}=E_k,\ O_{k+N/2}=O_k\)</li><li>앞에 곱한 \(W_N^k\)는 반 바퀴 돌아 부호만 바뀝니다.</li></ul>
+$$X[k+\tfrac N2]=E_k-W_N^kO_k$$
+<p class="key">\(E_k\)와 \(W_N^kO_k\)를 한 번 계산해 두고 <strong>더하면 앞쪽, 빼면 뒤쪽</strong> 출력이 됩니다. 새로 곱할 것이 없습니다.</p>
+<p>이 계산의 모양이 나비 같아 <strong>butterfly</strong>라고 부릅니다. 나눈 DFT를 다시 절반으로 나누기를 크기가 1이 될 때까지 반복합니다.</p>
+<figure class="demo"><div data-demo="fftfly"></div><figcaption>그림 2. 8-point FFT. 아래에서 올라오는 값에 W를 곱한 뒤, 위로는 더하고 아래로는 뺍니다. 주황색은 고른 출력에 쓰인 길입니다.</figcaption></figure>
+<h3>4. 얼마나 빨라지나</h3>
+<p>절반으로 나누는 일을 \(\log_2N\)번 하고, 단계마다 butterfly가 \(N/2\)개이므로 곱셈은 모두 \(\frac N2\log_2N\)번입니다.</p>
 <figure class="demo"><div data-demo="fftcount"></div><figcaption>그림 3. 곱셈 횟수 비교. 두 축 모두 로그 눈금입니다.</figcaption></figure>
 <h2 id="s3">예: 839개를 2048개로</h2>
 <p>Symbol 839개를 <a class="w" href="../ofdm/" data-n="ofdm">subcarrier</a>에 싣고 나머지를 0으로 채워 2048개로 맞춘 뒤 IFFT를 합니다. FFT가 2의 거듭제곱에서 가장 간단하기 때문입니다. 나온 시간 샘플 하나하나는 <strong>839개 symbol이 모두 섞인 값</strong>입니다. 이 사실이 <a class="w" href="../ofdm/#papr" data-n="ofdm">PAPR 문제</a>의 원인입니다.</p>
@@ -73,8 +86,8 @@ $$X[k]=E_k+W_N^kO_k,\qquad X[k+\tfrac N2]=E_k-W_N^kO_k$$
   </article>
 </main>
 <script src="../../stars.js?v=2"></script>
-<script src="../notes.js?v=1"></script>
-<script src="../wiki.js?v=1"></script>
-<script src="../demos.js?v=1"></script>
+<script src="../notes.js?v=2"></script>
+<script src="../wiki.js?v=2"></script>
+<script src="../demos.js?v=2"></script>
 </body>
 </html>

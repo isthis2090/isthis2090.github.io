@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
-<link rel="stylesheet" href="../../style.css?v=5">
+<link rel="stylesheet" href="../../style.css?v=6">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
 </script>
@@ -37,7 +37,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$
 <main class="wrap note">
   <aside>
     <h2>Contents</h2>
-    <ul><li><a href="#s1">유선과 무엇이 다른가</a></li><li><a href="#s2">멀리서 볼 때와 가까이서 볼 때</a></li><li><a href="#s3">small-scale fading 네 가지</a></li><li><a href="#s4">종류마다 다른 대책</a></li></ul>
+    <ul><li><a href="#s1">유선과 무엇이 다른가</a></li><li><a href="#s2">멀리서 볼 때와 가까이서 볼 때</a></li><li><a href="#s3">Free space path loss: 아무것도 없는 곳의 손실</a></li><li><a href="#s4">small-scale fading 네 가지</a></li><li><a href="#s5">종류마다 다른 대책</a></li></ul>
     <h2>무선 채널</h2>
     <ul><li><a href="../fading/" aria-current=page>Fading: 채널이 변하는 이유</a></li><li><a href="../delay-spread/">Delay spread와 frequency selectivity</a></li><li><a href="../doppler/">Doppler와 Coherence time</a></li><li><a href="../rayleigh/">Rayleigh, Rician, Shadowed-Rician</a></li></ul>
     <h2>Author</h2>
@@ -50,22 +50,32 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$
 <h2 id="s2">멀리서 볼 때와 가까이서 볼 때</h2>
 <div class="scroll"><table><thead><tr><th>종류</th><th>원인</th><th>변하는 거리</th></tr></thead><tbody><tr><td>Path loss</td><td>거리가 멀어짐</td><td>수백 m ~ km</td></tr><tr><td>Shadowing</td><td>산이나 건물에 가림</td><td>수십 m</td></tr><tr><td>Small-scale fading</td><td>Multipath가 겹침</td><td>반 파장 정도</td></tr></tbody></table></div>
 <figure class="demo"><div data-demo="pathloss"></div><figcaption>그림 1. 세 가지가 겹쳐서 만드는 수신 전력</figcaption></figure>
-<p>Path loss는 \(d^{-n}\)으로 줄어듭니다. 자유공간은 \(n=2\), 건물이 많은 곳은 4 정도입니다. Shadowing은 dB로 보면 <a class="w" href="../gaussian/" data-n="gaussian">Gaussian</a>(log-normal)으로 다룹니다.</p>
+<p>Path loss는 \(d^{-n}\)으로 줄어듭니다. 막힌 것이 없는 free space는 \(n=2\), 건물이 많은 곳은 4 정도입니다. Shadowing은 dB로 보면 <a class="w" href="../gaussian/" data-n="gaussian">Gaussian</a>(log-normal)으로 다룹니다.</p>
 <p>3 GHz에서 파장은 10 cm이므로, <strong>5 cm만 움직여도</strong> 채널이 완전히 달라질 수 있습니다.</p>
-<h2 id="s3">small-scale fading 네 가지</h2>
+<h2 id="s3"><span id="fspl"></span>Free space path loss: 아무것도 없는 곳의 손실</h2>
+<p><a class="w" href="../sso/" data-n="sso">위성</a>과 지상 사이처럼 가로막는 것이 없어도 신호는 약해집니다. 전파가 <strong>공처럼 퍼지기 때문</strong>입니다. 거리 \(d\)에서 전력은 넓이 \(4\pi d^2\)인 공 표면에 고르게 나뉘고, 안테나는 그중 일부만 받습니다.</p>
+<p>받는 넓이는 모든 방향으로 똑같이 받는 안테나일 때 \(\lambda^2/4\pi\)입니다. 둘을 나누면 손실이 나옵니다.</p>
+$$L=\frac{4\pi d^2}{\lambda^2/4\pi}=\left(\frac{4\pi d}{\lambda}\right)^2=\left(\frac{4\pi d f}{c}\right)^2$$
+<p>dB로 바꾸면 덧셈이 됩니다. \(d\)는 km, \(f\)는 GHz로 넣습니다.</p>
+$$L_{\mathrm{dB}}=20\log_{10}d+20\log_{10}f+92.45$$
+<figure class="demo"><div data-demo="fspl"></div><figcaption>그림 2. 거리와 주파수에 따른 free space path loss</figcaption></figure>
+<ul><li>거리가 2배면 받는 전력은 1/4, 곧 6 dB 줄어듭니다.</li><li><a class="w" href="../frequency/" data-n="frequency">주파수</a>가 2배여도 6 dB 줄어듭니다. 전파가 공기 중에서 더 닳아서가 아니라, 파장이 짧아져 <strong>안테나가 받는 넓이가 작아지기 때문</strong>입니다.</li></ul>
+<p>안테나가 한쪽으로 모아 보내고 받는 이득 \(G_t,G_r\)까지 넣으면 받는 전력은 다음과 같습니다(Friis 공식). 받은 전력을 <a class="w" href="../noise/" data-n="noise">noise 전력</a>으로 나누면 SNR입니다.</p>
+$$P_r=P_t\,G_t\,G_r\left(\frac{\lambda}{4\pi d}\right)^2$$
+<h2 id="s4">small-scale fading 네 가지</h2>
 <p>두 가지 질문으로 나눕니다. 서로 독립이라 조합이 네 가지입니다.</p>
 <ul><li>신호 대역 안에서 채널이 고른가? → <a class="w" href="../delay-spread/" data-n="delay-spread">delay spread</a>가 정합니다. flat 또는 frequency selective.</li><li>Symbol 하나를 보내는 동안 채널이 그대로인가? → <a class="w" href="../doppler/" data-n="doppler">Doppler</a>가 정합니다. slow 또는 fast.</li></ul>
-<figure class="demo"><div data-demo="classify"></div><figcaption>그림 2. 조건을 바꿔 채널이 네 칸 중 어디에 있는지 보세요.</figcaption></figure>
-<h2 id="s4">종류마다 다른 대책</h2>
+<figure class="demo"><div data-demo="classify"></div><figcaption>그림 3. 조건을 바꿔 채널이 네 칸 중 어디에 있는지 보세요.</figcaption></figure>
+<h2 id="s5">종류마다 다른 대책</h2>
 <div class="scroll"><table><thead><tr><th>문제</th><th>대책</th></tr></thead><tbody><tr><td>세기가 갑자기 꺼짐</td><td><a class="w" href="../diversity/" data-n="diversity">Diversity</a></td></tr><tr><td>앞 symbol과 겹침 (selective)</td><td><a class="w" href="../isi/" data-n="isi">Equalizer</a>, <a class="w" href="../ofdm/" data-n="ofdm">OFDM</a></td></tr><tr><td>빠르게 변함 (fast)</td><td>채널을 자주 추정, <a class="w" href="../afdm/" data-n="afdm">AFDM</a></td></tr></tbody></table></div>
 <p>세기가 어떤 분포로 흔들리는지는 <a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh와 Rician</a>에서 다룹니다.</p>
 <!-- related -->
 <section class="related">
 <h2>이어서 읽기</h2>
 <h3>이 글에서 나온 주제</h3>
-<p class="chips"><a class="w" href="../gaussian/" data-n="gaussian">Gaussian과 Q 함수</a><a class="w" href="../delay-spread/" data-n="delay-spread">Delay spread와 frequency selectivity</a><a class="w" href="../doppler/" data-n="doppler">Doppler와 Coherence time</a><a class="w" href="../diversity/" data-n="diversity">Diversity</a><a class="w" href="../isi/" data-n="isi">ISI와 Viterbi 알고리즘</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a><a class="w" href="../afdm/" data-n="afdm">AFDM: 고속 이동을 위한 chirp modulation</a><a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh, Rician, Shadowed-Rician</a></p>
+<p class="chips"><a class="w" href="../gaussian/" data-n="gaussian">Gaussian과 Q 함수</a><a class="w" href="../sso/" data-n="sso">SSO: 태양을 따라 도는 궤도</a><a class="w" href="../frequency/" data-n="frequency">Frequency, bandwidth, band</a><a class="w" href="../noise/" data-n="noise">Noise와 SNR</a><a class="w" href="../delay-spread/" data-n="delay-spread">Delay spread와 frequency selectivity</a><a class="w" href="../doppler/" data-n="doppler">Doppler와 Coherence time</a><a class="w" href="../diversity/" data-n="diversity">Diversity</a><a class="w" href="../isi/" data-n="isi">ISI와 Viterbi 알고리즘</a><a class="w" href="../ofdm/" data-n="ofdm">OFDM (CP, PAPR, DFT-s-OFDM)</a><a class="w" href="../afdm/" data-n="afdm">AFDM: 고속 이동을 위한 chirp modulation</a><a class="w" href="../rayleigh/" data-n="rayleigh">Rayleigh, Rician, Shadowed-Rician</a></p>
 <h3>이 글을 언급한 글</h3>
-<p class="chips"><a class="w" href="../random-variable/" data-n="random-variable">Random variable과 expectation</a><a class="w" href="../ergodicity/" data-n="ergodicity">Ergodicity</a><a class="w" href="../digital-link/" data-n="digital-link">디지털 통신의 흐름</a><a class="w" href="../crc/" data-n="crc">CRC: 틀렸는지 확인하는 꼬리표</a><a class="w" href="../channel-coding/" data-n="channel-coding">Channel coding과 반복</a><a class="w" href="../doppler/" data-n="doppler">Doppler와 Coherence time</a><a class="w" href="../mrc-mrt-alamouti/" data-n="mrc-mrt-alamouti">MRC, MRT, Alamouti 한눈에 비교</a><a class="w" href="../spread-spectrum/" data-n="spread-spectrum">Spread spectrum과 CDMA</a><a class="w" href="../relay/" data-n="relay">Relay: AF와 DF</a><a class="w" href="../tmtc/" data-n="tmtc">TM/TC: 위성과 주고받는 말</a><a class="w" href="../wolfpack/" data-n="wolfpack">Wolfpack in Orbit: 무리 지은 도청 위성</a></p>
+<p class="chips"><a class="w" href="../random-variable/" data-n="random-variable">Random variable과 expectation</a><a class="w" href="../ergodicity/" data-n="ergodicity">Ergodicity</a><a class="w" href="../frequency/" data-n="frequency">Frequency, bandwidth, band</a><a class="w" href="../digital-link/" data-n="digital-link">디지털 통신의 흐름</a><a class="w" href="../channel-coding/" data-n="channel-coding">Channel coding</a><a class="w" href="../throughput/" data-n="throughput">Data rate와 Throughput</a><a class="w" href="../doppler/" data-n="doppler">Doppler와 Coherence time</a><a class="w" href="../mrc-mrt-alamouti/" data-n="mrc-mrt-alamouti">MRC, MRT, Alamouti 한눈에 비교</a><a class="w" href="../spread-spectrum/" data-n="spread-spectrum">Spread spectrum과 CDMA</a><a class="w" href="../tmtc/" data-n="tmtc">TM/TC: 위성과 주고받는 말</a><a class="w" href="../wolfpack/" data-n="wolfpack">Wolfpack in Orbit: 무리 지은 도청 위성</a></p>
 <p class="pn"><a href="../throughput/"><small>이전 글</small>Data rate와 Throughput</a><a class="next" href="../delay-spread/"><small>다음 글</small>Delay spread와 frequency selectivity</a></p>
 <p class="back"><a href="../">← All HyperLinks</a></p>
 </section>
@@ -73,8 +83,8 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$
   </article>
 </main>
 <script src="../../stars.js?v=2"></script>
-<script src="../notes.js?v=1"></script>
-<script src="../wiki.js?v=1"></script>
-<script src="../demos.js?v=1"></script>
+<script src="../notes.js?v=2"></script>
+<script src="../wiki.js?v=2"></script>
+<script src="../demos.js?v=2"></script>
 </body>
 </html>

@@ -4,13 +4,13 @@
 Note format:  @page slug | title | category      @sum one-sentence summary
   ## heading   - list   1. list   | table |   > boxed line   $math$   $$math$$   **bold**
   [[slug|text]] link to another note      {{demo name | caption}} slider figure (hyperlinks/demos.js)
-  {{flow a | *b | c || caption}} block diagram (* = highlighted)      # refs, then one reference per line
+  {{flow a | *b | c || caption}} block diagram (* = highlighted; {{flow1 = one line)      # refs, then one reference per line
 hyperlinks/afdm/index.html is written by hand; only its marked link sections are refreshed here.
 """
 import glob, html, json, math, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 OUT = ROOT + 'hyperlinks/'
-CSS, JS = '5', '1'
+CSS, JS = '6', '2'
 DATE = ('2026-12-31', 'December 31, 2026')
 CATS = ['수학 기초', '신호와 Fourier', '디지털 통신', '무선 채널', '다중 안테나', '광대역과 OFDM', 'Capacity와 보안', '위성']
 COLOR = dict(zip(CATS, ['#b3a6ff', '#8fc7ff', '#5aa9f0', '#4fc7d9', '#58c983', '#ffa64d', '#ff7585', '#f0d264']))
@@ -73,9 +73,9 @@ def render(slug, body):
             if name not in demos: sys.exit(f'{slug}: unknown demo {name}')
             out.append(f'<figure class="demo"><div data-demo="{name}"></div><figcaption>그림 {fig}. {I(cap)}</figcaption></figure>')
         elif l.startswith('{{flow'):
-            inner, _, cap = safe(l[7:-2]).partition(' || '); fig += 1
+            one = l.startswith('{{flow1'); cls = 'flow one' if one else 'flow'; inner, _, cap = safe(l[8 if one else 7:-2]).partition(' || '); fig += 1
             cells = ''.join(f'<li{" class=on" if c.strip().startswith("*") else ""}>{I(c.strip().lstrip("*"))}</li>' for c in inner.split(' | '))
-            out.append(f'<figure><ol class="flow">{cells}</ol><figcaption>그림 {fig}. {I(cap)}</figcaption></figure>')
+            out.append(f'<figure><ol class="{cls}">{cells}</ol><figcaption>그림 {fig}. {I(cap)}</figcaption></figure>')
         elif l.startswith('|'):
             rows = []
             while i < len(lines) and lines[i].startswith('|'):
@@ -189,7 +189,7 @@ open(OUT + 'afdm/index.html', 'w', encoding='utf-8').write(afdm)
 open(OUT + 'notes.js', 'w', encoding='utf-8').write('window.NOTES=' + json.dumps({s: dict(t=notes[s]['t'], s=notes[s]['s'], c=notes[s]['c']) for s in order}, ensure_ascii=False, separators=(',', ':')) + ';\n')
 
 # map of every note and link, drawn as a ring
-R, CX, CY, W, H = 236, 540, 450, 1080, 900
+R, CX, CY, W, H = 236, 540, 520, 1080, 1040
 gap, step = .10, 0
 step = (2*math.pi - gap*len(CATS)) / len(order); pos, a, last = {}, -math.pi/2, None
 for s in order:
@@ -215,6 +215,8 @@ index = head('HyperLinks · Lee Gun-Goo', 'Technical notes on wireless communica
 </header>
 
 <main class="wrap">
+  <section class="map"><h2>전체 지도</h2><p>글끼리 이어진 모습입니다. 이름에 마우스를 올리면 연결된 글이 밝아지고, 누르면 그 글로 갑니다.</p>
+  <svg viewBox="0 0 {W} {H}" role="group" aria-label="글 사이의 연결">{svg}</svg></section>
   <div class="find"><label for="q">글 찾기</label><input id="q" type="search" placeholder="예: OFDM, delay spread, 도플러" autocomplete="off"><p id="none" hidden>찾는 글이 없습니다. 다른 낱말로 찾아보세요.</p></div>
   <div class="top2">
     <a class="card item" href="wolfpack/"><h2>{esc(notes["wolfpack"]["t"])}</h2><p>{esc(notes["wolfpack"]["s"])}</p></a>
@@ -222,8 +224,6 @@ index = head('HyperLinks · Lee Gun-Goo', 'Technical notes on wireless communica
   </div>
   <p class="start">처음이라면 <a class="w" href="digital-link/" data-n="digital-link">디지털 통신의 흐름</a>에서 시작해 궁금한 칸을 눌러 보세요.</p>
 {secs}
-  <section class="map"><h2>전체 지도</h2><p>글끼리 이어진 모습입니다. 이름에 마우스를 올리면 연결된 글이 밝아지고, 누르면 그 글로 갑니다.</p>
-  <svg viewBox="0 0 {W} {H}" role="group" aria-label="글 사이의 연결">{svg}</svg></section>
 </main>
 <script src="../stars.js?v=2"></script>
 <script src="notes.js?v={JS}"></script>

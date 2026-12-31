@@ -1,0 +1,37 @@
+/* Change these colours to restyle the whole site. */
+:root { color-scheme: light; --blue: #566c80; --grey: #e6e8e7; --ink: #212121; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--grey); color: var(--ink); font: 17px/1.6 "Open Sans", system-ui, sans-serif; overflow-wrap: break-word; }
+h1, h2, h3, p, ul { margin: 0; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+header { display: flex; flex-direction: column; min-height: clamp(300px, 44vw, 460px); padding: 14px max(5vw, 20px); background: #b4c1d1 url("images/clouds.svg") center / cover; }
+nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 24px; }
+nav a { padding-block: 9px; color: var(--ink); font-weight: 600; font-size: 16px; text-decoration: none; }
+nav a:hover { text-decoration: underline; text-underline-offset: .3em; }
+h1 { margin: auto; padding-bottom: 30px; font-size: clamp(42px, 10vw, 92px); font-weight: 700; line-height: 1.1; text-align: center; }
+
+section { padding-block: clamp(44px, 6vw, 76px); }
+.blue { background: var(--blue); color: #fff; }
+.wrap { max-width: 1000px; margin-inline: auto; padding-inline: max(5vw, 20px); }
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px clamp(28px, 5vw, 60px); align-items: start; }
+.photo { display: block; width: 100%; height: auto; }
+
+h2 { margin-bottom: 18px; font-size: 36px; font-weight: 400; line-height: 1.2; }
+#education h2 { font-size: 42px; font-weight: 700; }
+h3 { font-size: 20px; line-height: 1.35; }
+ul { padding-left: 20px; list-style: square; }
+li + li { margin-top: 10px; }
+.papers li + li { margin-top: 22px; }
+.schools li + li { margin-top: 32px; }
+.schools h3 { font-size: 24px; }
+.schools p { margin-top: 8px; font-size: 18px; }
+#experience ul { margin-top: 14px; }
+
+@media (max-width: 600px) {
+  nav { justify-content: center; gap: 0 18px; }
+  .split { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
